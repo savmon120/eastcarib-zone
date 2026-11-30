@@ -8,6 +8,9 @@ type: theme
 'base theme': radix
 'interface translation project': east_caribbean
 'interface translation server pattern': themes/custom/east_caribbean/translations/%language.po
+favicon:
+  path: favicon.ico
+  mime: image/vnd.microsoft.icon
 regions:
   navbar_branding: 'Navbar branding'
   navbar_left: 'Navbar left'
