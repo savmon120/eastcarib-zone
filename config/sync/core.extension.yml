@@ -58,6 +58,7 @@ module:
   quick_node_clone: 0
   redirect: 0
   responsive_image: 0
+  seckit: 0
   simplei: 0
   smtp: 0
   standard: 0
