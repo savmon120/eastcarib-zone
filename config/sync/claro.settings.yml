@@ -1,0 +1,12 @@
+favicon:
+  mimetype: image/vnd.microsoft.icon
+  path: themes/custom/east_caribbean/favicon.ico
+  use_default: false
+features:
+  comment_user_picture: true
+  comment_user_verification: true
+  favicon: true
+  node_user_picture: true
+logo:
+  path: 'public://logo_cropped_nobg_0.png'
+  use_default: false
