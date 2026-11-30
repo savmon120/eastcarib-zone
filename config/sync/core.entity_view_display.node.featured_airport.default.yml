@@ -16,6 +16,15 @@ targetEntityType: node
 bundle: featured_airport
 mode: default
 content:
+  field_airport_image:
+    type: entity_reference_entity_view
+    label: hidden
+    settings:
+      view_mode: responsive_3x2
+      link: false
+    third_party_settings: {  }
+    weight: 1
+    region: content
   field_page_content:
     type: entity_reference_revisions_entity_view
     label: hidden
@@ -26,7 +35,6 @@ content:
     weight: 0
     region: content
 hidden:
-  field_airport_image: true
   field_airport_name: true
   field_fir: true
   langcode: true
