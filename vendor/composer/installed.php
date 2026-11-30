@@ -3,7 +3,7 @@
         'name' => 'drupal/recommended-project',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '1b1933724b43cbd562d08fc7843f42e3f631ecee',
+        'reference' => '6e23fe581401b89bbb9182c382e13fdc290f61b8',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -526,7 +526,7 @@
         'drupal/recommended-project' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '1b1933724b43cbd562d08fc7843f42e3f631ecee',
+            'reference' => '6e23fe581401b89bbb9182c382e13fdc290f61b8',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -546,6 +546,15 @@
             'replaced' => array(
                 0 => '*',
             ),
+        ),
+        'drupal/seckit' => array(
+            'pretty_version' => '2.0.3',
+            'version' => '2.0.3.0',
+            'reference' => '2.0.3',
+            'type' => 'drupal-module',
+            'install_path' => __DIR__ . '/../../web/modules/contrib/seckit',
+            'aliases' => array(),
+            'dev_requirement' => false,
         ),
         'drupal/settings_tray' => array(
             'dev_requirement' => false,
