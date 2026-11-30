@@ -1,0 +1,15 @@
+EuroScope Sector File Provider File
+
+NAME:TNCF Curacao FIR - VATCAR
+URL:https://github.com/East-Caribbean-Zone/TNCF-Release-Package/releases/latest/download/TNCF_Sector_Provider.txt
+DOWNLOADINTERVAL:12
+
+SECTOR_NAME:TNCF Curacao FIR (full package)
+SECTOR_FILE_NAME:TNCF-Curacao-Sector-Package
+SECTOR_VERSION:20261119201057-261101-0005
+SECTOR_URL:https://github.com/East-Caribbean-Zone/TNCF-Release-Package/releases/latest/download/TNCF-Curacao-Package.7z
+
+SECTOR_NAME:TNCF Juliana TMA (full package)
+SECTOR_FILE_NAME:TNCF-Juliana-Sector-Package
+SECTOR_VERSION:20261119201150-261101-0005
+SECTOR_URL:https://github.com/East-Caribbean-Zone/TNCF-Release-Package/releases/latest/download/TNCF-Juliana-Package.7z
