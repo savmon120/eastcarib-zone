@@ -9,12 +9,12 @@ seckit_xss:
     report-only: false
     default-src: ''
     script-src: ''
-    object-src: ''
+    object-src: none
     style-src: ''
     img-src: ''
     media-src: ''
     frame-src: ''
-    frame-ancestors: ''
+    frame-ancestors: self
     child-src: ''
     font-src: ''
     connect-src: ''
