@@ -1,0 +1,29 @@
+{#
+/**
+ * @file
+ * Featured airport page (/airports/*): the first page content paragraph
+ * (General Information) sits beside the airport image; the remaining
+ * paragraphs follow at full width. Styles: pages/_briefing-airport.scss.
+ */
+#}
+{% embed 'radix:node' %}
+  {% block node_content %}
+    <div class="airport-intro">
+      <div class="airport-intro__info">
+        {{ content.field_page_content.0 }}
+      </div>
+      {% if content.field_airport_image|render|trim %}
+        <div class="airport-intro__image">
+          {{ content.field_airport_image }}
+        </div>
+      {% endif %}
+    </div>
+
+    {% for key, item in content.field_page_content %}
+      {% if key matches '/^[1-9][0-9]*$/' %}
+        <div>{{ item }}</div>
+      {% endif %}
+    {% endfor %}
+    {{ content|without('field_page_content', 'field_airport_image') }}
+  {% endblock %}
+{% endembed %}
