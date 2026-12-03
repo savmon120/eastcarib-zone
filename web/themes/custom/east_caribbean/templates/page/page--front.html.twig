@@ -42,4 +42,7 @@
  * @see html.html.twig
  */
 #}
+{% if is_front %}
+  {{ attach_library('east_caribbean/live_operations') }}
+{% endif %}
 {% include 'radix:page' %}

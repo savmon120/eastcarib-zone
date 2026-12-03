@@ -13,7 +13,13 @@ class VatsimProxyController extends ControllerBase {
         $cache = \Drupal::cache()->get($cid);
 
         if ($cache) {
-            return new JsonResponse($cache->data);
+            $config = \Drupal::config('ecz_vatsim.settings');
+            $ttl = max(15, (int) ($config->get('refresh_rate') ?: 60));
+            $response = new JsonResponse($cache->data);
+            $response->setPublic();
+            $response->setMaxAge($ttl);
+            $response->setSharedMaxAge($ttl);
+            return $response;
         }
 
         $config = \Drupal::config('ecz_vatsim.settings');
@@ -141,7 +147,11 @@ class VatsimProxyController extends ControllerBase {
             $ttl = max(15, (int) ($config->get('refresh_rate') ?: 60));
             \Drupal::cache()->set($cid, $payload, time() + $ttl);
 
-            return new JsonResponse($payload);
+            $response = new JsonResponse($payload);
+            $response->setPublic();
+            $response->setMaxAge($ttl);
+            $response->setSharedMaxAge($ttl);
+            return $response;
 
         }
         catch (RequestException $e) {
