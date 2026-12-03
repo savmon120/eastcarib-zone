@@ -1,0 +1,47 @@
+name: Build Composer Vendor for Renovate PRs
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'composer.json'
+      - 'composer.lock'
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  build-vendor:
+    # Only run on Renovate PRs for this repo
+    if: >-
+      github.actor == 'renovate[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+
+      - name: Install dependencies and run Drupal scaffolding
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Commit vendor and scaffolded files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Build vendor and scaffolded Drupal assets"
+            git push
+          fi
