@@ -36,6 +36,14 @@
     "web/profiles/contrib/**",
     "web/libraries/**"
   ],
+  "excludeCommitPaths": [
+    "**/vendor/**",
+    "web/core/**",
+    "web/modules/contrib/**",
+    "web/themes/contrib/**",
+    "web/profiles/contrib/**",
+    "web/libraries/**"
+  ],
   "packageRules": [
     {
       "matchPackageNames": ["php"],
@@ -45,14 +53,17 @@
       "groupName": "Drupal core and contrib",
       "matchUpdateTypes": ["minor", "patch"],
       "matchPackageNames": [
-        "/^drupal//"
+        "drupal/*"
       ]
     },
     {
       "groupName": "Drupal tooling",
       "matchUpdateTypes": ["minor", "patch"],
       "matchPackageNames": [
-        "/^drush/|^phpstan/|^squizlabs/|^dealerdirect//"
+        "drush/*",
+        "phpstan/*",
+        "squizlabs/*",
+        "dealerdirect/*"
       ]
     }
   ]
