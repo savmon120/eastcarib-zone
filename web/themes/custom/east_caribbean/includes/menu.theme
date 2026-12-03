@@ -4,3 +4,32 @@
  * @file
  * Theme and preprocess functions for menus.
  */
+
+use Drupal\Core\Url;
+
+/**
+ * Implements hook_preprocess_HOOK() for menu.html.twig.
+ */
+function east_caribbean_preprocess_menu(array &$variables): void {
+  if (!empty($variables['items'])) {
+    _east_caribbean_nolink_parents_to_buttons($variables['items']);
+  }
+}
+
+/**
+ * Renders <nolink> dropdown parents as <button> instead of <span>.
+ *
+ * Radix puts data-bs-toggle and aria-expanded on the parent link; a <span>
+ * can't take aria-expanded or keyboard focus, a <button> can.
+ */
+function _east_caribbean_nolink_parents_to_buttons(array &$items): void {
+  foreach ($items as &$item) {
+    $url = $item['url'] ?? NULL;
+    if (!empty($item['below']) && $url instanceof Url && $url->isRouted() && $url->getRouteName() === '<nolink>') {
+      $item['url'] = Url::fromRoute('<button>', [], $url->getOptions());
+    }
+    if (!empty($item['below'])) {
+      _east_caribbean_nolink_parents_to_buttons($item['below']);
+    }
+  }
+}

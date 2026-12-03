@@ -66,7 +66,7 @@ content.bp_padding[0]['#markup'] ? content.bp_padding[0]['#markup'],
 {% set tab_heading = paragraph.bp_header is not empty ? 'h3' : 'h2' %}
 
 {# Prints Tabs template. #}
-	<div{{attributes.addClass(classes).setAttribute('id',paragraph_id)}} role="tablist" aria-multiselectable="true"> <div class="paragraph__column">
+	<div{{attributes.addClass(classes).setAttribute('id',paragraph_id)}}> <div class="paragraph__column">
 		{% if paragraph.bp_header is not empty %}
 			<h2>{{ content.bp_header }}</h2>
 		{% endif %}
@@ -75,7 +75,7 @@ content.bp_padding[0]['#markup'] ? content.bp_padding[0]['#markup'],
 				class="nav nav-tabs" role="tablist">
 				{# Loops through the tab sections to print the tab section titles. #}
 				{% for key, item in content.bp_tab_section|filter((value, key) => key|first != '#') %}
-					<button class="nav-link {% if loop.first %}active{% endif %}" href="#{{ paragraph_id }}-{{ key + 1 }}" aria-controls="{{ item['#paragraph'].bp_tab_section_title.value }}" role="tab" data-bs-toggle="tab" {% if loop.first %} aria-selected="true" {% endif %} aria-controls="{{ item['#paragraph'].bp_tab_section_title.value }}" role="tab" data-bs-toggle="tab">{{ item['#paragraph'].bp_tab_section_title.value }}</button>
+					<button class="nav-link {% if loop.first %}active{% endif %}" id="{{ paragraph_id }}-{{ key + 1 }}-tab" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#{{ paragraph_id }}-{{ key + 1 }}" aria-controls="{{ paragraph_id }}-{{ key + 1 }}" aria-selected="{{ loop.first ? 'true' : 'false' }}">{{ item['#paragraph'].bp_tab_section_title.value }}</button>
 					{# <button class="nav-link {% if loop.first %}active{% endif %}" id="{{ paragraph_id }}-{{ key + 1 }}" data-bs-toggle="tab" data-bs-target="#{{ paragraph_id }}-{{ key + 1 }}" type="button" role="tab">{{ item['#paragraph'].bp_tab_section_title.value }}</button> #}
 				{% endfor %}
 			</div>
@@ -84,7 +84,7 @@ content.bp_padding[0]['#markup'] ? content.bp_padding[0]['#markup'],
 			class="tab-content">
 			{# Loops through the tab sections again to print the tab section bodies. #}
 			{% for key, item in content.bp_tab_section|filter((value, key) => key|first != '#') %}
-				<div role="tabpanel" class="tab-pane {% if loop.first %}active show{% endif %}" id="{{ paragraph_id }}-{{ key + 1 }}">
+				<div role="tabpanel" class="tab-pane {% if loop.first %}active show{% endif %}" id="{{ paragraph_id }}-{{ key + 1 }}" aria-labelledby="{{ paragraph_id }}-{{ key + 1 }}-tab" tabindex="0">
 					<{{ tab_heading }} class="bp-tab-heading">{{ item['#paragraph'].bp_tab_section_title.value }}</{{ tab_heading }}>
 					{% for body_key, body_item in item['#paragraph'].bp_tab_section_body %}
 						{# Use the same render array as item and set the '#paragraph'. #}

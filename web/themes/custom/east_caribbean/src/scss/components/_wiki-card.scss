@@ -98,13 +98,13 @@
     .views-field-field-body {
         font-size: 0.95rem;
         padding: 0 0.5em 0 1.5em;
-        height: 115px;
+        height: 125px;
         color: var(--bs-body-color);
         transition: color 0.3s ease;
 
         @media (min-width: 2000px) {
             font-size: 1.05rem;
-            height: 140px;
+            height: 150px;
         }
 
         .field-content {
@@ -129,6 +129,8 @@
             color: var(--bs-btn-bg);
             padding: 2px 0;
             line-height: 1.15;
+            min-height: 24px;
+
             transition: all 0.3s ease;
 
             &:hover {

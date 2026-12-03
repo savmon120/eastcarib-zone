@@ -129,31 +129,27 @@
 html[data-theme="dark"] .live-flights-card {
     box-shadow: 0 4px 20px $dark-shadow;
 
-    /* Enforce specific deep background for the table area */
     .flight-table {
         background-color: $dark-bg !important;
     }
 
-    /* Highlight header with surface-alt */
     .flight-table-header {
         background-color: $dark-surface-alt !important;
-        color: $dark-text !important;
+        color: #ffffff !important;
     }
 
     .flight-list li {
         background-color: $dark-bg !important;
 
-        /* Overrides the steelblue callsign to pure white */
         .f-callsign {
             color: $dark-text !important;
         }
 
-        /* Highlight departure/arrival badges */
         .f-dep,
         .f-arr {
             background-color: $dark-surface-alt !important;
             border: 1px solid $dark-border !important;
-            color: $dark-text !important;
+            color: #ffffff !important;
         }
     }
 }

@@ -38,6 +38,8 @@ html[data-theme="dark"] {
   /* Links */
   --bs-link-color: #{$brand-blue-soft};
   --bs-link-hover-color: #{$brand-blue-hover};
+  --bs-link-color-rgb: #{to-rgb($brand-blue-soft)};
+  --bs-link-hover-color-rgb: #{to-rgb($brand-blue-hover)};
 
   /* Alerts */
   --bs-alert-bg: #{$dark-surface};

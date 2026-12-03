@@ -121,8 +121,8 @@
 
         a {
             display: inline-block;
-            background-color: var(--bs-link-color);
-            color: #ffffff;
+            background-color: $brand-blue-soft;
+            color: $light-text;
             padding: 12px 28px;
             border-radius: 50px;
             text-decoration: none;
@@ -133,9 +133,9 @@
             transition: background-color 0.2s ease, transform 0.2s ease;
 
             &:hover {
-                background-color: var(--bs-link-hover-color);
+                background-color: $brand-blue-hover;
                 transform: translateY(-2px);
-                color: var(--bs-btn-primary-color);
+                color: $light-text;
             }
         }
     }

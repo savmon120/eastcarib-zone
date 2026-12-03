@@ -5,3 +5,7 @@
     box-sizing: content-box;
   }
 }
+
+table.sticky-header thead {
+  z-index: 1;
+}

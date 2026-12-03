@@ -27,14 +27,19 @@
 
         const STORAGE_KEY = 'eczChartsListWidth';
         const MIN_LIST = 280;
-        // Matches the 360px viewer floor in _charts.scss (plus the divider).
         const MIN_VIEWER = 360;
         const KEY_STEP = 24;
+
+        function updateValue() {
+            const share = lists.getBoundingClientRect().width / (body.clientWidth || 1);
+            divider.setAttribute('aria-valuenow', String(Math.round(share * 100)));
+        }
 
         function setWidth(px, save) {
             const max = body.clientWidth - divider.offsetWidth - MIN_VIEWER;
             const width = Math.round(Math.max(MIN_LIST, Math.min(max, px)));
             body.style.setProperty('--charts-left', `${width}px`);
+            updateValue();
             if (save) {
                 try { localStorage.setItem(STORAGE_KEY, width); }
                 catch (e) { /* storage blocked */ }
@@ -43,6 +48,7 @@
 
         function reset() {
             body.style.removeProperty('--charts-left');
+            updateValue();
             try { localStorage.removeItem(STORAGE_KEY); }
             catch (e) { /* storage blocked */ }
         }
@@ -52,6 +58,8 @@
             if (saved > 0) body.style.setProperty('--charts-left', `${saved}px`);
         }
         catch (e) { /* storage blocked */ }
+        updateValue();
+        window.addEventListener('resize', updateValue);
 
         let drag = null;
         divider.addEventListener('pointerdown', (event) => {

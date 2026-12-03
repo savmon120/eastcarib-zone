@@ -1,2 +1,7 @@
 // Global elements styling, e.g. for headings, buttons, links, etc.
 // -----------------------------------------------------------------------------
+
+.alert a:not(.btn) {
+  color: var(--bs-alert-link-color);
+  font-weight: 600;
+}

@@ -50,8 +50,8 @@
         overflow: hidden;
 
         h5 {
-            background-color: var(--bs-link-color);
-            color: #ffffff;
+            background-color: $brand-blue-soft;
+            color: $light-text;
             padding: 12px 15px;
             margin: 0;
             font-weight: 700;
@@ -70,8 +70,8 @@
     }
 
     a.btn-join-apply {
-        background-color: var(--bs-link-color) !important;
-        color: #ffffff !important;
+        background-color: $brand-blue-soft !important;
+        color: $light-text !important;
         border-radius: 5px;
         transition: all 0.2s ease;
         text-decoration: none !important;
@@ -79,7 +79,8 @@
         &:hover,
         &:focus,
         &:active {
-            background-color: var(--bs-link-hover-color) !important;
+            background-color: $brand-blue-hover !important;
+            color: $light-text !important;
             border-color: transparent !important;
             outline: none !important;
         }
@@ -105,4 +106,8 @@ html[data-theme="dark"] .join-page-wrapper {
     .faq-card {
         box-shadow: 0 4px 12px $dark-shadow;
     }
+}
+
+html[data-theme="dark"] #main-content .join-page-wrapper .faq-card h5 {
+    color: $light-text !important;
 }

@@ -30,10 +30,9 @@ $brand-red: #C84A4A;
 /* Shadows */
 $dark-shadow: rgba(0, 0, 0, 0.45);
 
-/* Status colours (unchanged) */
-$status-auth: #7FBE48;  // green - authorised
-$status-solo: #F59E0B;  // amber - solo
-$status-tier2: #6366F1; // indigo - tier 2
+$status-auth: #55822E;
+$status-solo: #A26807;
+$status-tier2: #6265F1;
 
 /* ------------------------------------------
    WEATHER DASHBOARD (pages/_weather-dashboard.scss)
@@ -59,6 +58,6 @@ $wx-dark-face: #07090a;
 $wx-dark-face-stroke: #444b52;
 $wx-dark-dial-label: #9aa4ad;
 $wx-dark-pointer: #fff;
-$wx-dark-console: #5ee37a;        // also used for gust text
+$wx-dark-console: #5ee37a;
 $wx-dark-glow: rgba(94, 227, 122, 0.35);
 $wx-dark-atis: #f2c230;

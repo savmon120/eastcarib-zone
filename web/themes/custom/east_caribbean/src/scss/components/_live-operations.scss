@@ -41,7 +41,7 @@
         .ops-title {
             font-size: 0.85rem;
             font-weight: 700;
-            color: #777777;
+            color: #666666;
             text-transform: uppercase;
             border-bottom: 1px solid #f1f3f5;
             padding-bottom: 5px;
@@ -107,9 +107,9 @@
 
         .ops-loading, .ops-empty, .ops-error {
             background-color: transparent;
-            border: none;
+            border: 1px solid transparent;
             justify-content: center;
-            color: #777777;
+            color: #666666;
             font-style: italic;
             padding: 10px 0;
         }

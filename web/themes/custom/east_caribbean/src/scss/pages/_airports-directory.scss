@@ -59,29 +59,6 @@
         }
     }
 
-    .airport-card__img-wrapper {
-        aspect-ratio: auto !important;
-        height: 0 !important;
-        width: 0 !important;
-        background-color: transparent !important;
-        margin: 0;
-        padding: 0;
-
-        img {
-            display: none !important;
-        }
-
-        a::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            z-index: 1;
-        }
-    }
-
     .airport-card__name,
     .airport-card__code {
         display: block;
@@ -101,6 +78,13 @@
         a {
             text-decoration: none;
             color: inherit;
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                z-index: 1;
+            }
         }
     }
 
