@@ -17456,8 +17456,15 @@ footer.page__footer .block--east-caribbean-footerleft .field--name-field-body {
   justify-content: flex-start;
   gap: 15px;
 }
+footer.page__footer .block--east-caribbean-footerleft .field--name-field-body .media {
+  flex-shrink: 0;
+}
 footer.page__footer .block--east-caribbean-footerleft .field--name-field-body img {
-  border-radius: 50%;
+  display: block;
+  width: 72px;
+  height: 72px;
+  -o-object-fit: cover;
+  object-fit: cover;
 }
 footer.page__footer .block--east-caribbean-footerleft .field--name-field-body p {
   margin-bottom: 0;
