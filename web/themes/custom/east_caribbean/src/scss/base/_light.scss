@@ -36,8 +36,10 @@
     --bs-form-control-border-color: #{$light-border-alt};
 
     /* Links */
-    --bs-link-color: #{$brand-blue-soft};
-    --bs-link-hover-color: #{$brand-blue-hover};
+    --bs-link-color: #{$light-link};
+    --bs-link-hover-color: #{$light-link-hover};
+    --bs-link-color-rgb: #{to-rgb($light-link)};
+    --bs-link-hover-color-rgb: #{to-rgb($light-link-hover)};
 
     /* Alerts */
     --bs-alert-bg: #{$light-surface};

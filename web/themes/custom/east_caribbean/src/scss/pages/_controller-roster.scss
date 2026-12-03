@@ -153,7 +153,6 @@
             &.views-field-field-app-status,
             &.views-field-field-ctr-status {
                 width: 50px;
-                /* Dynamically maps to #f1f5f9 in light, and $dark-surface-alt in dark */
                 background-color: var(--bs-table-striped-bg);
                 border: 1px solid var(--bs-body-bg);
 
@@ -216,7 +215,6 @@ html[data-theme="dark"] {
 
         .filter-btn {
             &.active {
-                /* Special soft-blue state specifically for the active filter button in dark mode */
                 background-color: rgba($brand-blue-soft, 0.15) !important;
                 border-color: $brand-blue-soft !important;
                 color: $brand-blue-soft !important;
@@ -224,7 +222,6 @@ html[data-theme="dark"] {
         }
         thead {
             th {
-                /* Keeps the distinct brand blue header across both themes */
                 background-color: $dark-surface-alt;
             }
         }
@@ -245,14 +242,13 @@ html[data-theme="dark"] {
             &.views-field-field-twr-status,
             &.views-field-field-app-status,
             &.views-field-field-ctr-status {
-                /* Because the background was automatically handled by CSS variables,
-                   we only need to manually fix the border-color override here! */
+
                 border-color: $dark-border !important;
 
                 &:has([class*="auth"]),
                 &:has([class*="solo"]),
                 &:has([class*="tier2"]) {
-                    color: $dark-text !important;
+                    color: #ffffff !important;
                 }
 
                 &:has([class*="both"]) {
@@ -267,5 +263,18 @@ html[data-theme="dark"] {
                 }
             }
         }
+    }
+}
+
+html[data-theme="dark"] #main-content .view-id-roster {
+    thead th {
+        color: #ffffff !important;
+    }
+
+    tbody td:has([class*="auth"]),
+    tbody td:has([class*="solo"]),
+    tbody td:has([class*="tier2"]),
+    tbody td:has([class*="both"]) {
+        color: #ffffff !important;
     }
 }

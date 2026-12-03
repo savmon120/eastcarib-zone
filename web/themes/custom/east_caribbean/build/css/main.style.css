@@ -23,6 +23,8 @@ html[data-theme=dark] {
   --bs-form-control-border-color: #1E2A3A;
   --bs-link-color: #2fbcbe;
   --bs-link-hover-color: #1FA4A6;
+  --bs-link-color-rgb: to-rgb(#2fbcbe);
+  --bs-link-hover-color-rgb: to-rgb(#1FA4A6);
   --bs-alert-bg: #1E2A3A;
   --bs-alert-color: #E2E6F0;
   --bs-alert-border-color: #1E2A3A;
@@ -365,6 +367,14 @@ html[data-theme=dark] {
   --bs-form-control-border-color: #1E2A3A;
   --bs-link-color: #2fbcbe;
   --bs-link-hover-color: #1FA4A6;
+  --bs-link-color-rgb:
+    47,
+    188,
+    190;
+  --bs-link-hover-color-rgb:
+    31,
+    164,
+    166;
   --bs-alert-bg: #1E2A3A;
   --bs-alert-color: #E2E6F0;
   --bs-alert-border-color: #1E2A3A;
@@ -12368,8 +12378,16 @@ html[data-theme=light] {
   --bs-form-control-bg: #f8f9fa;
   --bs-form-control-color: #0a1b2a;
   --bs-form-control-border-color: #cbd5e1;
-  --bs-link-color: #2fbcbe;
-  --bs-link-hover-color: #1FA4A6;
+  --bs-link-color: #167476;
+  --bs-link-hover-color: #136163;
+  --bs-link-color-rgb:
+    22,
+    116,
+    118;
+  --bs-link-hover-color-rgb:
+    19,
+    97,
+    99;
   --bs-alert-bg: #ffffff;
   --bs-alert-color: #0a1b2a;
   --bs-alert-border-color: #e0e0e0;
@@ -12452,6 +12470,14 @@ html[data-theme=dark] {
   --bs-form-control-border-color: #1E2A3A;
   --bs-link-color: #2fbcbe;
   --bs-link-hover-color: #1FA4A6;
+  --bs-link-color-rgb:
+    47,
+    188,
+    190;
+  --bs-link-hover-color-rgb:
+    31,
+    164,
+    166;
   --bs-alert-bg: #1E2A3A;
   --bs-alert-color: #E2E6F0;
   --bs-alert-border-color: #1E2A3A;
@@ -12493,6 +12519,13 @@ html[data-theme=dark] {
 }
 .draggable div.handle {
   box-sizing: content-box;
+}
+table.sticky-header thead {
+  z-index: 1;
+}
+.alert a:not(.btn) {
+  color: var(--bs-alert-link-color);
+  font-weight: 600;
 }
 .paragraph__column {
   padding: 0 !important;
@@ -12704,26 +12737,6 @@ body.path-wiki .view-content {
 .view-airports-directory .views-row:hover .airport-card__name {
   color: var(--bs-link-hover-color);
 }
-.view-airports-directory .airport-card__img-wrapper {
-  aspect-ratio: auto !important;
-  height: 0 !important;
-  width: 0 !important;
-  background-color: transparent !important;
-  margin: 0;
-  padding: 0;
-}
-.view-airports-directory .airport-card__img-wrapper img {
-  display: none !important;
-}
-.view-airports-directory .airport-card__img-wrapper a::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-}
 .view-airports-directory .airport-card__name,
 .view-airports-directory .airport-card__code {
   display: block;
@@ -12742,6 +12755,12 @@ body.path-wiki .view-content {
 .view-airports-directory .airport-card__name a {
   text-decoration: none;
   color: inherit;
+}
+.view-airports-directory .airport-card__name a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
 .view-airports-directory .airport-card__code {
   font-weight: 700;
@@ -13138,7 +13157,7 @@ html[data-theme=dark] .view-downloads table.table {
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.45) !important;
 }
 html[data-theme=dark] .view-downloads table.table thead th {
-  color: #E2E6F0 !important;
+  color: #ffffff !important;
   border: none !important;
   background-color: transparent !important;
 }
@@ -13163,12 +13182,16 @@ html[data-theme=dark] .view-downloads table.table td.views-field-field-media-doc
 }
 html[data-theme=dark] .view-downloads a.btn-download {
   background-color: #286CB0 !important;
-  color: #E2E6F0 !important;
+  color: #ffffff !important;
 }
 html[data-theme=dark] .view-downloads a.btn-download:hover {
   background-color: #1FA4A6 !important;
+  color: #0a1b2a !important;
   -webkit-transform: translateY(-2px);
   transform: translateY(-2px);
+}
+html[data-theme=dark] #main-content .view-downloads table.table thead th {
+  color: #ffffff !important;
 }
 .view-id-latest_news.view-display-id-page_1 {
   margin: 3rem auto;
@@ -13580,20 +13603,20 @@ html[data-theme=dark] body.node-type--page:not(.path-frontpage) .node--page--ful
   flex-shrink: 0;
 }
 .view-id-roster .legend-auth {
-  background-color: #7FBE48;
+  background-color: #55822E;
 }
 .view-id-roster .legend-solo {
-  background-color: #F59E0B;
+  background-color: #A26807;
 }
 .view-id-roster .legend-tier2 {
-  background-color: #6366F1;
+  background-color: #6265F1;
 }
 .view-id-roster .legend-both {
   background:
     repeating-linear-gradient(
       -40deg,
-      #7FBE48,
-      #7FBE48 8px,
+      #55822E,
+      #55822E 8px,
       #b42966 8px,
       #b42966 16px);
 }
@@ -13675,7 +13698,7 @@ html[data-theme=dark] body.node-type--page:not(.path-frontpage) .node--page--ful
 .view-id-roster tbody td.views-field-field-twr-status:has([class*=auth]),
 .view-id-roster tbody td.views-field-field-app-status:has([class*=auth]),
 .view-id-roster tbody td.views-field-field-ctr-status:has([class*=auth]) {
-  background-color: #7FBE48;
+  background-color: #55822E;
   color: #ffffff;
 }
 .view-id-roster tbody td.views-field-field-del-status:has([class*=solo]),
@@ -13683,7 +13706,7 @@ html[data-theme=dark] body.node-type--page:not(.path-frontpage) .node--page--ful
 .view-id-roster tbody td.views-field-field-twr-status:has([class*=solo]),
 .view-id-roster tbody td.views-field-field-app-status:has([class*=solo]),
 .view-id-roster tbody td.views-field-field-ctr-status:has([class*=solo]) {
-  background-color: #F59E0B;
+  background-color: #A26807;
   color: #ffffff;
 }
 .view-id-roster tbody td.views-field-field-del-status:has([class*=tier2]),
@@ -13691,7 +13714,7 @@ html[data-theme=dark] body.node-type--page:not(.path-frontpage) .node--page--ful
 .view-id-roster tbody td.views-field-field-twr-status:has([class*=tier2]),
 .view-id-roster tbody td.views-field-field-app-status:has([class*=tier2]),
 .view-id-roster tbody td.views-field-field-ctr-status:has([class*=tier2]) {
-  background-color: #6366F1;
+  background-color: #6265F1;
   color: #ffffff;
 }
 .view-id-roster tbody td.views-field-field-del-status:has([class*=both]),
@@ -13702,8 +13725,8 @@ html[data-theme=dark] body.node-type--page:not(.path-frontpage) .node--page--ful
   background:
     repeating-linear-gradient(
       -40deg,
-      #7FBE48,
-      #7FBE48 12px,
+      #55822E,
+      #55822E 12px,
       #b42966 12px,
       #b42966 24px) !important;
   color: #ffffff;
@@ -13762,7 +13785,7 @@ html[data-theme=dark] .view-id-roster tbody td.views-field-field-app-status:has(
 html[data-theme=dark] .view-id-roster tbody td.views-field-field-ctr-status:has([class*=auth]),
 html[data-theme=dark] .view-id-roster tbody td.views-field-field-ctr-status:has([class*=solo]),
 html[data-theme=dark] .view-id-roster tbody td.views-field-field-ctr-status:has([class*=tier2]) {
-  color: #E2E6F0 !important;
+  color: #ffffff !important;
 }
 html[data-theme=dark] .view-id-roster tbody td.views-field-field-del-status:has([class*=both]),
 html[data-theme=dark] .view-id-roster tbody td.views-field-field-gnd-status:has([class*=both]),
@@ -13772,10 +13795,19 @@ html[data-theme=dark] .view-id-roster tbody td.views-field-field-ctr-status:has(
   background:
     repeating-linear-gradient(
       -40deg,
-      #7FBE48,
-      #7FBE48 12px,
+      #55822E,
+      #55822E 12px,
       #b42966 12px,
       #b42966 24px) !important;
+  color: #ffffff !important;
+}
+html[data-theme=dark] #main-content .view-id-roster thead th {
+  color: #ffffff !important;
+}
+html[data-theme=dark] #main-content .view-id-roster tbody td:has([class*=auth]),
+html[data-theme=dark] #main-content .view-id-roster tbody td:has([class*=solo]),
+html[data-theme=dark] #main-content .view-id-roster tbody td:has([class*=tier2]),
+html[data-theme=dark] #main-content .view-id-roster tbody td:has([class*=both]) {
   color: #ffffff !important;
 }
 .join-page-wrapper {
@@ -13828,8 +13860,8 @@ html[data-theme=dark] .view-id-roster tbody td.views-field-field-ctr-status:has(
 }
 .join-page-wrapper .faq-card h5,
 .join-page-wrapper .faq-card .h5 {
-  background-color: var(--bs-link-color);
-  color: #ffffff;
+  background-color: #2fbcbe;
+  color: #0a1b2a;
   padding: 12px 15px;
   margin: 0;
   font-weight: 700;
@@ -13845,8 +13877,8 @@ html[data-theme=dark] .view-id-roster tbody td.views-field-field-ctr-status:has(
   line-height: 1.5;
 }
 .join-page-wrapper a.btn-join-apply {
-  background-color: var(--bs-link-color) !important;
-  color: #ffffff !important;
+  background-color: #2fbcbe !important;
+  color: #0a1b2a !important;
   border-radius: 5px;
   transition: all 0.2s ease;
   text-decoration: none !important;
@@ -13854,7 +13886,8 @@ html[data-theme=dark] .view-id-roster tbody td.views-field-field-ctr-status:has(
 .join-page-wrapper a.btn-join-apply:hover,
 .join-page-wrapper a.btn-join-apply:focus,
 .join-page-wrapper a.btn-join-apply:active {
-  background-color: var(--bs-link-hover-color) !important;
+  background-color: #1FA4A6 !important;
+  color: #0a1b2a !important;
   border-color: transparent !important;
   outline: none !important;
 }
@@ -13868,6 +13901,10 @@ html[data-theme=dark] .join-page-wrapper .step-card .step-icon {
 }
 html[data-theme=dark] .join-page-wrapper .faq-card {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+html[data-theme=dark] #main-content .join-page-wrapper .faq-card h5,
+html[data-theme=dark] #main-content .join-page-wrapper .faq-card .h5 {
+  color: #0a1b2a !important;
 }
 .vatsim-events-page__grid {
   display: grid;
@@ -15135,7 +15172,7 @@ html[data-theme=dark] .wx-monitor__theme .wx-monitor__theme-light {
 }
 .charts__airport.is-active {
   color: var(--charts-bar-bg);
-  background-color: var(--bs-link-color);
+  background-color: #2fbcbe;
 }
 .charts {
 }
@@ -15172,7 +15209,7 @@ html[data-theme=dark] .wx-monitor__theme .wx-monitor__theme-light {
 .charts__divider:hover,
 .charts__divider:focus-visible,
 .charts.is-resizing .charts__divider {
-  background-color: var(--bs-link-color);
+  background-color: #2fbcbe;
   outline: 0;
 }
 .charts__divider:hover::after,
@@ -15329,8 +15366,8 @@ html[data-theme=dark] .wx-monitor__theme .wx-monitor__theme-light {
   background-color: var(--bs-btn-bg-hover);
 }
 .charts__tool[aria-pressed=true] {
-  color: var(--bs-body-bg);
-  background-color: var(--bs-link-color);
+  color: var(--charts-bar-bg);
+  background-color: #2fbcbe;
 }
 .charts__tool svg {
   width: calc(var(--charts-tool) * 0.56);
@@ -15428,6 +15465,16 @@ html[data-theme=dark] #main-content .charts__column-title {
     grid-column: 1/-1;
     text-align: left;
   }
+}
+html:not([data-theme=dark]) .error-page .text-warning {
+  color: #a07000 !important;
+}
+html[data-theme=dark] .error-page .btn-outline-secondary {
+  --bs-btn-color: #94A3B8;
+  --bs-btn-border-color: #94A3B8;
+  --bs-btn-hover-color: #0E1B2E;
+  --bs-btn-hover-bg: #94A3B8;
+  --bs-btn-hover-border-color: #94A3B8;
 }
 .view-wiki-main-page .view-content {
   background-color: var(--bs-body-bg) !important;
@@ -15533,14 +15580,14 @@ html[data-theme=dark] #main-content .charts__column-title {
 .view-wiki-main-page .views-field-field-body {
   font-size: 0.95rem;
   padding: 0 0.5em 0 1.5em;
-  height: 115px;
+  height: 125px;
   color: var(--bs-body-color);
   transition: color 0.3s ease;
 }
 @media (min-width: 2000px) {
   .view-wiki-main-page .views-field-field-body {
     font-size: 1.05rem;
-    height: 140px;
+    height: 150px;
   }
 }
 .view-wiki-main-page .views-field-field-body .field-content p {
@@ -15563,6 +15610,7 @@ html[data-theme=dark] #main-content .charts__column-title {
   color: var(--bs-btn-bg);
   padding: 2px 0;
   line-height: 1.15;
+  min-height: 24px;
   transition: all 0.3s ease;
 }
 .view-wiki-main-page .views-field-field-body a:hover {
@@ -16108,9 +16156,9 @@ html[data-theme=dark] body.node-type--wiki-article .node__content .media--type-i
   -webkit-transform: translateY(-2px);
   transform: translateY(-2px);
   box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
-  background-color: var(--bs-link-color);
-  border-color: var(--bs-link-color);
-  color: #ffffff;
+  background-color: #2fbcbe;
+  border-color: #2fbcbe;
+  color: #0a1b2a;
 }
 .custom-hero-banner .custom-hero-banner__content .field--name-field-body p:nth-of-type(3) a:nth-of-type(2) {
   background-color: transparent;
@@ -16298,8 +16346,8 @@ html[data-theme=dark] .block-inline-blockdashboard-operate-card {
 }
 .block-inline-blockdashboard-operate-card .field--name-field-content-link a {
   display: inline-block;
-  background-color: var(--bs-link-color);
-  color: #ffffff;
+  background-color: #2fbcbe;
+  color: #0a1b2a;
   padding: 12px 28px;
   border-radius: 50px;
   text-decoration: none;
@@ -16315,10 +16363,10 @@ html[data-theme=dark] .block-inline-blockdashboard-operate-card {
     -webkit-transform 0.2s ease;
 }
 .block-inline-blockdashboard-operate-card .field--name-field-content-link a:hover {
-  background-color: var(--bs-link-hover-color);
+  background-color: #1FA4A6;
   -webkit-transform: translateY(-2px);
   transform: translateY(-2px);
-  color: var(--bs-btn-primary-color);
+  color: #0a1b2a;
 }
 @media (max-width: 991px) {
   .block-inline-blockdashboard-operate-card {
@@ -16493,7 +16541,7 @@ html[data-theme=dark] .vatsim-events-card .events-list li:hover {
 .live-operations-card .ops-section .ops-title {
   font-size: 0.85rem;
   font-weight: 700;
-  color: #777777;
+  color: #666666;
   text-transform: uppercase;
   border-bottom: 1px solid #f1f3f5;
   padding-bottom: 5px;
@@ -16555,7 +16603,7 @@ html[data-theme=dark] .vatsim-events-card .events-list li:hover {
   background-color: transparent;
   border: none;
   justify-content: center;
-  color: #777777;
+  color: #666666;
   font-style: italic;
   padding: 10px 0;
 }
@@ -16756,7 +16804,7 @@ html[data-theme=dark] .live-operations-card .ops-pagination button:hover {
   align-self: end;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #888888;
+  color: #666666;
 }
 .block-views-blocklatest-news-block-1 .views-field-created time {
   display: inline-block;
@@ -17717,11 +17765,9 @@ html[data-theme=dark] .live-flights-card {
 html[data-theme=dark] .live-flights-card .flight-table {
   background-color: #0E1B2E !important;
 }
-html[data-theme=dark] .live-flights-card {
-}
 html[data-theme=dark] .live-flights-card .flight-table-header {
   background-color: #286CB0 !important;
-  color: #E2E6F0 !important;
+  color: #ffffff !important;
 }
 html[data-theme=dark] .live-flights-card .flight-list li {
   background-color: #0E1B2E !important;
@@ -17729,12 +17775,10 @@ html[data-theme=dark] .live-flights-card .flight-list li {
 html[data-theme=dark] .live-flights-card .flight-list li .f-callsign {
   color: #E2E6F0 !important;
 }
-html[data-theme=dark] .live-flights-card .flight-list li {
-}
 html[data-theme=dark] .live-flights-card .flight-list li .f-dep,
 html[data-theme=dark] .live-flights-card .flight-list li .f-arr {
   background-color: #286CB0 !important;
   border: 1px solid #1E2A3A !important;
-  color: #E2E6F0 !important;
+  color: #ffffff !important;
 }
 /*# sourceMappingURL=main.style.css.map */

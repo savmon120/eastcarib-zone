@@ -91,7 +91,7 @@ html[data-theme="dark"] .view-downloads {
 
         thead {
             th {
-                color: $dark-text !important;
+                color: #ffffff !important;
                 border: none !important;
                 background-color: transparent !important;
             }
@@ -124,11 +124,16 @@ html[data-theme="dark"] .view-downloads {
 
     a.btn-download {
         background-color: $brand-blue !important;
-        color: $dark-text !important;
+        color: #ffffff !important;
 
         &:hover {
             background-color: $brand-blue-hover !important;
+            color: $light-text !important;
             transform: translateY(-2px);
         }
     }
+}
+
+html[data-theme="dark"] #main-content .view-downloads table.table thead th {
+    color: #ffffff !important;
 }

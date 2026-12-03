@@ -1,0 +1,16 @@
+/* ------------------------------------------
+   403 / 404 PAGES
+   Markup: templates/page/node--284.html.twig (403), node--283.html.twig (404).
+   ------------------------------------------ */
+
+html:not([data-theme="dark"]) .error-page .text-warning {
+    color: #a07000 !important;
+}
+
+html[data-theme="dark"] .error-page .btn-outline-secondary {
+    --bs-btn-color: #{$dark-text-muted};
+    --bs-btn-border-color: #{$dark-text-muted};
+    --bs-btn-hover-color: #{$dark-bg};
+    --bs-btn-hover-bg: #{$dark-text-muted};
+    --bs-btn-hover-border-color: #{$dark-text-muted};
+}

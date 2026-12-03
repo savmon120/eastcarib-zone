@@ -75,7 +75,7 @@
 
     &.is-active {
       color: var(--charts-bar-bg);
-      background-color: var(--bs-link-color);
+      background-color: $brand-blue-soft;
     }
   }
 
@@ -120,7 +120,7 @@
     &:hover,
     &:focus-visible,
     .charts.is-resizing & {
-      background-color: var(--bs-link-color);
+      background-color: $brand-blue-soft;
       outline: 0;
 
       &::after { background-color: var(--charts-bar-bg); }
@@ -280,8 +280,8 @@
     }
 
     &[aria-pressed="true"] {
-      color: var(--bs-body-bg);
-      background-color: var(--bs-link-color);
+      color: var(--charts-bar-bg);
+      background-color: $brand-blue-soft;
     }
 
     svg {
