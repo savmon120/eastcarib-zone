@@ -5,6 +5,10 @@ body,
   margin: 0;
 }
 
+:root:root {
+  --admin-toolbar-top-bar-height: calc(4 * var(--admin-toolbar-rem));
+}
+
 .page {
   display: flex;
   flex-direction: column;
