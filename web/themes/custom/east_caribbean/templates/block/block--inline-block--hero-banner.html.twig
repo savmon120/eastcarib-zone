@@ -1,7 +1,10 @@
 <div class="custom-hero-banner">
 
     <div class="custom-hero-banner__bg">
-        {{ content.field_background_image.0 }}
+        {% set hero_image = content.field_background_image.0|render|replace({
+          'loading="lazy"': 'loading="eager" fetchpriority="high" decoding="async"'
+        }) %}
+        {{ hero_image|raw }}
     </div>
 
     <div class="custom-hero-banner__content container">

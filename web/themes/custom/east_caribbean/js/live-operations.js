@@ -6,7 +6,6 @@
             const liveList = context.querySelector('#live-controllers-list');
             const inboundsList = context.querySelector('#live-inbounds-list');
             const outboundsList = context.querySelector('#live-outbounds-list');
-            const bookedList = context.querySelector('#booked-controllers-list');
 
             const wrapper = context.querySelector('.live-operations-card') || context.querySelector('.live-flights-card');
             if (!wrapper || wrapper.dataset.initialized) {
@@ -85,25 +84,16 @@
                 }
             }
 
-            async function fetchBookings() {
-                if (!bookedList) return;
-                try {
-                    bookedList.innerHTML = '<li class="ops-empty">Work in Progress.</li>';
-                } catch (error) {
-                    console.error("Error fetching bookings:", error);
-                }
-            }
-
             let intervalId = null;
+            let isVisible = true;
 
             function startPolling() {
-                fetchVatsimData();
-                fetchBookings();
+                if (document.hidden || !isVisible) {
+                    return;
+                }
                 if (!intervalId) {
-                    intervalId = setInterval(() => {
-                        fetchVatsimData();
-                        fetchBookings();
-                    }, refreshRate);
+                    fetchVatsimData();
+                    intervalId = setInterval(fetchVatsimData, refreshRate);
                 }
             }
 
@@ -112,6 +102,19 @@
                     clearInterval(intervalId);
                     intervalId = null;
                 }
+            }
+
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    isVisible = entries.some((entry) => entry.isIntersecting);
+                    if (isVisible) {
+                        startPolling();
+                    }
+                    else {
+                        stopPolling();
+                    }
+                }, { rootMargin: '200px 0px' });
+                observer.observe(wrapper);
             }
 
             startPolling();
