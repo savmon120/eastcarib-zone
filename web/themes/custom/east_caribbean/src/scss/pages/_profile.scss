@@ -224,9 +224,10 @@ body.node-122 {
                 }
 
                 &.disabled {
-                    opacity: 0.6;
                     pointer-events: none;
                     background-color: var(--bs-card-bg-alt);
+                    border-style: dashed;
+                    box-shadow: none;
                 }
 
                 .badge-soon {

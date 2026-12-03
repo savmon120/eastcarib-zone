@@ -14209,9 +14209,10 @@ body.node-122 .layout__region--second .ecz-card-grid .ecz-card p {
   font-size: 1rem;
 }
 body.node-122 .layout__region--second .ecz-card-grid .ecz-card.disabled {
-  opacity: 0.6;
   pointer-events: none;
   background-color: var(--bs-card-bg-alt);
+  border-style: dashed;
+  box-shadow: none;
 }
 body.node-122 .layout__region--second .ecz-card-grid .ecz-card .badge-soon {
   position: absolute;
