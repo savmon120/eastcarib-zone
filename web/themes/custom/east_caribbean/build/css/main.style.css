@@ -14120,6 +14120,13 @@ body.node-122 .layout__region--third > div .h3 {
   margin-bottom: 15px;
   font-size: 1.25rem;
   font-weight: 700;
+  text-align: center;
+}
+body.node-122 .layout__region--first > div h5,
+body.node-122 .layout__region--first > div .h5,
+body.node-122 .layout__region--third > div h5,
+body.node-122 .layout__region--third > div .h5 {
+  padding-left: 8px;
 }
 body.node-122 .layout__region--first > div p,
 body.node-122 .layout__region--third > div p {
@@ -14209,10 +14216,9 @@ body.node-122 .layout__region--second .ecz-card-grid .ecz-card p {
   font-size: 1rem;
 }
 body.node-122 .layout__region--second .ecz-card-grid .ecz-card.disabled {
+  opacity: 0.6;
   pointer-events: none;
   background-color: var(--bs-card-bg-alt);
-  border-style: dashed;
-  box-shadow: none;
 }
 body.node-122 .layout__region--second .ecz-card-grid .ecz-card .badge-soon {
   position: absolute;

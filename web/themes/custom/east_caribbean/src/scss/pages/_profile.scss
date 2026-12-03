@@ -126,6 +126,11 @@ body.node-122 {
             margin-bottom: 15px;
             font-size: 1.25rem;
             font-weight: 700;
+            text-align: center;
+        }
+
+        h5 {
+            padding-left: 8px;
         }
 
         p {
@@ -224,10 +229,9 @@ body.node-122 {
                 }
 
                 &.disabled {
+                    opacity: 0.6;
                     pointer-events: none;
                     background-color: var(--bs-card-bg-alt);
-                    border-style: dashed;
-                    box-shadow: none;
                 }
 
                 .badge-soon {
