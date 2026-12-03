@@ -1,13 +1,13 @@
-uuid: 787fa44b-fc7b-4bc0-b765-d1632c7b65e6
-langcode: en-gb
+uuid: d8b56e7a-d69e-4b04-aab9-93e9833eab3d
+langcode: en
 status: true
 dependencies:
   theme:
-    - gin
+    - default_admin
 _core:
-  default_config_hash: OQ9aJ-4qVwK1x00o9EOYK4eFDjQr_HLpbPiJaPSVZiQ
-id: gin_local_actions
-theme: gin
+  default_config_hash: kS_bn150yD1JkjLZ3KXzxiu_utZAeHo3lBg8JHFLv60
+id: default_admin_local_actions
+theme: default_admin
 region: content
 weight: -10
 provider: null

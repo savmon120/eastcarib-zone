@@ -80,9 +80,7 @@ module:
   views: 10
   paragraphs: 11
 theme:
-  claro: 0
-  gin: 0
-  olivero: 0
   radix: 0
   east_caribbean: 0
+  default_admin: 0
 profile: standard

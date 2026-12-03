@@ -1,17 +1,17 @@
-uuid: dd2793fe-50c5-4895-9d63-e25cd351d9ef
-langcode: en-gb
+uuid: acd5edf8-1272-48b6-bec1-317cf68cdb1b
+langcode: en
 status: true
 dependencies:
   module:
     - system
   theme:
-    - olivero
+    - default_admin
 _core:
-  default_config_hash: BZ5tpW7H8X4PVGRm3MImTIHd2tN0eF7zOtp4SpRYUA0
-id: olivero_messages
-theme: olivero
+  default_config_hash: '-8PL5mB7TwwrfyG9iaRNdXu5NdHT6M2jsbl4DFI3J0w'
+id: default_admin_messages
+theme: default_admin
 region: highlighted
-weight: -5
+weight: 0
 provider: null
 plugin: system_messages_block
 settings:

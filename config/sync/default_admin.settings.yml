@@ -1,0 +1,23 @@
+_core:
+  default_config_hash: IAd3ucimFswyrrqhRCm6uGyRjiT56kkK_RW9frbVm0w
+favicon:
+  mimetype: image/jpeg
+  path: 'public://48x48_0.jpg'
+  use_default: false
+features:
+  comment_user_picture: true
+  comment_user_verification: true
+  favicon: true
+  node_user_picture: true
+logo:
+  path: 'public://logo_cropped_nobg_0.png'
+  use_default: false
+preset_accent_color: blue
+preset_focus_color: gin
+enable_dark_mode: auto
+high_contrast_mode: false
+accent_color: ''
+focus_color: ''
+layout_density: default
+show_description_toggle: false
+show_user_theme_settings: false

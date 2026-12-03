@@ -1,15 +1,15 @@
-uuid: 042670e6-6f94-435a-94b1-dfa2b21d3e8e
-langcode: en-gb
+uuid: 1b910964-e599-44b3-a60e-ba7a216fce0e
+langcode: en
 status: true
 dependencies:
   theme:
-    - olivero
+    - default_admin
 _core:
-  default_config_hash: nGE3EoPQQaQCuqTUtZgw0-KIzmrqdKDzdNQf2JyPUt4
-id: olivero_primary_local_tasks
-theme: olivero
-region: highlighted
-weight: -4
+  default_config_hash: KxeVrufbNdEHyWTX59ecZS4IKqRyAZHDmElZrPbUMmo
+id: default_admin_primary_local_tasks
+theme: default_admin
+region: header
+weight: 0
 provider: null
 plugin: local_tasks_block
 settings:
