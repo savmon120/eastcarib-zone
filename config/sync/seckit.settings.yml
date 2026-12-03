@@ -6,18 +6,18 @@ seckit_xss:
     vendor-prefix:
       x: false
       webkit: false
-    report-only: false
+    report-only: true
     default-src: ''
-    script-src: ''
+    script-src: "'self' https://unpkg.com https://cdnjs.cloudflare.com 'unsafe-inline'"
     object-src: none
-    style-src: ''
-    img-src: ''
+    style-src: "'self' https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com 'unsafe-inline'"
+    img-src: "'self' data:"
     media-src: ''
     frame-src: ''
-    frame-ancestors: self
+    frame-ancestors: ''
     child-src: ''
-    font-src: ''
-    connect-src: ''
+    font-src: "'self' https://fonts.gstatic.com data:"
+    connect-src: "'self' https://data.vatsim.net https://unpkg.com"
     report-uri: /report-csp-violation
     upgrade-req: false
     policy-uri: ''
