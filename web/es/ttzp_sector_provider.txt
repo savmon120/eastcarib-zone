@@ -1,0 +1,10 @@
+EuroScope Sector File Provider File
+
+NAME:TTZP Piarco FIR - VATCAR
+URL:https://github.com/East-Caribbean-Zone/TTZP-Release-Package/releases/latest/download/TTZP_Sector_Provider.txt
+DOWNLOADINTERVAL:12
+
+SECTOR_NAME:TTZP Piarco FIR (full package)
+SECTOR_FILE_NAME:TTZP-TTZP
+SECTOR_VERSION:20261119201827-261101-0003
+SECTOR_URL:https://github.com/East-Caribbean-Zone/TTZP-Release-Package/releases/latest/download/TTZP-Package.7z
