@@ -2453,21 +2453,21 @@
         },
         {
             "name": "drupal/metatag",
-            "version": "2.2.7",
-            "version_normalized": "2.2.7.0",
+            "version": "2.2.8",
+            "version_normalized": "2.2.8.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/metatag.git",
-                "reference": "2.2.7"
+                "reference": "2.2.8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/metatag-2.2.7.zip",
-                "reference": "2.2.7",
-                "shasum": "c7516fb9e396af39b4f8b1b962873558552e31d6"
+                "url": "https://ftp.drupal.org/files/projects/metatag-2.2.8.zip",
+                "reference": "2.2.8",
+                "shasum": "2af8768009977bcd028917cbe670188ab9c7af5e"
             },
             "require": {
-                "drupal/core": "^10.3 || ^11",
+                "drupal/core": "^10.3 || ^11 || ^12",
                 "drupal/token": "^1.17"
             },
             "conflict": {
@@ -2488,11 +2488,12 @@
                 "drupal/token_browser": "A significantly improved token interface for Drupal 11.3+.",
                 "drupal/token_or": "Allows providing a fallback option for when a token is empty to use either another token or a fixed value."
             },
+            "published-time": "2026-12-01T11:49:14+00:00",
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "2.2.7",
-                    "datestamp": "1794448328",
+                    "version": "2.2.8",
+                    "datestamp": "1796125836",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -3466,18 +3467,18 @@
         },
         {
             "name": "drupal/viewsreference",
-            "version": "2.0.0-beta14",
-            "version_normalized": "2.0.0.0-beta14",
+            "version": "2.0.0-beta15",
+            "version_normalized": "2.0.0.0-beta15",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/viewsreference.git",
-                "reference": "8.x-2.0-beta14"
+                "reference": "8.x-2.0-beta15"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/viewsreference-8.x-2.0-beta14.zip",
-                "reference": "8.x-2.0-beta14",
-                "shasum": "88e536cd96d2b76f1612d668e5b4e8aba7b0bfa3"
+                "url": "https://ftp.drupal.org/files/projects/viewsreference-8.x-2.0-beta15.zip",
+                "reference": "8.x-2.0-beta15",
+                "shasum": "05900c6e7fedc98dccb46be3eb08bac9fe76e78f"
             },
             "require": {
                 "drupal/core": "^10 || ^11 || ^12"
@@ -3486,13 +3487,15 @@
                 "drupal/viewsreferennce": "*"
             },
             "require-dev": {
+                "drupal/hal": "^2",
                 "drupal/views_ajax_history": "1.x-dev"
             },
+            "published-time": "2026-12-01T11:09:59+00:00",
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "8.x-2.0-beta14",
-                    "datestamp": "1787221867",
+                    "version": "8.x-2.0-beta15",
+                    "datestamp": "1796123420",
                     "security-coverage": {
                         "status": "not-covered",
                         "message": "Beta releases are not covered by Drupal security advisories."
@@ -3525,6 +3528,7 @@
             "description": "Views reference",
             "homepage": "http://drupal.org/project/viewsreference",
             "keywords": [
+                "Content display",
                 "Drupal"
             ],
             "support": {
