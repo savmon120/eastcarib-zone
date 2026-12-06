@@ -3,7 +3,7 @@
         'name' => 'drupal/recommended-project',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '42a380ae6c6f3c1eeb86f12078f9c5e05609a651',
+        'reference' => 'f397c0031f1006dcbdd7322ddb844613647349b5',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -415,15 +415,6 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'drupal/gin_login' => array(
-            'pretty_version' => '2.1.5',
-            'version' => '2.1.5.0',
-            'reference' => '2.1.5',
-            'type' => 'drupal-module',
-            'install_path' => __DIR__ . '/../../web/modules/contrib/gin_login',
-            'aliases' => array(),
-            'dev_requirement' => false,
-        ),
         'drupal/gin_toolbar' => array(
             'pretty_version' => '3.0.3',
             'version' => '3.0.3.0',
@@ -526,7 +517,7 @@
         'drupal/recommended-project' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '42a380ae6c6f3c1eeb86f12078f9c5e05609a651',
+            'reference' => 'f397c0031f1006dcbdd7322ddb844613647349b5',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
