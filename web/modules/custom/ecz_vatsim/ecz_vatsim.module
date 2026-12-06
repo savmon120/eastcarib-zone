@@ -13,6 +13,22 @@ function ecz_vatsim_page_attachments(array &$attachments) {
         'refreshRate' => $config->get('refresh_rate') ?: 60,
     ];
 
+    $defaultAdminConfig = \Drupal::config('default_admin.settings');
+    $enableDarkMode = $defaultAdminConfig->get('enable_dark_mode');
+    if ($enableDarkMode === true) {
+        $enableDarkMode = '1';
+    }
+    elseif ($enableDarkMode === false) {
+        $enableDarkMode = '0';
+    }
+    elseif ($enableDarkMode === NULL || $enableDarkMode === '') {
+        $enableDarkMode = 'auto';
+    }
+    $attachments['#attached']['drupalSettings']['defaultAdminNavigation'] = [
+        'enableDarkMode' => (string) $enableDarkMode,
+    ];
+    $attachments['#attached']['library'][] = 'ecz_vatsim/navigation_theme';
+
     if (
         \Drupal::routeMatch()->getRouteName() === 'user.logout.confirm'
     ) {
