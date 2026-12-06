@@ -1,0 +1,4 @@
+logout_confirm:
+  css:
+    theme:
+      css/logout-confirm.css: {}

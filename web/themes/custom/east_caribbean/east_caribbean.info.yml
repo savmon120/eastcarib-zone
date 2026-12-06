@@ -21,6 +21,7 @@ regions:
   footer: Footer
 libraries:
   - east_caribbean/style
+  - east_caribbean/theme-toggle
 libraries-extend:
   toc_node/toc_node:
     - east_caribbean/wiki-toc

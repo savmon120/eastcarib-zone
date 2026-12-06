@@ -12,6 +12,12 @@ function ecz_vatsim_page_attachments(array &$attachments) {
         'prefixes' => $config->get('prefixes') ?: 'TNCA, TNCB, TNCC, TNCM, TQPF, TNCS, TNCE, TNCF, TBPB, TFFF, TFFR, TAPA, TGPY, TVSA, TLPL, TDPD, TKPK, TTPP',
         'refreshRate' => $config->get('refresh_rate') ?: 60,
     ];
+
+    if (
+        \Drupal::routeMatch()->getRouteName() === 'user.logout.confirm'
+    ) {
+        $attachments['#attached']['library'][] = 'ecz_vatsim/logout_confirm';
+    }
 }
 /**
  * Implements hook_cron().
