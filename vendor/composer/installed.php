@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'drupal/recommended-project',
-        'pretty_version' => 'dev-renovate/drupal-core-and-contrib',
-        'version' => 'dev-renovate/drupal-core-and-contrib',
-        'reference' => '731181f804b4c6fdd573a3c7f8f8b21692e2a4ca',
+        'pretty_version' => 'dev-main',
+        'version' => 'dev-main',
+        'reference' => '42a380ae6c6f3c1eeb86f12078f9c5e05609a651',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -524,9 +524,9 @@
             'dev_requirement' => false,
         ),
         'drupal/recommended-project' => array(
-            'pretty_version' => 'dev-renovate/drupal-core-and-contrib',
-            'version' => 'dev-renovate/drupal-core-and-contrib',
-            'reference' => '731181f804b4c6fdd573a3c7f8f8b21692e2a4ca',
+            'pretty_version' => 'dev-main',
+            'version' => 'dev-main',
+            'reference' => '42a380ae6c6f3c1eeb86f12078f9c5e05609a651',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

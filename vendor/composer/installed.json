@@ -2488,7 +2488,6 @@
                 "drupal/token_browser": "A significantly improved token interface for Drupal 11.3+.",
                 "drupal/token_or": "Allows providing a fallback option for when a token is empty to use either another token or a fixed value."
             },
-            "published-time": "2026-12-01T11:49:14+00:00",
             "type": "drupal-module",
             "extra": {
                 "drupal": {
@@ -3490,7 +3489,6 @@
                 "drupal/hal": "^2",
                 "drupal/views_ajax_history": "1.x-dev"
             },
-            "published-time": "2026-12-01T11:09:59+00:00",
             "type": "drupal-module",
             "extra": {
                 "drupal": {
