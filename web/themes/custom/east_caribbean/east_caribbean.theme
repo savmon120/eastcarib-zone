@@ -13,3 +13,9 @@ foreach (glob($includes_path) as $file) {
 function east_caribbean_preprocess_html(&$variables) {
   $variables['html_attributes']->setAttribute('data-theme', 'dark');
 }
+
+function east_caribbean_preprocess_page(&$variables) {
+  if (!empty($variables['is_front'])) {
+    $variables['#attached']['library'][] = 'east_caribbean/live_operations';
+  }
+}
