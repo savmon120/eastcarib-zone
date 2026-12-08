@@ -4,18 +4,21 @@ namespace Drupal\viewsreference\Plugin\ViewsReferenceSetting;
 
 use Drupal\Component\Plugin\PluginBase;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\views\ViewExecutable;
+use Drupal\viewsreference\Attribute\ViewsReferenceSetting;
 use Drupal\viewsreference\Plugin\ViewsReferenceSettingInterface;
 
 /**
  * The views reference setting header plugin.
  *
- * @ViewsReferenceSetting(
- *   id = "header",
- *   label = @Translation("Hide header"),
- *   default_value = false,
- * )
+ * @internal
  */
+#[ViewsReferenceSetting(
+  id: 'header',
+  label: new TranslatableMarkup('Hide header'),
+  default_value: FALSE,
+)]
 class ViewsReferenceHeader extends PluginBase implements ViewsReferenceSettingInterface {
 
   use StringTranslationTrait;

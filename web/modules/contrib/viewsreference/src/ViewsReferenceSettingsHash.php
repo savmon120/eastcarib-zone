@@ -17,8 +17,10 @@ use Drupal\views\ViewExecutable;
  * the end user cannot tamper with them or apply them to another view.
  *
  * @see \Drupal\media_library\MediaLibraryState::getHash()
- * @see viewsreference_views_pre_render()
- * @see viewsreference_views_pre_view()
+ * @see \Drupal\viewsreference\Hook\ViewsreferenceHooks::viewsPreRender()
+ * @see \Drupal\viewsreference\Hook\ViewsreferenceHooks::viewsPreView()
+ *
+ * @internal
  */
 class ViewsReferenceSettingsHash {
 

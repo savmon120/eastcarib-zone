@@ -10,6 +10,8 @@ use Drupal\views\Views;
 
 /**
  * Trait for shared code in Viewsreference Field Widgets.
+ *
+ * @internal
  */
 trait ViewsReferenceTrait {
 
@@ -105,12 +107,15 @@ trait ViewsReferenceTrait {
     $view_name = $field_value['target_id'] ?? NULL;
     $options = [];
     if ($view_name) {
-
-      // An entity reference might be 'Test (view) (test_view),
-      // where just 'test_view' should be retrieved.
-      $name_parts = explode('(', $view_name);
-      $last_part = array_pop($name_parts);
-      $view_name = rtrim($last_part, ')');
+      // An entity reference might be '"Test, test (view) (test_view)"',
+      // where just the content of the last parenthesis group
+      // should be retrieved.
+      $left_position = strrpos($view_name, '(');
+      $right_position = strrpos($view_name, ')');
+      // Extract the view name if the last parenthesis group is not empty.
+      if ($left_position !== FALSE && $right_position !== FALSE && ($right_position - $left_position) > 1) {
+        $view_name = substr($view_name, $left_position + 1, $right_position - 1 - $left_position);
+      }
       $options = $this->getViewDisplays($view_name);
     }
 
@@ -257,13 +262,25 @@ trait ViewsReferenceTrait {
   }
 
   /**
-   * Clears dependent form values when the view id changes.
+   * Clears dependent form values when the view id changes or is stale.
    *
    * Implemented as an #after_build callback because #after_build runs before
    * validation, allowing the values to be cleared early enough to prevent the
-   * "Illegal choice" error.
+   * "The submitted value ... is not allowed" error.
    */
   public static function itemResetValues(array $element, FormStateInterface $form_state) {
+    // Clear a submitted display that the current view does not offer, e.g.
+    // when the view was changed and saved before the AJAX rebuild finished.
+    if (($element['display_id']['#type'] ?? NULL) === 'select') {
+      $submitted_display_id = $element['display_id']['#value'] ?? '';
+      if (is_string($submitted_display_id) && $submitted_display_id !== '' && !isset($element['display_id']['#options'][$submitted_display_id])) {
+        $input = &$form_state->getUserInput();
+        NestedArray::setValue($input, $element['display_id']['#parents'], '');
+        $element['display_id']['#value'] = '';
+        $form_state->setValueForElement($element['display_id'], '');
+      }
+    }
+
     $triggering_element = $form_state->getTriggeringElement();
     if (!$triggering_element) {
       return $element;
@@ -280,8 +297,10 @@ trait ViewsReferenceTrait {
     if ($display_count >= 2) {
       $default_display_id = '';
     }
-    $triggering_element_name = end($triggering_element['#parents']);
-    if (isset($keys[$triggering_element_name])) {
+    // Only reset when this item's own view field triggered the rebuild.
+    $triggering_parents = $triggering_element['#parents'] ?? [];
+    $triggering_element_name = array_pop($triggering_parents);
+    if (isset($keys[$triggering_element_name]) && $triggering_parents === $element['#parents']) {
       $input = &$form_state->getUserInput();
       foreach ($keys[$triggering_element_name] as $key) {
         $parents = array_merge($element['#parents'], [$key]);
@@ -394,7 +413,7 @@ trait ViewsReferenceTrait {
    *   An array containing view machine names.
    *
    * @return array
-   *   An array with view labels keyed by machine name.
+   *   An array with view labels keyed by machine name, sorted by label.
    */
   protected function getViewNames(array $views_array) {
     $views_list = [];
@@ -403,6 +422,7 @@ trait ViewsReferenceTrait {
         $views_list[$view->storage->id()] = $view->storage->label();
       }
     }
+    natcasesort($views_list);
     return $views_list;
   }
 

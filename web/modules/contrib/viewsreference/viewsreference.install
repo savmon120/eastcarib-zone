@@ -112,9 +112,7 @@ function viewsreference_update_8103() {
           foreach (array_keys($existing_data[$_table]) as $stack_id) {
             $row_data = $existing_data[$_table][$stack_id];
             // Data can empty because it was for advanced use.
-            // phpcs:disable DrupalPractice.FunctionCalls.InsecureUnserialize.InsecureUnserialize
-            $existing_data_row = is_string($row_data["{$field_name}_data"]) ? unserialize($row_data["{$field_name}_data"], ['allowed_class' => FALSE]) : [];
-            // phpcs:enable
+            $existing_data_row = is_string($row_data["{$field_name}_data"]) ? unserialize($row_data["{$field_name}_data"], ['allowed_classes' => FALSE]) : [];
             $existing_data_row['title'] = $row_data["{$field_name}_title"];
             $existing_data_row['argument'] = $row_data["{$field_name}_argument"];
             $existing_data[$_table][$stack_id]["{$field_name}_data"] = serialize(array_filter($existing_data_row));

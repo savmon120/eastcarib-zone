@@ -3,26 +3,29 @@
 namespace Drupal\viewsreference\Plugin\Field\FieldFormatter;
 
 use Drupal\Core\Extension\ModuleHandlerInterface;
+use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldDefinitionInterface;
-use Drupal\Core\Session\AccountInterface;
-use Drupal\Core\Url;
-use Drupal\views\ViewExecutable;
-use Drupal\views\Views;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
+use Drupal\views\ViewExecutable;
+use Drupal\views\Views;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Field formatter for Viewsreference Field.
  *
- * @FieldFormatter(
- *   id = "viewsreference_label_formatter",
- *   label = @Translation("Label"),
- *   description = @Translation("Display the label of the referenced view."),
- *   field_types = {"viewsreference"}
- * )
+ * @internal
  */
+#[FieldFormatter(
+  id: 'viewsreference_label_formatter',
+  label: new TranslatableMarkup('Label'),
+  description: new TranslatableMarkup('Display the label of the referenced view.'),
+  field_types: ['viewsreference'],
+)]
 class ViewsReferenceLabelFormatter extends FormatterBase {
 
   /**

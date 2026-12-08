@@ -3,8 +3,10 @@
 namespace Drupal\smtp\ConnectionTester;
 
 use Drupal\Core\Config\ConfigFactory;
+use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Mail\MailManagerInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\smtp\AdvancedOptions;
 use PHPMailer\PHPMailer\Exception as PHPMailerException;
 use PHPMailer\PHPMailer\PHPMailer;
 use Psr\Log\LoggerInterface;
@@ -29,7 +31,7 @@ class ConnectionTester {
   protected $severity;
 
   /**
-   * Description of the connection, set during construction..
+   * Description of the connection, set during construction.
    *
    * @var string
    */
@@ -71,6 +73,13 @@ class ConnectionTester {
   protected $mailManager;
 
   /**
+   * The module handler.
+   *
+   * @var \Drupal\Core\Extension\ModuleHandlerInterface
+   */
+  protected $moduleHandler;
+
+  /**
    * The SMTP ConnectionTester constructor.
    *
    * @param \Drupal\Core\Config\ConfigFactory $config_factory
@@ -79,12 +88,20 @@ class ConnectionTester {
    *   The logger channel.
    * @param \Drupal\Core\Mail\MailManagerInterface $mail_manager
    *   The Mail manager.
+   * @param \Drupal\Core\Extension\ModuleHandlerInterface|null $module_handler
+   *   The module handler. Leaving it out, as 8.x-1.4 allowed, is deprecated.
    */
-  public function __construct(ConfigFactory $config_factory, LoggerInterface $logger, MailManagerInterface $mail_manager) {
+  public function __construct(ConfigFactory $config_factory, LoggerInterface $logger, MailManagerInterface $mail_manager, ?ModuleHandlerInterface $module_handler = NULL) {
+    if ($module_handler === NULL) {
+      @trigger_error('Calling ' . __METHOD__ . '() without the $module_handler argument is deprecated in smtp:8.x-1.5 and it is required in smtp:2.0.0. See https://www.drupal.org/node/3644943', E_USER_DEPRECATED);
+      // @phpstan-ignore-next-line
+      $module_handler = \Drupal::moduleHandler();
+    }
     $this->configFactory = $config_factory;
     $this->smtpConfig = $config_factory->get('smtp.settings');
     $this->mailManager = $mail_manager;
     $this->logger = $logger;
+    $this->moduleHandler = $module_handler;
 
     if (!class_exists(PHPMailer::class)) {
       $this->logger->error('Unable to initialize PHPMailer, Class does not exist.');
@@ -113,7 +130,7 @@ class ConnectionTester {
     $smtp_enabled = $this->smtpConfig->get('smtp_on');
     // Check to see if MailSystem is enabled and is using SMTPMailSystem.
     // @phpstan-ignore-line
-    if (\Drupal::moduleHandler()->moduleExists('mailsystem')) {
+    if ($this->moduleHandler->moduleExists('mailsystem')) {
       $mailsystem_defaults = (array) $this->configFactory->get('mailsystem.settings')->get('defaults');
       $smtp_enabled = in_array('SMTPMailSystem', $mailsystem_defaults);
     }
@@ -175,6 +192,11 @@ class ConnectionTester {
       $this->phpMailer->SMTPDebug = FALSE;
       // Hardcoded Timeout for testing so the reports page doesn't stall out.
       $this->phpMailer->Timeout = 5;
+      // PHPMailer waits up to SMTP::$Timelimit (300 seconds by default) for
+      // each server reply, regardless of Timeout. A server that accepts the
+      // connection but never greets, such as an implicit TLS port (465)
+      // contacted without SSL, would otherwise hang the page for minutes.
+      $this->phpMailer->getSMTPInstance()->Timelimit = 5;
 
       $this->phpMailer->Host = implode(';', array_filter(
         [
@@ -199,6 +221,12 @@ class ConnectionTester {
         $this->phpMailer->SMTPAuth = TRUE;
         $this->phpMailer->Username = $username;
         $this->phpMailer->Password = $password;
+      }
+      // Connect the same way mail is sent, or a server that needs a client
+      // certificate or a custom CA is reported as unreachable.
+      $advanced = $this->configFactory->get('smtp.advanced');
+      if ($advanced->get('enabled')) {
+        $this->phpMailer->SMTPOptions = AdvancedOptions::fromValues((array) $advanced->get());
       }
       return TRUE;
     }

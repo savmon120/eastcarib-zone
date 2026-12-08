@@ -20,8 +20,9 @@
     const terms = Drupal.autocomplete.splitValues(event.target.value);
     // Remove the current input.
     terms.pop();
-    // Add the selected item.
-    if (ui.item.value.search(',') > 0) {
+    // Add the selected item, but avoid wrapping the value in quotes if it is
+    // already quoted.
+    if (!/^".*"$/.test(ui.item.value) && ui.item.value.search(',') > 0) {
       terms.push(`"${ui.item.value}"`);
     } else {
       terms.push(ui.item.value);

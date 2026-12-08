@@ -3,6 +3,7 @@
 namespace Drupal\viewsreference\Plugin\Field\FieldType;
 
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Field\Attribute\FieldType;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem;
 use Drupal\Core\Form\FormStateInterface;
@@ -10,22 +11,24 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\DataDefinition;
 use Drupal\Core\Url;
 use Drupal\views\Views;
+use Drupal\viewsreference\Plugin\Field\ViewsReferenceFieldItemList;
 
 /**
  * Defines the 'viewsreference' entity field type.
  *
  * The target type for viewsreference fields should always be 'view'.
  *
- * @FieldType(
- *   id = "viewsreference",
- *   label = @Translation("Views reference"),
- *   description = @Translation("A field reference to a view."),
- *   category = "reference",
- *   default_widget = "viewsreference_autocomplete",
- *   default_formatter = "viewsreference_formatter",
- *   list_class = "\Drupal\viewsreference\Plugin\Field\ViewsReferenceFieldItemList",
- * )
+ * @internal
  */
+#[FieldType(
+  id: 'viewsreference',
+  label: new TranslatableMarkup('Views reference'),
+  description: new TranslatableMarkup('A field reference to a view.'),
+  category: 'reference',
+  default_widget: 'viewsreference_autocomplete',
+  default_formatter: 'viewsreference_formatter',
+  list_class: ViewsReferenceFieldItemList::class,
+)]
 class ViewsReferenceItem extends EntityReferenceItem {
 
   /**
@@ -59,7 +62,7 @@ class ViewsReferenceItem extends EntityReferenceItem {
       ->addConstraint('ViewsReferenceDisplayId');
     $properties['data'] = DataDefinition::create('string')
       ->setLabel(new TranslatableMarkup('Data'))
-      ->setDescription(new TranslatableMarkup('Settings data for advanced use'));
+      ->setDescription(new TranslatableMarkup('Serialized array of setting plugin values, keyed by plugin ID'));
     return $properties;
   }
 
@@ -93,6 +96,10 @@ class ViewsReferenceItem extends EntityReferenceItem {
     // Select widget has extra layer of items.
     if (isset($values['target_id']) && is_array($values['target_id'])) {
       $values['target_id'] = $values['target_id'][0]['target_id'] ?? NULL;
+    }
+    // A select widget without access submits an empty string.
+    if (is_array($values) && ($values['target_id'] ?? NULL) === '') {
+      $values['target_id'] = NULL;
     }
 
     // Empty string argument only possible if no argument supplied.
@@ -216,7 +223,7 @@ class ViewsReferenceItem extends EntityReferenceItem {
    * Get all enabled view names.
    *
    * @return array
-   *   An array of enabled view names keyed by view ID.
+   *   An array of enabled view names keyed by view ID, sorted by label.
    */
   protected function getAllViewsNames() {
     $views = Views::getEnabledViews();
@@ -224,6 +231,7 @@ class ViewsReferenceItem extends EntityReferenceItem {
     foreach ($views as $view) {
       $options[$view->get('id')] = $view->get('label');
     }
+    natcasesort($options);
     return $options;
   }
 

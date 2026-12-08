@@ -5,6 +5,7 @@
  * The installation instructions for the SMTP Authentication Support.
  */
 
+use Drupal\Core\Logger\RfcLogLevel;
 use PHPMailer\PHPMailer\PHPMailer;
 
 /**
@@ -68,6 +69,79 @@ function smtp_update_8006() {
 }
 
 /**
+ * Removes smtp_test_address from the smtp.settings.
+ */
+function smtp_update_8007() {
+  $config = \Drupal::configFactory()->getEditable('smtp.settings');
+  $config->clear('smtp_test_address')
+    ->save();
+}
+
+/**
+ * Makes log level configurable and migrates smtp_debugging to log_level.
+ */
+function smtp_update_8008() {
+  $config = \Drupal::configFactory()->getEditable('smtp.settings');
+
+  // Migrate smtp_debugging to log_level if it exists.
+  $smtp_debugging = $config->get('smtp_debugging');
+  if ($smtp_debugging !== NULL) {
+    // If debugging was enabled, set log_level to DEBUG.
+    if ($smtp_debugging) {
+      $config->set('log_level', RfcLogLevel::DEBUG);
+    }
+    // Remove smtp_debugging from config.
+    $config->clear('smtp_debugging');
+  }
+
+  // Set log_level to ERROR if it doesn't exist.
+  if ($config->get('log_level') === NULL) {
+    $config->set('log_level', RfcLogLevel::ERROR);
+  }
+
+  $config->save(TRUE);
+}
+
+/**
+ * Add SMTP advanced settings.
+ */
+function smtp_update_8009() {
+  $config = \Drupal::configFactory()->getEditable('smtp.advanced');
+  $config->set('enabled', FALSE)
+    ->set('socket__bindto', '')
+    ->set('ssl__peer_name', '')
+    ->set('ssl__verify_peer', TRUE)
+    ->set('ssl__verify_peer_name', TRUE)
+    ->set('ssl__allow_self_signed', FALSE)
+    ->set('ssl__cafile', '')
+    ->set('ssl__capath', '')
+    ->set('ssl__local_cert', '')
+    ->set('ssl__local_pk', '')
+    ->set('ssl__passphrase', '')
+    ->set('ssl__verify_depth', '')
+    ->set('ssl__SNI_enabled', TRUE)
+    ->save(TRUE);
+}
+
+/**
+ * Restore PHP's defaults for the advanced SSL options that were ignored.
+ */
+function smtp_update_8010() {
+  // Development snapshots stored FALSE for these options, and FALSE was never
+  // passed on to PHP, so peers were verified and SNI was used regardless. Now
+  // that FALSE is honored, store what has been in effect all along rather than
+  // silently switching certificate verification off.
+  $config = \Drupal::configFactory()->getEditable('smtp.advanced');
+  if ($config->isNew()) {
+    return;
+  }
+  $config->set('ssl__verify_peer', TRUE)
+    ->set('ssl__verify_peer_name', TRUE)
+    ->set('ssl__SNI_enabled', TRUE)
+    ->save();
+}
+
+/**
  * Implements hook_requirements().
  */
 function smtp_requirements(string $phase) {
@@ -91,7 +165,7 @@ function smtp_requirements(string $phase) {
       return $requirements;
     }
     else {
-      $required_version = '6.1.7';
+      $required_version = '6.6.3';
       $installed_version = $mail::VERSION;
       $reflector = new \ReflectionClass('\PHPMailer\PHPMailer\PHPMailer');
 

@@ -2,17 +2,20 @@
 
 namespace Drupal\viewsreference\Plugin\Validation\Constraint;
 
-use Symfony\Component\Validator\Constraint;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Validation\Attribute\Constraint;
+use Symfony\Component\Validator\Constraint as SymfonyConstraint;
 
 /**
  * Checks if the display id is set.
  *
- * @Constraint(
- *   id = "ViewsReferenceDisplayId",
- *   label = @Translation("Views Reference Display Id", context = "Validation"),
- * )
+ * @internal
  */
-class ViewsReferenceDisplayIdConstraint extends Constraint {
+#[Constraint(
+  id: 'ViewsReferenceDisplayId',
+  label: new TranslatableMarkup('Views Reference Display Id', options: ['context' => 'Validation']),
+)]
+class ViewsReferenceDisplayIdConstraint extends SymfonyConstraint {
 
   /**
    * This message will appear if the display_id is empty.
