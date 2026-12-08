@@ -6,6 +6,7 @@ field.formatter.settings.viewsreference_formatter:
   type: mapping
   label: 'Formatter settings'
   mapping:
+    # Deprecated: never restricted display types. To be removed in 3.x.
     plugin_types:
       type: viewsreference.plugin_types
 
@@ -13,6 +14,7 @@ field.formatter.settings.viewsreference_lazy_formatter:
   type: mapping
   label: 'Lazy formatter settings'
   mapping:
+    # Deprecated: never restricted display types. To be removed in 3.x.
     plugin_types:
       type: viewsreference.plugin_types
 

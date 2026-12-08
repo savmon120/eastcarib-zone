@@ -39,6 +39,67 @@ additional settings:
   reference fields. For each field instance the available settings can be
   hidden.
 
+WORKING WITH THE FIELD IN CODE
+------------------------------
+A views reference field item stores three properties:
+- `target_id` - the machine name of the view.
+- `display_id` - the machine name of the display.
+- `data` - a PHP serialized array of the setting plugin values, keyed by
+  plugin ID. The module provides `argument`, `title`, `header`, `limit`,
+  `offset` and `pager`; other modules can add their own.
+
+The `data` property is a serialized string, not an array, so decode it when
+reading:
+```php
+use Drupal\Component\Serialization\PhpSerialize;
+
+$item = $entity->get('field_my_view')->first();
+$settings = $item->data ? PhpSerialize::decode($item->data) : [];
+$argument = $settings['argument'] ?? NULL;
+```
+
+And encode it when writing:
+```php
+use Drupal\Component\Serialization\PhpSerialize;
+
+$entity->set('field_my_view', [
+  'target_id' => 'my_view',
+  'display_id' => 'block_1',
+  'data' => PhpSerialize::encode([
+    'argument' => '40/12',
+    'title' => 1,
+    'pager' => 'mini',
+  ]),
+]);
+```
+
+This differs from 1.x, where `argument` and `title` were separate properties.
+The stored properties above are part of the 2.x API and will not change within
+2.x.
+
+API AND BACKWARDS COMPATIBILITY
+-------------------------------
+The following are the supported API of the 2.x branch and will not change in a
+backwards incompatible way within 2.x:
+- `\Drupal\viewsreference\Plugin\ViewsReferenceSettingInterface` and the
+  `ViewsReferenceSetting` attribute and annotation, for modules that provide
+  their own setting plugins.
+- `\Drupal\viewsreference\ViewsReferenceCompressionInterface`.
+- The service IDs `plugin.manager.viewsreference.setting` and
+  `viewsreference.compression`.
+- `hook_viewsreference_viewsreference_setting_info_alter()`, documented in
+  `viewsreference.api.php`.
+- The plugin IDs of the field type, formatters, widgets and setting plugins.
+- The stored field properties described above, the field settings and the
+  config schema.
+- The `viewsreference--view-title.html.twig` and
+  `viewsreference--lazy-builder-loading.html.twig` templates and their
+  variables.
+
+All other classes are marked `@internal`, or are hook implementations, and can
+change in any release. If you extend one of them, please open an issue
+describing what you need so a supported extension point can be considered.
+
 MAINTAINERS
 -----------
 Current maintainers:

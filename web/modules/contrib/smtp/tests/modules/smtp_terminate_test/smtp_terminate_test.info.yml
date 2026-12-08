@@ -1,0 +1,13 @@
+name: 'SMTP terminate event test'
+type: module
+description: 'A module testing SMTP terminate event.'
+package: Testing
+
+dependencies:
+  - smtp:smtp
+  - drupal:entity_test
+
+# Information added by Drupal.org packaging script on 2026-12-07
+version: '8.x-1.5'
+project: 'smtp'
+datestamp: 1796679983

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\Tests\smtp\Kernel\ConnectionTester;
 
 use Drupal\KernelTests\KernelTestBase;
@@ -59,6 +61,40 @@ class ConnectionTesterTest extends KernelTestBase {
     }
 
     $this->assertTrue($output == $expected, $message);
+  }
+
+  /**
+   * Tests that a server which never sends a greeting does not stall the test.
+   *
+   * This is what happens when port 465, which expects an immediate TLS
+   * handshake, is used without the SSL protocol.
+   */
+  public function testSilentServerTimesOut() {
+    $server = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
+    if ($server === FALSE) {
+      $this->markTestSkipped("Unable to open a local socket: $errstr");
+    }
+    // The connection completes in the listen backlog; nothing ever replies.
+    $port = (int) substr(strrchr(stream_socket_get_name($server, FALSE), ':'), 1);
+
+    \Drupal::configFactory()->getEditable('smtp.settings')
+      ->set('smtp_on', TRUE)
+      ->set('smtp_host', '127.0.0.1')
+      ->set('smtp_hostbackup', '')
+      ->set('smtp_port', (string) $port)
+      ->set('smtp_protocol', 'standard')
+      ->set('smtp_autotls', FALSE)
+      ->save();
+
+    $object = \Drupal::service('smtp.connection_tester');
+    $start = microtime(TRUE);
+    $this->assertFalse($object->testConnection());
+    $elapsed = microtime(TRUE) - $start;
+    fclose($server);
+
+    $this->assertLessThan(15, $elapsed, 'The connection test gave up within its timeout.');
+    $output = $object->hookRequirements('runtime');
+    $this->assertSame(ConnectionTester::REQUIREMENT_ERROR, $output['smtp_connection']['severity']);
   }
 
   /**
@@ -148,6 +184,19 @@ class ConnectionTesterTest extends KernelTestBase {
   private function getMockMailer($result, $exception) {
 
     $class = new class($result, $exception) extends PHPMailer {
+      /**
+       * The result.
+       *
+       * @var bool
+       */
+      protected $result;
+
+      /**
+       * The exception.
+       *
+       * @var string
+       */
+      protected $exception;
 
       public function __construct($result, $exception) {
         $this->result = $result;

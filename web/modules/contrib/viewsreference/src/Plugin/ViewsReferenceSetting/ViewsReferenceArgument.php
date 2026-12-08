@@ -6,21 +6,24 @@ use Drupal\Component\Plugin\PluginBase;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Routing\CurrentRouteMatch;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Utility\Token;
 use Drupal\views\Views;
 use Drupal\views\ViewExecutable;
+use Drupal\viewsreference\Attribute\ViewsReferenceSetting;
 use Drupal\viewsreference\Plugin\ViewsReferenceSettingInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * The views reference setting argument plugin.
  *
- * @ViewsReferenceSetting(
- *   id = "argument",
- *   label = @Translation("Argument"),
- *   default_value = "",
- * )
+ * @internal
  */
+#[ViewsReferenceSetting(
+  id: 'argument',
+  label: new TranslatableMarkup('Argument'),
+  default_value: '',
+)]
 class ViewsReferenceArgument extends PluginBase implements ViewsReferenceSettingInterface, ContainerFactoryPluginInterface {
 
   use StringTranslationTrait;
@@ -156,16 +159,81 @@ class ViewsReferenceArgument extends PluginBase implements ViewsReferenceSetting
       }
 
       $node = $this->routeMatch->getParameter('node');
-      if (is_array($arguments)) {
-        foreach ($arguments as $index => $argument) {
-          if (!empty($this->tokenService->scan($argument))) {
-            $arguments[$index] = $this->tokenService->replace($argument, ['node' => $node]);
-          }
+      foreach ($arguments as $index => $argument) {
+        // An empty value lets the view use the filter's default.
+        if (trim($argument) === '') {
+          $arguments[$index] = NULL;
+        }
+        elseif (!empty($this->tokenService->scan($argument))) {
+          $arguments[$index] = $this->replaceTokens($argument, ['node' => $node]);
         }
       }
 
-      $view->setArguments($arguments);
+      // Drop trailing arguments with no value, as if they were not entered.
+      while ($arguments && end($arguments) === NULL) {
+        array_pop($arguments);
+      }
+
+      $view->setArguments($this->fillMissingArguments($view, $arguments));
     }
+  }
+
+  /**
+   * Fills arguments with no value that are followed by other arguments.
+   *
+   * Views stops processing arguments at the first one without a value, so
+   * a filter without a default argument gets its exception value ("all")
+   * instead, which skips it while keeping the following ones.
+   *
+   * @param \Drupal\views\ViewExecutable $view
+   *   The view.
+   * @param array $arguments
+   *   The arguments, with NULL for those without a value.
+   *
+   * @return array
+   *   The arguments to pass to the view.
+   */
+  protected function fillMissingArguments(ViewExecutable $view, array $arguments): array {
+    if (!in_array(NULL, $arguments, TRUE) || !$view->display_handler) {
+      return $arguments;
+    }
+
+    $handlers = array_values($view->display_handler->getOption('arguments') ?? []);
+    foreach ($arguments as $position => $argument) {
+      $options = $handlers[$position] ?? NULL;
+      if ($argument === NULL && $options && ($options['default_action'] ?? 'ignore') !== 'default') {
+        $exception = $options['exception']['value'] ?? 'all';
+        $arguments[$position] = $exception !== '' ? $exception : NULL;
+      }
+    }
+    return $arguments;
+  }
+
+  /**
+   * Replaces the tokens in an argument.
+   *
+   * @param string $argument
+   *   The argument containing tokens.
+   * @param array $data
+   *   The token data.
+   *
+   * @return string|null
+   *   The replaced argument, or NULL if a token could not be replaced or the
+   *   result is empty, so the view uses its default for that filter.
+   */
+  protected function replaceTokens(string $argument, array $data): ?string {
+    $replaced = (string) $this->tokenService->replace($argument, $data);
+    if (trim($replaced) === '') {
+      return NULL;
+    }
+    foreach ($this->tokenService->scan($argument) as $tokens) {
+      foreach ($tokens as $token) {
+        if (str_contains($replaced, $token)) {
+          return NULL;
+        }
+      }
+    }
+    return $replaced;
   }
 
 }

@@ -2,23 +2,24 @@
 
 namespace Drupal\viewsreference\Plugin\Field\FieldWidget;
 
+use Drupal\Core\Field\Attribute\FieldWidget;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\Plugin\Field\FieldWidget\EntityReferenceAutocompleteWidget;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 
 /**
  * Plugin implementation of the 'entity_reference_autocomplete' widget.
  *
- * @FieldWidget(
- *   id = "viewsreference_autocomplete",
- *   label = @Translation("Views reference autocomplete"),
- *   description = @Translation("An autocomplete views reference field."),
- *   field_types = {
- *     "viewsreference"
- *   }
- * )
+ * @internal
  */
+#[FieldWidget(
+  id: 'viewsreference_autocomplete',
+  label: new TranslatableMarkup('Views reference autocomplete'),
+  description: new TranslatableMarkup('An autocomplete views reference field.'),
+  field_types: ['viewsreference'],
+)]
 class ViewsReferenceWidget extends EntityReferenceAutocompleteWidget {
 
   use ViewsReferenceTrait;

@@ -3,10 +3,11 @@
 namespace Drupal\viewsreference\Plugin\Field\FieldFormatter;
 
 use Drupal\Core\Entity\RevisionableInterface;
+use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
-use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Security\TrustedCallbackInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\views\ContextualLinksHelper;
 use Drupal\views\ViewExecutable;
 use Drupal\views\Views;
@@ -14,12 +15,13 @@ use Drupal\views\Views;
 /**
  * Field formatter for Viewsreference Field.
  *
- * @FieldFormatter(
- *   id = "viewsreference_lazy_formatter",
- *   label = @Translation("Views reference (lazy builder)"),
- *   field_types = {"viewsreference"}
- * )
+ * @internal
  */
+#[FieldFormatter(
+  id: 'viewsreference_lazy_formatter',
+  label: new TranslatableMarkup('Views reference (lazy builder)'),
+  field_types: ['viewsreference'],
+)]
 class ViewsReferenceLazyFieldFormatter extends FormatterBase implements TrustedCallbackInterface {
 
   /**
@@ -27,45 +29,10 @@ class ViewsReferenceLazyFieldFormatter extends FormatterBase implements TrustedC
    */
   public static function defaultSettings() {
     $options = parent::defaultSettings();
+    // Deprecated: never restricted display types, the field setting does.
+    // @todo Remove in 3.x; kept so existing config stays valid.
     $options['plugin_types'] = ['block'];
     return $options;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function settingsForm(array $form, FormStateInterface $form_state) {
-    $form = parent::settingsForm($form, $form_state);
-    $types = Views::pluginList();
-    $options = [];
-    foreach ($types as $key => $type) {
-      if ('display' === $type['type']) {
-        $options[str_replace('display:', '', $key)] = $type['title']->render();
-      }
-    }
-    $form['plugin_types'] = [
-      '#type' => 'checkboxes',
-      '#options' => $options,
-      '#title' => $this->t('View display plugins to allow'),
-      '#default_value' => $this->getSetting('plugin_types'),
-    ];
-    return $form;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function settingsSummary() {
-    $summary = [];
-    $allowed = [];
-    $settings = $this->getSettings();
-    foreach ($settings['plugin_types'] as $type) {
-      if ($type) {
-        $allowed[] = $type;
-      }
-    }
-    $summary[] = $this->t('Allowed plugins: @view', ['@view' => implode(', ', $allowed)]);
-    return $summary;
   }
 
   /**
@@ -102,7 +69,8 @@ class ViewsReferenceLazyFieldFormatter extends FormatterBase implements TrustedC
             $display_id,
             $item->getValue()['data'] ?? '',
             serialize($enabled_settings),
-            !empty(array_filter($this->getSetting('plugin_types'))),
+            // Unused, kept for the lazy builder signature.
+            FALSE,
             $parent_entity_type,
             (string) $parent_entity_id,
             $parent_field_name,
@@ -139,7 +107,7 @@ class ViewsReferenceLazyFieldFormatter extends FormatterBase implements TrustedC
    * @param string $enabled_settings
    *   A serialized string containing the enabled settings.
    * @param bool $plugin_types
-   *   Whether plugin types were enabled.
+   *   Deprecated and unused.
    * @param string|null $parent_entity_type
    *   The parent entity type.
    * @param string|null $parent_entity_id
@@ -190,21 +158,19 @@ class ViewsReferenceLazyFieldFormatter extends FormatterBase implements TrustedC
 
     $render_array = $view->buildRenderable($display_id, $view->args, FALSE);
     if (!empty($view->result) || !empty($view->empty)) {
-      if ($plugin_types) {
-        // Add a custom template if the title is available.
-        $title = $view->getTitle();
-        if (!empty($title) && !empty($unserialized_enabled_settings['title'])) {
-          // If the title contains tokens, we need to render the view to
-          // populate the rowTokens.
-          if (mb_strpos($title, '{{') !== FALSE) {
-            $view->render();
-            $title = $view->getTitle();
-          }
-          $render_array['title'] = [
-            '#theme' => 'viewsreference__view_title',
-            '#title' => $title,
-          ];
+      // Add a custom template if the title is available.
+      $title = $view->getTitle();
+      if (!empty($title) && !empty($unserialized_enabled_settings['title']) && !empty($unserialized_data['title'])) {
+        // If the title contains tokens, we need to render the view to
+        // populate the rowTokens.
+        if (mb_strpos($title, '{{') !== FALSE) {
+          $view->render();
+          $title = $view->getTitle();
         }
+        $render_array['title'] = [
+          '#theme' => 'viewsreference__view_title',
+          '#title' => $title,
+        ];
       }
 
       // ContextualLinksHelper::addLinks() needs the following information

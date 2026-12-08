@@ -4,18 +4,21 @@ namespace Drupal\viewsreference\Plugin\ViewsReferenceSetting;
 
 use Drupal\Component\Plugin\PluginBase;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\views\ViewExecutable;
+use Drupal\viewsreference\Attribute\ViewsReferenceSetting;
 use Drupal\viewsreference\Plugin\ViewsReferenceSettingInterface;
 
 /**
  * The views reference setting offset results plugin.
  *
- * @ViewsReferenceSetting(
- *   id = "offset",
- *   label = @Translation("Offset results"),
- *   default_value = "",
- * )
+ * @internal
  */
+#[ViewsReferenceSetting(
+  id: 'offset',
+  label: new TranslatableMarkup('Offset results'),
+  default_value: '',
+)]
 class ViewsReferenceOffset extends PluginBase implements ViewsReferenceSettingInterface {
 
   use StringTranslationTrait;

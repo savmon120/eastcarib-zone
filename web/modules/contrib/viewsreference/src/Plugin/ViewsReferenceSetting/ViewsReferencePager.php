@@ -4,18 +4,21 @@ namespace Drupal\viewsreference\Plugin\ViewsReferenceSetting;
 
 use Drupal\Component\Plugin\PluginBase;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\views\ViewExecutable;
+use Drupal\viewsreference\Attribute\ViewsReferenceSetting;
 use Drupal\viewsreference\Plugin\ViewsReferenceSettingInterface;
 
 /**
  * The views reference setting pager plugin.
  *
- * @ViewsReferenceSetting(
- *   id = "pager",
- *   label = @Translation("Pagination"),
- *   default_value = "",
- * )
+ * @internal
  */
+#[ViewsReferenceSetting(
+  id: 'pager',
+  label: new TranslatableMarkup('Pagination'),
+  default_value: '',
+)]
 class ViewsReferencePager extends PluginBase implements ViewsReferenceSettingInterface {
 
   use StringTranslationTrait;
