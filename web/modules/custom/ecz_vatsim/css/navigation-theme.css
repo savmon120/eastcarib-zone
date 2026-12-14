@@ -1,0 +1,48 @@
+html.dark-mode {
+  color-scheme: dark;
+}
+
+html.dark-mode [data-drupal-admin-styles] {
+  --admin-toolbar-color-white: #2a2a2d;
+  --admin-toolbar-color-gray-020: #1b1b1d;
+  --admin-toolbar-color-gray-050: #3b3b3f;
+  --admin-toolbar-color-gray-070: #43454a;
+  --admin-toolbar-color-gray-100: #43454a;
+  --admin-toolbar-color-gray-200: #43454a;
+  --admin-toolbar-color-gray-300: #555555;
+  --admin-toolbar-color-gray-400: #767676;
+  --admin-toolbar-color-gray-500: #8e929c;
+  --admin-toolbar-color-gray-600: #9e9fa0;
+  --admin-toolbar-color-gray-700: #b8bac0;
+  --admin-toolbar-color-gray-800: #d2d3d3;
+  --admin-toolbar-color-gray-900: #e2e6f0;
+  --admin-toolbar-color-gray-950: #e2e6f0;
+  --admin-toolbar-color-gray-990: #ffffff;
+  --admin-toolbar-color-blue-450: #51a8ff;
+  --admin-toolbar-color-blue-500: #51a8ff;
+  --admin-toolbar-color-blue-600: #51a8ff;
+  --admin-toolbar-color-blue-700: #51a8ff;
+  --admin-toolbar-color-expanded: #3b3b3f;
+  --admin-toolbar-color-focus: #51a8ff;
+  --admin-toolbar-color-shadow-0: rgba(0, 0, 0, 0);
+  --admin-toolbar-color-shadow-6: rgba(0, 0, 0, 0.06);
+  --admin-toolbar-color-shadow-8: rgba(0, 0, 0, 0.08);
+  --admin-toolbar-color-shadow-15: rgba(0, 0, 0, 0.28);
+
+  --toolbar-button-bg: transparent;
+  --toolbar-button-color: var(--admin-toolbar-color-gray-800);
+  --toolbar-button-hover-bg: var(--admin-toolbar-color-gray-050);
+  --toolbar-button-hover-color: var(--admin-toolbar-color-gray-990);
+  --toolbar-button-focus-color: var(--admin-toolbar-color-blue-700);
+  --toolbar-button-current-bg: var(--admin-toolbar-color-gray-050);
+  --toolbar-button-current-color: var(--admin-toolbar-color-blue-700);
+  --toolbar-button-has-active-child-bg: var(--admin-toolbar-color-gray-050);
+  --toolbar-button-has-active-child-color: var(--admin-toolbar-color-gray-950);
+}
+
+html.dark-mode [data-drupal-admin-styles].admin-toolbar,
+html.dark-mode [data-drupal-admin-styles].admin-toolbar-control-bar,
+html.dark-mode [data-drupal-admin-styles].top-bar,
+html.dark-mode [data-drupal-admin-styles][data-toolbar-popover-wrapper] {
+  background-color: var(--admin-toolbar-color-white);
+}

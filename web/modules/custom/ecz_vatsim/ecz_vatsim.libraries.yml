@@ -2,3 +2,12 @@ logout_confirm:
   css:
     theme:
       css/logout-confirm.css: {}
+navigation_theme:
+  css:
+    theme:
+      css/navigation-theme.css: {}
+  js:
+    js/navigation-theme.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
