@@ -5,6 +5,7 @@ namespace Drupal\field_group\Plugin\field_group\FieldGroupFormatter;
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\Xss;
 use Drupal\Core\Form\FormState;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Template\Attribute;
 use Drupal\field_group\Element\HtmlElement as HtmlElementRenderElement;
@@ -28,10 +29,10 @@ class HtmlElement extends FieldGroupFormatterBase {
   /**
    * {@inheritdoc}
    */
-  public function process(&$element, $processed_object) {
+  public function process(&$element, $processed_array) {
 
     // Keep using preRender parent for BC.
-    parent::preRender($element, $processed_object);
+    parent::preRender($element, $processed_array);
 
     $element_attributes = new Attribute();
 
@@ -70,10 +71,10 @@ class HtmlElement extends FieldGroupFormatterBase {
     $element['#effect'] = $this->getSetting('effect');
     $element['#speed'] = $this->getSetting('speed');
     $element['#type'] = 'field_group_html_element';
-    $element['#wrapper_element'] = $this->getSetting('element');
+    $element['#wrapper_element'] = static::getValidTagName($this->getSetting('element'), 'div');
     $element['#attributes'] = $element_attributes;
     if ($this->getSetting('show_label')) {
-      $element['#title_element'] = $this->getSetting('label_element');
+      $element['#title_element'] = static::getValidTagName($this->getSetting('label_element'), 'h3');
       $element['#title'] = $this->getSetting('label_as_html') ? Markup::create(Xss::filterAdmin($this->getLabel())) : Markup::create(Html::escape($this->getLabel()));
       // Prevent \Drupal\content_translation\ContentTranslationHandler::addTranslatabilityClue()
       // from adding an incorrect suffix to the field group title.
@@ -99,8 +100,8 @@ class HtmlElement extends FieldGroupFormatterBase {
   /**
    * {@inheritdoc}
    */
-  public function preRender(&$element, $rendering_object) {
-    $this->process($element, $rendering_object);
+  public function preRender(&$element, $render_array) {
+    $this->process($element, $render_array);
 
     $form_state = new FormState();
     HtmlElementRenderElement::processHtmlElement($element, $form_state);
@@ -109,9 +110,9 @@ class HtmlElement extends FieldGroupFormatterBase {
   /**
    * {@inheritdoc}
    */
-  public function settingsForm() {
+  public function settingsForm(array $form, FormStateInterface $form_state) {
 
-    $form = parent::settingsForm();
+    $form = parent::settingsForm($form, $form_state);
 
     $form['element'] = [
       '#title' => $this->t('Element'),
@@ -119,6 +120,7 @@ class HtmlElement extends FieldGroupFormatterBase {
       '#default_value' => $this->getSetting('element'),
       '#description' => $this->t('E.g. div, section, aside etc.'),
       '#weight' => 1,
+      '#element_validate' => [[static::class, 'validateTagName']],
     ];
 
     $form['show_label'] = [
@@ -136,6 +138,7 @@ class HtmlElement extends FieldGroupFormatterBase {
       '#title' => $this->t('Label element'),
       '#type' => 'textfield',
       '#default_value' => $this->getSetting('label_element'),
+      '#element_validate' => [[static::class, 'validateTagName']],
       '#weight' => 3,
       '#states' => [
         'visible' => [
@@ -238,6 +241,48 @@ class HtmlElement extends FieldGroupFormatterBase {
   }
 
   /**
+   * Checks whether a value is a valid HTML tag name.
+   *
+   * @param mixed $tag_name
+   *   The value to check.
+   *
+   * @return bool
+   *   TRUE if the value is a valid tag name.
+   */
+  public static function isValidTagName($tag_name): bool {
+    return is_string($tag_name) && preg_match('/^[a-zA-Z][a-zA-Z0-9-]*$/', $tag_name);
+  }
+
+  /**
+   * Returns the tag name if it is valid, the default otherwise.
+   *
+   * @param mixed $tag_name
+   *   The configured tag name.
+   * @param string $default
+   *   The tag name to use for invalid values.
+   *
+   * @return string
+   *   A valid tag name.
+   */
+  public static function getValidTagName($tag_name, string $default): string {
+    return static::isValidTagName($tag_name) ? $tag_name : $default;
+  }
+
+  /**
+   * Validates a tag name setting.
+   *
+   * @param array $element
+   *   The validated element.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The state of the form.
+   */
+  public static function validateTagName(array $element, FormStateInterface $form_state) {
+    if ($element['#value'] !== '' && !static::isValidTagName($element['#value'])) {
+      $form_state->setError($element, t('%title must be a valid HTML element name, e.g. div or h3.', ['%title' => $element['#title']]));
+    }
+  }
+
+  /**
    * {@inheritdoc}
    */
   public static function defaultContextSettings($context) {
@@ -250,7 +295,7 @@ class HtmlElement extends FieldGroupFormatterBase {
       'speed' => 'fast',
       'attributes' => '',
       'show_empty_fields' => FALSE,
-    ] + parent::defaultSettings($context);
+    ] + parent::defaultContextSettings($context);
 
     if ($context == 'form') {
       $defaults['required_fields'] = 1;

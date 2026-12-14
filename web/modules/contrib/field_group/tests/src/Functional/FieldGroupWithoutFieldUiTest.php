@@ -32,4 +32,25 @@ class FieldGroupWithoutFieldUiTest extends BrowserTestBase {
     $this->drupalGet(Url::fromRoute('user.login'));
   }
 
+  /**
+   * The field_group/field_ui library must not hard-depend on field_ui.
+   *
+   * @see https://www.drupal.org/project/field_group/issues/3521275
+   */
+  public function testFieldUiLibraryHasNoFieldUiDependency() {
+    $this->assertFalse(
+      \Drupal::moduleHandler()->moduleExists('field_ui'),
+      'field_ui must not be installed for this test.'
+    );
+    $library = \Drupal::service('library.discovery')
+      ->getLibraryByName('field_group', 'field_ui');
+    $this->assertIsArray($library, 'The field_group/field_ui library is discoverable.');
+    $dependencies = $library['dependencies'] ?? [];
+    $this->assertNotContains(
+      'field_ui/drupal.field_ui',
+      $dependencies,
+      'field_group/field_ui must not depend on field_ui/drupal.field_ui when field_ui is not installed.'
+    );
+  }
+
 }

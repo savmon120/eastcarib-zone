@@ -5,7 +5,6 @@ field_ui:
     component:
       css/field_group.field_ui.css: {}
   dependencies:
-    - field_ui/drupal.field_ui
     - core/jquery
     - core/drupal
     - core/once
@@ -63,15 +62,18 @@ details_validation:
     js/field_group.details_validation.js: {}
   dependencies:
     - core/jquery
+    - core/once
 
 tab_validation:
   js:
     js/field_group.tab_validation.js: {}
   dependencies:
     - core/jquery
+    - core/once
 
 tabs_validation:
   js:
     js/field_group.tabs_validation.js: {}
   dependencies:
     - core/jquery
+    - core/once

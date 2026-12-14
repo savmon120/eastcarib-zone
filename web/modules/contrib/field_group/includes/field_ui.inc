@@ -343,33 +343,62 @@ function field_group_field_ui_display_form_alter(&$form, FormStateInterface $for
   // Create the settings for fieldgroup as vertical tabs (merged with DS).
   field_group_field_ui_create_vertical_tabs($form, $form_state, $params);
 
-  // Show a warning if the user has not set up required containers.
+  // Show a warning if the user has not set up required containers. This is
+  // checked after the form was built, so that the submitted parents and
+  // formats are used when the form is saved.
   if ($form['#fieldgroups']) {
+    $form['#after_build'][] = 'field_group_field_ui_check_parent_requirements';
+  }
+}
 
-    $parent_requirements = [
-      'accordion-item' => [
-        'parent' => 'accordion',
-        'message' => 'Each Accordion item element needs to have a parent Accordion group element.',
-      ],
+/**
+ * After build callback: warns about groups without the required parent.
+ *
+ * @param array $form
+ *   The display overview form.
+ * @param \Drupal\Core\Form\FormStateInterface $form_state
+ *   The state of the form.
+ *
+ * @return array
+ *   The unchanged form.
+ */
+function field_group_field_ui_check_parent_requirements(array $form, FormStateInterface $form_state) {
+  $parent_requirements = [
+    'accordion_item' => [
+      'parent' => 'accordion',
+      'message' => 'Each Accordion item element needs to have a parent Accordion group element.',
+    ],
+  ];
+
+  // On display overview tabs need to be checked.
+  if (field_group_get_context_from_display($form['#context']) == 'view') {
+    $parent_requirements['tab'] = [
+      'parent' => 'tabs',
+      'message' => 'Each tab element needs to have a parent tabs group element.',
     ];
+  }
 
-    // On display overview tabs need to be checked.
-    if (field_group_get_context_from_display($display) == 'view') {
-      $parent_requirements['tab'] = [
-        'parent' => 'tabs',
-        'message' => 'Each tab element needs to have a parent tabs group element.',
-      ];
+  // Use the submitted values if there are any, the stored groups otherwise.
+  $groups = $form_state->get('field_group') ?? [];
+  $values = $form_state->getValue('fields') ?? [];
+  $format_types = [];
+  $parents = [];
+  foreach ($form['#fieldgroups'] as $group_name) {
+    $format_types[$group_name] = $values[$group_name]['format']['type'] ?? ($groups[$group_name]->format_type ?? NULL);
+    $parents[$group_name] = $values[$group_name]['parent'] ?? ($groups[$group_name]->parent_name ?? '');
+  }
+
+  foreach ($format_types as $group_name => $format_type) {
+    if (!isset($parent_requirements[$format_type])) {
+      continue;
     }
-
-    foreach ($form['#fieldgroups'] as $group_name) {
-      $group_check = field_group_load_field_group($group_name, $params->entity_type, $params->bundle, $params->context, $params->mode);
-      if (isset($parent_requirements[$group_check->format_type])) {
-        if (!$group_check->parent_name || field_group_load_field_group($group_check->parent_name, $params->entity_type, $params->bundle, $params->context, $params->mode)->format_type != $parent_requirements[$group_check->format_type]['parent']) {
-          \Drupal::messenger()->addMessage($parent_requirements[$group_check->format_type]['message'], 'warning', FALSE);
-        }
-      }
+    $parent = $parents[$group_name];
+    if (!$parent || ($format_types[$parent] ?? NULL) != $parent_requirements[$format_type]['parent']) {
+      \Drupal::messenger()->addMessage($parent_requirements[$format_type]['message'], 'warning', FALSE);
     }
   }
+
+  return $form;
 }
 
 /**
@@ -510,10 +539,12 @@ function field_group_field_overview_submit(array $form, FormStateInterface $form
         $group->format_settings = $field_group_form_state[$group_name]->format_settings;
       }
 
-      // If the format type is changed, make sure we have all required format
-      // settings.
+      // If the format type is changed, drop the settings only the old format
+      // has, and make sure we have all required format settings.
       if ($group->format_type != $old_format_type) {
-        $group->format_settings += $manager->getDefaultSettings($group->format_type, $context);
+        $new_defaults = $manager->getDefaultSettings($group->format_type, $context);
+        $stale = array_diff_key($manager->getDefaultSettings($old_format_type, $context), $new_defaults);
+        $group->format_settings = array_diff_key($group->format_settings, $stale) + $new_defaults;
       }
 
       /** @var \Drupal\Core\Entity\EntityFormInterface $entity_form */

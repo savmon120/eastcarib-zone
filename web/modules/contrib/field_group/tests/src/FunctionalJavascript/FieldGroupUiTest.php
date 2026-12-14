@@ -69,7 +69,7 @@ class FieldGroupUiTest extends WebDriverTestBase {
     foreach (['test_1', 'test_2'] as $name) {
       $this->drupalGet('admin/structure/types/manage/' . $this->nodeType . '/form-display/add-group');
       $page = $this->getSession()->getPage();
-
+      $this->assertSession()->waitForElementVisible('css', '#edit-group-formatter');
       // Type the label to activate the machine name field and the edit button.
       $page->fillField('group_formatter', 'details');
       $page->fillField('label', 'Test 1');
@@ -77,15 +77,22 @@ class FieldGroupUiTest extends WebDriverTestBase {
       $this->assertSession()->waitForElementVisible('css', 'button[type=button].link:contains(Edit)');
       // Activate the machine name text field.
       $page->pressButton('Edit');
+      $this->assertSession()->waitForElementVisible('css', '#edit-group-name');
       $page->fillField('Machine-readable name', $name);
       $page->pressButton('Save and continue');
+      $this->assertSession()->waitForElementVisible('css', '#edit-format-settings-description');
       $page->pressButton('Create group');
     }
+    // Assert on the entity display settings page.
+    $page = $this->getSession()->getPage();
+    $this->assertSession()->waitForElementVisible('css', '#edit-fields-group-test-1-settings-edit');
+    $this->assertSession()->waitForElementVisible('css', '#edit-fields-group-test-2-settings-edit');
 
     // Update title in group 1.
     $page = $this->getSession()->getPage();
     $page->pressButton('group_test_1_group_settings_edit');
     $this->assertSession()->assertWaitOnAjaxRequest();
+    $this->assertSession()->waitForElementVisible('css', 'input[name="fields[group_test_1][settings_edit_form][settings][label]"]');
     $page->fillField('fields[group_test_1][settings_edit_form][settings][label]', 'Test 1 - Update');
     $page->pressButton('Update');
     $this->assertSession()->assertWaitOnAjaxRequest();
@@ -93,6 +100,7 @@ class FieldGroupUiTest extends WebDriverTestBase {
     // Update title in group 2.
     $page->pressButton('group_test_2_group_settings_edit');
     $this->assertSession()->assertWaitOnAjaxRequest();
+    $this->assertSession()->waitForElementVisible('css', 'input[name="fields[group_test_2][settings_edit_form][settings][label]"]');
     $page->fillField('fields[group_test_2][settings_edit_form][settings][label]', 'Test 2 - Update');
     $page->pressButton('Update');
     $this->assertSession()->assertWaitOnAjaxRequest();
@@ -100,11 +108,17 @@ class FieldGroupUiTest extends WebDriverTestBase {
     // Open group 1 again.
     $page->pressButton('group_test_1_group_settings_edit');
     $this->assertSession()->assertWaitOnAjaxRequest();
+    $this->assertSession()->waitForElementVisible('css', 'input[name="fields[group_test_1][settings_edit_form][settings][label]"]');
     $this->assertSession()->fieldValueEquals('fields[group_test_1][settings_edit_form][settings][label]', 'Test 1 - Update');
     $page->pressButton('Cancel');
     $this->assertSession()->assertWaitOnAjaxRequest();
+    $this->assertSession()->waitForElementVisible('css', '#edit-fields-group-test-1-settings-edit');
+    $this->assertSession()->waitForElementVisible('css', '#edit-fields-group-test-2-settings-edit');
 
     $page->pressButton('Save');
+
+    $this->assertSession()->waitForElementVisible('css', '#edit-fields-group-test-1-settings-edit');
+    $this->assertSession()->waitForElementVisible('css', '#edit-fields-group-test-2-settings-edit');
 
     /** @var \Drupal\Core\Entity\Display\EntityFormDisplayInterface $display */
     $display = EntityFormDisplay::load("node.{$this->nodeType}.default");

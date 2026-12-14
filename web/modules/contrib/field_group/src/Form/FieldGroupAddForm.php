@@ -124,10 +124,10 @@ class FieldGroupAddForm extends FormBase {
     $this->context = $context;
 
     if ($context == 'form') {
-      $this->mode = $this->getRequest()->get('form_mode_name');
+      $this->mode = $this->getRequest()->attributes->get('form_mode_name');
     }
     else {
-      $this->mode = $this->getRequest()->get('view_mode_name');
+      $this->mode = $this->getRequest()->attributes->get('view_mode_name');
     }
 
     if (empty($this->mode)) {
@@ -238,7 +238,7 @@ class FieldGroupAddForm extends FormBase {
       '#tree' => TRUE,
     ];
 
-    $form['format_settings'] += $plugin->settingsForm();
+    $form['format_settings'] += $plugin->settingsForm($form, $form_state);
 
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['submit'] = [

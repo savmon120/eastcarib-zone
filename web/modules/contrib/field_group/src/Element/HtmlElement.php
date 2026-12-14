@@ -60,11 +60,11 @@ class HtmlElement extends RenderElementBase {
       if (!empty($element['#speed'])) {
         $classes[] = 'speed-' . $element['#speed'];
       }
-      if ($element['#attributes'] instanceof Attribute) {
+      if (isset($element['#attributes']) && $element['#attributes'] instanceof Attribute) {
         $element['#attributes']->addClass($classes);
       }
       else {
-        $element['#attributes']['classes'] = array_merge($element['#attributes']['classes'], $classes);
+        $element['#attributes']['class'] = array_merge($element['#attributes']['class'] ?? [], $classes);
       }
 
     }

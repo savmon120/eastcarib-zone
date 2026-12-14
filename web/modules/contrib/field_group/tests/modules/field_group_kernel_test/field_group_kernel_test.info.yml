@@ -1,0 +1,12 @@
+name: 'Field Group kernel test'
+description: 'Provides a test formatter, a theme hook for test entities and hook implementations for Field Group kernel tests.'
+package: Testing
+type: module
+hidden: true
+dependencies:
+  - field_group:field_group
+
+# Information added by Drupal.org packaging script on 2026-12-08
+version: '4.1.0'
+project: 'field_group'
+datestamp: 1796723942
