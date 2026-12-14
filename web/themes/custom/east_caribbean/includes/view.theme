@@ -4,3 +4,33 @@
  * @file
  * Theme and preprocess functions for views.
  */
+
+/**
+ * Implements hook_preprocess_views_view_table().
+ */
+function east_caribbean_preprocess_views_view_table(array &$variables): void {
+  if (!empty($variables['header']) && is_array($variables['header'])) {
+    $variables['header'] = array_values($variables['header']);
+  }
+
+  if (!empty($variables['rows']) && is_array($variables['rows'])) {
+    $variables['rows'] = array_values($variables['rows']);
+
+    foreach ($variables['rows'] as &$row) {
+      if (!empty($row['columns']) && is_array($row['columns'])) {
+        $row['columns'] = array_values($row['columns']);
+
+        foreach ($row['columns'] as &$column) {
+          if (!empty($column['content']) && is_array($column['content'])) {
+            $column['content'] = array_values($column['content']);
+          }
+          if (!empty($column['fields']) && is_array($column['fields'])) {
+            $column['fields'] = array_values($column['fields']);
+          }
+        }
+        unset($column);
+      }
+    }
+    unset($row);
+  }
+}
