@@ -8,7 +8,7 @@ dependencies:
     - image.style.medium
     - media.type.remote_video
   module:
-    - image
+    - svg_image
 _core:
   default_config_hash: TaIQTBXgI_LdJRWuNyS44pFhoszZLNZTG7FXe_nEBMI
 id: media.remote_video.media_library
