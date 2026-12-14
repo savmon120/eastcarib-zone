@@ -13,6 +13,8 @@ interface ViewsReferenceSettingInterface extends PluginInspectionInterface {
   /**
    * Get the form field array.
    *
+   * The form field is altered by reference and nothing is returned.
+   *
    * @param array $form_field
    *   The form field array.
    */
@@ -20,6 +22,8 @@ interface ViewsReferenceSettingInterface extends PluginInspectionInterface {
 
   /**
    * Alter the view object.
+   *
+   * Nothing is returned.
    *
    * @param \Drupal\views\ViewExecutable $view
    *   The view object to alter.

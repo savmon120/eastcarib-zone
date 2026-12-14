@@ -18,3 +18,13 @@ services:
     arguments: ['@request_stack', '@config.factory']
     tags:
       - { name: cache.context }
+  Drupal\easy_breadcrumb\EasyBreadcrumbStructuredDataJsonLd: '@easy_breadcrumb.structured_data_json_ld'
+
+  # Hook classes. Drupal 11.1 and later registers these on its own; the
+  # definitions are for the procedural hooks that Drupal 10 calls.
+  Drupal\easy_breadcrumb\Hook\EasyBreadcrumbHelpHooks:
+    autowire: true
+  Drupal\easy_breadcrumb\Hook\EasyBreadcrumbTaxonomyHooks:
+    autowire: true
+  Drupal\easy_breadcrumb\Hook\EasyBreadcrumbThemeHooks:
+    autowire: true

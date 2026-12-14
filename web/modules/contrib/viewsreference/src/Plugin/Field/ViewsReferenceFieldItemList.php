@@ -5,9 +5,12 @@ namespace Drupal\viewsreference\Plugin\Field;
 use Drupal\Core\Field\EntityReferenceFieldItemList;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\TypedData\DataDefinitionInterface;
+use Drupal\viewsreference\Plugin\Field\FieldType\ViewsReferenceItem;
 
 /**
  * Defines a list item class for views reference fields.
+ *
+ * @internal
  */
 class ViewsReferenceFieldItemList extends EntityReferenceFieldItemList {
 
@@ -50,9 +53,7 @@ class ViewsReferenceFieldItemList extends EntityReferenceFieldItemList {
 
         // Unserialize data property so it can be compared without concern
         // for order.
-        if (!empty($value['data']) && is_string($value['data'])) {
-          $value['data'] = unserialize($value['data'], ['allowed_classes' => FALSE]);
-        }
+        $value['data'] = $this->addDefaultSettings(ViewsReferenceItem::unserializeData($value['data'] ?? NULL));
 
         $this->recursiveKsort($value);
       }
@@ -61,6 +62,26 @@ class ViewsReferenceFieldItemList extends EntityReferenceFieldItemList {
     array_walk($value2, $callback);
 
     return $value1 == $value2;
+  }
+
+  /**
+   * Adds the default value of every setting that has no value.
+   *
+   * Content saved before a setting plugin existed has no value for it, which
+   * means the default and must not count as a change.
+   *
+   * @param array $data
+   *   The setting values keyed by plugin ID.
+   *
+   * @return array
+   *   The setting values with defaults added.
+   */
+  protected function addDefaultSettings(array $data): array {
+    $plugin_definitions = \Drupal::service('plugin.manager.viewsreference.setting')->getDefinitions();
+    foreach ($plugin_definitions as $plugin_definition) {
+      $data[$plugin_definition['id']] ??= $plugin_definition['default_value'] ?? NULL;
+    }
+    return $data;
   }
 
   /**

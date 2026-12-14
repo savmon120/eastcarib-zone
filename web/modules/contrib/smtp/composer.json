@@ -8,7 +8,7 @@
     "issues": "https://www.drupal.org/project/issues/smtp"
   },
   "require": {
-    "phpmailer/phpmailer": "^6.1.7"
+    "phpmailer/phpmailer": "^7.4.0"
   },
   "extra": {
     "branch-alias": {

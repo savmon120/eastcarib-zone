@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\easy_breadcrumb\Functional;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\easy_breadcrumb\EasyBreadcrumbConstants;
 use Drupal\menu_link_content\Entity\MenuLinkContent;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests USE_MENU_TITLE_AS_FALLBACK and MENU_TITLE_PREFERRED_MENU config.
+ *
+ * @group easy_breadcrumb
  */
 #[Group('easy_breadcrumb')]
+#[RunTestsInSeparateProcesses]
 class EasyBreadcrumbMenuTitleTest extends EasyBreadcrumbBrowserTestBase {
 
   /**

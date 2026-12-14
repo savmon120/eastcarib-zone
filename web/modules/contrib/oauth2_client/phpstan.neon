@@ -17,7 +17,7 @@ parameters:
       path: tests/src/Kernel/Oauth2ClientEntityKernelTest.php
     - message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''\\\\Drupal\\\\oauth2…'' and Drupal\\oauth2_client\\Plugin\\Oauth2Client\\Oauth2ClientPluginInterface will always evaluate to true\.$#'
       identifier: method.alreadyNarrowedType
-      count: 2
+      count: 1
       path: tests/src/Kernel/Oauth2ClientEntityKernelTest.php
     - message: '#^Instanceof between GuzzleHttp\\Psr7\\Request and GuzzleHttp\\Psr7\\Request will always evaluate to true\.$#'
       identifier: instanceof.alwaysTrue

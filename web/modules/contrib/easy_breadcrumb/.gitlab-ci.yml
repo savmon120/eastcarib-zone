@@ -48,8 +48,20 @@ include:
 #
 # Docs at https://git.drupalcode.org/project/gitlab_templates/-/blob/1.0.x/includes/include.drupalci.variables.yml
 ################
-# variables:
-#   SKIP_ESLINT: '1'
+variables:
+  OPT_IN_TEST_PREVIOUS_MAJOR: '1'
+  OPT_IN_TEST_PREVIOUS_MINOR: '1'
+  OPT_IN_TEST_NEXT_MINOR: '1'
+  OPT_IN_TEST_NEXT_MAJOR: '1'
+  RUN_JOB_UPGRADE_STATUS: '1'
+  _LENIENT_ALLOW_LIST: 'cva,mercury'
+  DRUPAL_DEPRECATION_FILTER_CONFIG: '{"projectIgnoreFile":"$CI_PROJECT_DIR/.deprecation-ignore.txt"}'
+
+# The template runs the previous major on its minimum PHP version, 8.1, whose
+# images can no longer install packages.
+composer (previous major):
+  variables:
+    PHP_VERSION: '8.3'
 
 
 ###################################################################################

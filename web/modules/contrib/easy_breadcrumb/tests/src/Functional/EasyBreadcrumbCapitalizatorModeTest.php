@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\easy_breadcrumb\Functional;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\Url;
 use Drupal\easy_breadcrumb\EasyBreadcrumbConstants;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the CAPITALIZATOR_MODE configuration.
+ *
+ * @group easy_breadcrumb
  */
 #[Group('easy_breadcrumb')]
+#[RunTestsInSeparateProcesses]
 class EasyBreadcrumbCapitalizatorModeTest extends EasyBreadcrumbBrowserTestBase {
 
   /**

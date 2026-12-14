@@ -2,7 +2,9 @@
 
 namespace Drupal\viewsreference\Plugin\EntityReferenceSelection;
 
+use Drupal\Core\Entity\Attribute\EntityReferenceSelection;
 use Drupal\Core\Entity\Plugin\EntityReferenceSelection\DefaultSelection;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
  * Provides autocomplete selection for the ViewsReference field.
@@ -10,13 +12,14 @@ use Drupal\Core\Entity\Plugin\EntityReferenceSelection\DefaultSelection;
  * Autocomplete selection for the ViewsReference field
  * with preselected options support.
  *
- * @EntityReferenceSelection(
- *   id = "viewsreference:view",
- *   label = @Translation("ViewsReference selection"),
- *   group = "views",
- *   weight = -1
- * )
+ * @internal
  */
+#[EntityReferenceSelection(
+  id: 'viewsreference:view',
+  label: new TranslatableMarkup('ViewsReference selection'),
+  group: 'views',
+  weight: -1,
+)]
 class ViewsReferenceViewSelection extends DefaultSelection {
 
   /**

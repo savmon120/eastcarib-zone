@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\easy_breadcrumb\Functional;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\easy_breadcrumb\EasyBreadcrumbConstants;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\taxonomy\Entity\Vocabulary;
@@ -11,8 +12,11 @@ use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the TERM_HIERARCHY configuration.
+ *
+ * @group easy_breadcrumb
  */
 #[Group('easy_breadcrumb')]
+#[RunTestsInSeparateProcesses]
 class EasyBreadcrumbTermHierarchyTest extends EasyBreadcrumbBrowserTestBase {
 
   /**

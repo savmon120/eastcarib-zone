@@ -41,3 +41,9 @@ parameters:
     #   docblock annotations can be dropped in favor of only the attributes.
     - message: '#Attribute class PHPUnit\\Framework\\Attributes\\\w+ does not exist#'
       reportUnmatched: false
+
+    # Hook attributes and ordering only exist in Drupal core 11.1+; on older
+    # core the .module legacy hooks are used instead.
+    # @todo Remove once Drupal 10 is no longer supported.
+    - message: '#Drupal\\Core\\Hook\\(Attribute|Order)\\#'
+      reportUnmatched: false

@@ -3,22 +3,45 @@
 namespace Drupal\viewsreference\Plugin\ViewsReferenceSetting;
 
 use Drupal\Component\Plugin\PluginBase;
+use Drupal\Component\Plugin\PluginManagerInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\views\ViewExecutable;
+use Drupal\viewsreference\Attribute\ViewsReferenceSetting;
 use Drupal\viewsreference\Plugin\ViewsReferenceSettingInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * The views reference setting pager plugin.
  *
- * @ViewsReferenceSetting(
- *   id = "pager",
- *   label = @Translation("Pagination"),
- *   default_value = "",
- * )
+ * @internal
  */
-class ViewsReferencePager extends PluginBase implements ViewsReferenceSettingInterface {
+#[ViewsReferenceSetting(
+  id: 'pager',
+  label: new TranslatableMarkup('Pagination'),
+  default_value: '',
+)]
+class ViewsReferencePager extends PluginBase implements ViewsReferenceSettingInterface, ContainerFactoryPluginInterface {
 
   use StringTranslationTrait;
+
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, protected PluginManagerInterface $pagerManager) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    /** @phpstan-ignore-next-line */
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('plugin.manager.views.pager'),
+    );
+  }
 
   /**
    * {@inheritdoc}
@@ -39,7 +62,8 @@ class ViewsReferencePager extends PluginBase implements ViewsReferenceSettingInt
    * {@inheritdoc}
    */
   public function alterView(ViewExecutable $view, $value) {
-    if (!empty($value)) {
+    // Stored values are not validated by the form, so skip unknown pagers.
+    if (!empty($value) && is_string($value) && $this->pagerManager->hasDefinition($value)) {
       $pager = $view->display_handler->getOption('pager');
       $pager['type'] = $value;
       $view->display_handler->setOption('pager', $pager);

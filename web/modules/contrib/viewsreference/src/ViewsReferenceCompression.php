@@ -11,6 +11,8 @@ use Drupal\views\ViewExecutable;
  *
  * This service compresses the Views Reference settings prior to render, and
  * decompresses them again prior to reloading the View.
+ *
+ * @internal
  */
 class ViewsReferenceCompression implements ViewsReferenceCompressionInterface {
 

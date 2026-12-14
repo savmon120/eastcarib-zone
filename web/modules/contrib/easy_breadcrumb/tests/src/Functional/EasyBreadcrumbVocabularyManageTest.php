@@ -6,11 +6,15 @@ namespace Drupal\Tests\easy_breadcrumb\Functional;
 
 use Drupal\taxonomy\Entity\Vocabulary;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the manage vocabulary page.
+ *
+ * @group easy_breadcrumb
  */
 #[Group('easy_breadcrumb')]
+#[RunTestsInSeparateProcesses]
 class EasyBreadcrumbVocabularyManageTest extends EasyBreadcrumbBrowserTestBase {
 
   /**

@@ -27,6 +27,6 @@
     },
     "require-dev": {
         "drupal/key": "^1.17",
-        "drush/drush": "^13.4"
+        "drush/drush": "^13|^14@dev"
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\easy_breadcrumb\Functional;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\easy_breadcrumb\EasyBreadcrumbConstants;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -11,8 +12,11 @@ use PHPUnit\Framework\Attributes\Group;
  * Tests the REMOVE_REPEATED_SEGMENTS configuration.
  *
  * Also tests REMOVE_REPEATED_SEGMENTS_TEXT_ONLY.
+ *
+ * @group easy_breadcrumb
  */
 #[Group('easy_breadcrumb')]
+#[RunTestsInSeparateProcesses]
 class EasyBreadcrumbRemoveRepeatedSegmentsTest extends EasyBreadcrumbBrowserTestBase {
 
   /**

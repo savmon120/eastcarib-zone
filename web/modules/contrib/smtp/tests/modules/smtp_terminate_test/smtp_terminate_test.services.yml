@@ -1,0 +1,6 @@
+services:
+  smtp_terminate_test.terminate_event_subscriber:
+    class: Drupal\smtp_terminate_test\EventSubscriber\SmtpTerminateSubscriber
+    arguments: ['@plugin.manager.mail', '@entity_type.manager']
+    tags:
+      - { name: event_subscriber }

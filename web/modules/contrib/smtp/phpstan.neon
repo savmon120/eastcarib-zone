@@ -1,0 +1,31 @@
+# Based on the GitLab Templates default (assets/phpstan.neon). GitLab CI uses
+# this file instead of the default when it exists.
+parameters:
+  level: 0
+  fileExtensions:
+    - php
+    - module
+    - inc
+    - install
+    - theme
+    - profile
+  reportUnmatchedIgnoredErrors: false
+  ignoreErrors:
+    # new static() is a best practice in Drupal, so we cannot fix that.
+    - "#^Unsafe usage of new static#"
+    # Drupal 10 uses PHPUnit 9, which does not have the PHPUnit attribute
+    # classes, and AllowMockObjectsWithoutExpectations only exists from
+    # PHPUnit 12.5. Older versions ignore the attributes they do not know.
+    -
+      identifier: attribute.notFound
+      path: tests/*
+    # A version switch between PHPUnit 9 (Drupal 10) and PHPUnit 11 and later.
+    # Each version lacks the method the other branch calls and never reaches it.
+    -
+      message: "#^Call to an undefined method [a-zA-Z\\\\]+::expect(Deprecation|UserDeprecationMessage)\\(\\)\\.$#"
+      path: tests/src/Kernel/SmtpBackwardsCompatibilityTest.php
+    # Drupal 10 does not have the hook attributes (11.1) or the
+    # RequirementSeverity enum (11.2). The attributes are ignored there and the
+    # enum is only used after an enum_exists() check.
+    - "#^Attribute class Drupal\\\\Core\\\\Hook\\\\Attribute\\\\[a-zA-Z]+ does not exist\\.$#"
+    - "#Drupal\\\\Core\\\\Extension\\\\Requirement\\\\RequirementSeverity#"

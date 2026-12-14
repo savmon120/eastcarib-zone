@@ -18,7 +18,7 @@ function smtp_post_update_connection_tester() {
 function smtp_post_update_set_smtp_timeout() {
   \Drupal::configFactory()->getEditable('smtp.settings')
     ->set('smtp_timeout', 30)
-    ->save(TRUE);
+    ->save();
 }
 
 /**
@@ -27,7 +27,7 @@ function smtp_post_update_set_smtp_timeout() {
 function smtp_post_update_set_smtp_keepalive() {
   \Drupal::configFactory()->getEditable('smtp.settings')
     ->set('smtp_keepalive', FALSE)
-    ->save(TRUE);
+    ->save();
 }
 
 /**
@@ -36,7 +36,7 @@ function smtp_post_update_set_smtp_keepalive() {
 function smtp_post_update_set_smtp_autotls() {
   \Drupal::configFactory()->getEditable('smtp.settings')
     ->set('smtp_autotls', TRUE)
-    ->save(TRUE);
+    ->save();
 }
 
 /**

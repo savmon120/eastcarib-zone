@@ -5,9 +5,12 @@ namespace Drupal\viewsreference\Plugin;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
+use Drupal\viewsreference\Attribute\ViewsReferenceSetting;
 
 /**
  * Provides the views reference setting plugin manager.
+ *
+ * @internal
  */
 class ViewsReferenceSettingManager extends DefaultPluginManager {
 
@@ -23,7 +26,7 @@ class ViewsReferenceSettingManager extends DefaultPluginManager {
    *   The module handler to invoke the alter hook with.
    */
   public function __construct(\Traversable $namespaces, CacheBackendInterface $cache_backend, ModuleHandlerInterface $module_handler) {
-    parent::__construct('Plugin/ViewsReferenceSetting', $namespaces, $module_handler, 'Drupal\viewsreference\Plugin\ViewsReferenceSettingInterface', 'Drupal\viewsreference\Annotation\ViewsReferenceSetting');
+    parent::__construct('Plugin/ViewsReferenceSetting', $namespaces, $module_handler, ViewsReferenceSettingInterface::class, ViewsReferenceSetting::class, 'Drupal\viewsreference\Annotation\ViewsReferenceSetting');
 
     $this->alterInfo('viewsreference_viewsreference_setting_info');
     $this->setCacheBackend($cache_backend, 'viewsreference_viewsreference_setting_plugins');

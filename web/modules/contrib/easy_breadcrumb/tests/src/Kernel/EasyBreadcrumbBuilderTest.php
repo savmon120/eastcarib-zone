@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\easy_breadcrumb\Kernel;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\Breadcrumb\Breadcrumb;
 use Drupal\Core\Routing\NullRouteMatch;
 use Drupal\Core\Routing\RequestContext;
@@ -20,8 +21,11 @@ use Symfony\Component\Routing\Route;
 
 /**
  * Tests the easy breadcrumb builder.
+ *
+ * @group easy_breadcrumb
  */
 #[Group('easy_breadcrumb')]
+#[RunTestsInSeparateProcesses]
 class EasyBreadcrumbBuilderTest extends KernelTestBase {
   /**
    * {@inheritdoc}
@@ -165,6 +169,8 @@ class EasyBreadcrumbBuilderTest extends KernelTestBase {
    *
    * @param string $route_name
    *   The route to test.
+   *
+   * @dataProvider providerTestGetTitleString
    */
   #[DataProvider('providerTestGetTitleString')]
   public function testGetTitleString($route_name) {

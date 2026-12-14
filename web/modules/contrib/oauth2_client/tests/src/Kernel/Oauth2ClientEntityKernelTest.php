@@ -73,22 +73,6 @@ class Oauth2ClientEntityKernelTest extends Oauth2ClientKernelTestBase {
     $this->assertContains('a', $scopes);
     $this->assertContains('b', $scopes);
     $this->assertEquals(',', $separator);
-
-    // Test plugin using annotations.
-    $app = $this->getApp('authcode_access_test_annotation');
-    $this->assertEquals('oauth2_client', $app->getCredentialProvider());
-    $this->assertEquals(Oauth2ClientKernelTestBase::STORAGE_KEY, $app->getCredentialStorageKey());
-    /** @var \Drupal\oauth2_client\Plugin\Oauth2Client\Oauth2ClientPluginInterface $plugin */
-    $plugin = $app->getClient();
-    $this->assertInstanceOf('\Drupal\oauth2_client\Plugin\Oauth2Client\Oauth2ClientPluginInterface', $plugin);
-    $this->assertEquals('Auth Code Test with annotation plugin', $plugin->getName());
-    $this->assertEquals('authcode_access_test_annotation', $plugin->getId());
-    $this->assertEquals('authorization_code', $plugin->getGrantType());
-    $this->assertEquals(Oauth2ClientKernelTestBase::CLIENT_ID, $plugin->getClientId());
-    $this->assertEquals(Oauth2ClientKernelTestBase::CLIENT_SECRET, $plugin->getClientSecret());
-    $this->assertStringEndsWith('oauth2-client/authcode_access_test_annotation/code', $plugin->getRedirectUri());
-    $this->assertEquals('https://annotation.example.com/oauth/authorize', $plugin->getAuthorizationUri());
-    $this->assertEquals('https://annotation.example.com/oauth/token', $plugin->getTokenUri());
   }
 
   /**

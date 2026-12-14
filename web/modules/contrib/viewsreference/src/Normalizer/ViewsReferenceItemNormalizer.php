@@ -9,6 +9,8 @@ if (class_exists('Drupal\hal\Normalizer\EntityReferenceItemNormalizer')) {
 
   /**
    * Defines a class for normalizing ViewsReferenceItems.
+   *
+   * @internal
    */
   class ViewsReferenceItemNormalizer extends EntityReferenceItemNormalizer {
 

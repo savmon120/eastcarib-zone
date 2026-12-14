@@ -4,24 +4,27 @@ namespace Drupal\viewsreference\Plugin\Field\FieldFormatter;
 
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\RevisionableInterface;
-use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
-use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\views\ContextualLinksHelper;
 use Drupal\views\ViewExecutable;
 use Drupal\views\Views;
+use Drupal\viewsreference\Plugin\Field\FieldType\ViewsReferenceItem;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Field formatter for Viewsreference Field.
  *
- * @FieldFormatter(
- *   id = "viewsreference_formatter",
- *   label = @Translation("Views reference"),
- *   field_types = {"viewsreference"}
- * )
+ * @internal
  */
+#[FieldFormatter(
+  id: 'viewsreference_formatter',
+  label: new TranslatableMarkup('Views reference'),
+  field_types: ['viewsreference'],
+)]
 class ViewsReferenceFieldFormatter extends FormatterBase {
 
   /**
@@ -55,45 +58,10 @@ class ViewsReferenceFieldFormatter extends FormatterBase {
    */
   public static function defaultSettings() {
     $options = parent::defaultSettings();
+    // Deprecated: never restricted display types, the field setting does.
+    // @todo Remove in 3.x; kept so existing config stays valid.
     $options['plugin_types'] = ['block'];
     return $options;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function settingsForm(array $form, FormStateInterface $form_state) {
-    $form = parent::settingsForm($form, $form_state);
-    $types = Views::pluginList();
-    $options = [];
-    foreach ($types as $key => $type) {
-      if ('display' === $type['type']) {
-        $options[str_replace('display:', '', $key)] = $type['title']->render();
-      }
-    }
-    $form['plugin_types'] = [
-      '#type' => 'checkboxes',
-      '#options' => $options,
-      '#title' => $this->t('View display plugins to allow'),
-      '#default_value' => $this->getSetting('plugin_types'),
-    ];
-    return $form;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function settingsSummary() {
-    $summary = [];
-    $allowed = [];
-    $settings = $this->getSettings();
-    foreach ($settings['plugin_types'] as $type) {
-      if ($type) {
-        $allowed[] = $type;
-      }
-    }
-    $summary[] = $this->t('Allowed plugins: @view', ['@view' => implode(', ', $allowed)]);
-    return $summary;
   }
 
   /**
@@ -130,14 +98,22 @@ class ViewsReferenceFieldFormatter extends FormatterBase {
       }
 
       $view->setDisplay($display_id);
+
+      // Only the cache metadata is needed when access is denied.
+      if (!$view->access($display_id)) {
+        $cacheability = $cacheability->merge($view->display_handler->getCacheMetadata())->addCacheTags($view->getCacheTags());
+        continue;
+      }
+
       $enabled_settings = array_filter($this->getFieldSetting('enabled_settings') ?? []);
+      $data = ViewsReferenceItem::unserializeData($item->getValue()['data'] ?? NULL);
 
       // Add properties to the view so our hook_views_pre_build() implementation
       // can alter the view. This is pretty hacky, but we need this to fix ajax
       // behaviour in views. The hook_views_pre_build() needs to know if the
       // view was part of a viewsreference field or not.
       $view->element['#viewsreference'] = [
-        'data' => !empty($item->getValue()['data']) ? unserialize($item->getValue()['data'], ['allowed_classes' => FALSE]) : [],
+        'data' => $data,
         'enabled_settings' => $enabled_settings,
         'parent_entity_type' => $parent_entity_type,
         'parent_entity_id' => $parent_entity_id,
@@ -158,22 +134,20 @@ class ViewsReferenceFieldFormatter extends FormatterBase {
       // Show view if there are results, empty behavior defined, exposed
       // widgets, or a header or footer set to appear despite no results.
       if (!empty($view->result) || !empty($view->empty) || ($exposed_form_handler?->options['input_required'] ?? FALSE) || !empty($view->exposed_widgets) || !empty($view->header) || !empty($view->footer)) {
-        if (!empty(array_filter($this->getSetting('plugin_types')))) {
-          // Add a custom template if the title is available.
-          $title = $view->getTitle();
-          if (!empty($title) && !empty($enabled_settings['title'])) {
-            // If the title contains tokens, we need to render the view to
-            // populate the rowTokens.
-            if (mb_strpos($title, '{{') !== FALSE) {
-              $view->render();
-              $title = $view->getTitle();
-            }
-            $render_array['title'] = [
-              '#theme' => $view->buildThemeFunctions('viewsreference__view_title'),
-              '#title' => $title,
-              '#view' => $view,
-            ];
+        // Add a custom template if the title is available.
+        $title = $view->getTitle();
+        if (!empty($title) && !empty($enabled_settings['title']) && !empty($data['title'])) {
+          // If the title contains tokens, we need to render the view to
+          // populate the rowTokens.
+          if (mb_strpos($title, '{{') !== FALSE) {
+            $view->render();
+            $title = $view->getTitle();
           }
+          $render_array['title'] = [
+            '#theme' => $view->buildThemeFunctions('viewsreference__view_title'),
+            '#title' => $title,
+            '#view' => $view,
+          ];
         }
 
         // ContextualLinksHelper::addLinks() needs the following information
@@ -198,7 +172,7 @@ class ViewsReferenceFieldFormatter extends FormatterBase {
       // only generate cacheable metadata from an array.
       if (is_array($render_array)) {
         $cacheable_metadata = CacheableMetadata::createFromRenderArray($render_array);
-        $cacheability->merge($cacheable_metadata);
+        $cacheability = $cacheability->merge($cacheable_metadata);
       }
     }
 

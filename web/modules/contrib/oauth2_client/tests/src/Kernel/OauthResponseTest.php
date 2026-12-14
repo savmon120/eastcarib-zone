@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace src\Kernel;
+namespace Drupal\Tests\oauth2_client\Kernel;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\TempStore\PrivateTempStore;
-use Drupal\Tests\oauth2_client\Kernel\Oauth2ClientKernelTestBase;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
