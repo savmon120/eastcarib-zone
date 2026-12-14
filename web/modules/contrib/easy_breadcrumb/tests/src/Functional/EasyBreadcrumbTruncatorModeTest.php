@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\easy_breadcrumb\Functional;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\easy_breadcrumb\EasyBreadcrumbConstants;
 use Drupal\node\Entity\Node;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the TRUNCATOR_MODE configuration.
+ *
+ * @group easy_breadcrumb
  */
 #[Group('easy_breadcrumb')]
+#[RunTestsInSeparateProcesses]
 class EasyBreadcrumbTruncatorModeTest extends EasyBreadcrumbBrowserTestBase {
 
   /**

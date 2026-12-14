@@ -11,3 +11,6 @@ services:
     class: Drupal\viewsreference\EventSubscriber\ViewsReferenceAjaxRequestSubscriber
     tags:
       - { name: event_subscriber }
+  Drupal\viewsreference\Hook\ViewsreferenceHooks:
+    class: Drupal\viewsreference\Hook\ViewsreferenceHooks
+    autowire: true

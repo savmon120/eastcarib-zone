@@ -34,6 +34,6 @@
   <a href="#">{{ title }}</a>
 </h3>
 <div {{ attributes.addClass(classes) }}>
-  {% if description %}<div class="description"></div>{% endif %}
+  {% if description %}<div class="description">{{ description }}</div>{% endif %}
   {{children}}
 </div>

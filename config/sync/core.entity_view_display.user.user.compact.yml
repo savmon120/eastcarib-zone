@@ -35,6 +35,7 @@ content:
     weight: 0
     region: content
 hidden:
+  created: true
   field_vatsim_cid: true
   field_vatsim_division: true
   field_vatsim_first_name: true

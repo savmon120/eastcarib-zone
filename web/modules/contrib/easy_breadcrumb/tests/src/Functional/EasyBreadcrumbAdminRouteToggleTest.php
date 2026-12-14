@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\easy_breadcrumb\Functional;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\easy_breadcrumb\EasyBreadcrumbConstants;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -11,8 +12,11 @@ use PHPUnit\Framework\Attributes\Group;
  * Tests re-enabling "Applies to administration pages" without cache clear.
  *
  * @see https://www.drupal.org/project/easy_breadcrumb/issues/3619809
+ *
+ * @group easy_breadcrumb
  */
 #[Group('easy_breadcrumb')]
+#[RunTestsInSeparateProcesses]
 class EasyBreadcrumbAdminRouteToggleTest extends EasyBreadcrumbBrowserTestBase {
 
   /**

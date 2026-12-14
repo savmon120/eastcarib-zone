@@ -9,6 +9,8 @@ use Symfony\Component\DependencyInjection\Definition;
 
 /**
  * Service Provider for Views Reference.
+ *
+ * @internal
  */
 class ViewsreferenceServiceProvider extends ServiceProviderBase {
 

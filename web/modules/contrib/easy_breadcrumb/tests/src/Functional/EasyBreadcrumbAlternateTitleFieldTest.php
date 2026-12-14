@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\easy_breadcrumb\Functional;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\easy_breadcrumb\EasyBreadcrumbConstants;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
@@ -12,8 +13,11 @@ use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the ALTERNATIVE_TITLE_FIELD configuration.
+ *
+ * @group easy_breadcrumb
  */
 #[Group('easy_breadcrumb')]
+#[RunTestsInSeparateProcesses]
 class EasyBreadcrumbAlternateTitleFieldTest extends EasyBreadcrumbBrowserTestBase {
 
   /**

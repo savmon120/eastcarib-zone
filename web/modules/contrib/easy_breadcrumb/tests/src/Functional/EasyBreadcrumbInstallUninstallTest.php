@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\easy_breadcrumb\Functional;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\user\UserInterface;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the installation, uninstallation, and reinstallation of the module.
+ *
+ * @group easy_breadcrumb
  */
 #[Group('easy_breadcrumb')]
+#[RunTestsInSeparateProcesses]
 class EasyBreadcrumbInstallUninstallTest extends BrowserTestBase {
 
   /**
@@ -60,6 +64,8 @@ class EasyBreadcrumbInstallUninstallTest extends BrowserTestBase {
 
     // Step 4: Uninstall the module.
     $this->container->get('module_installer')->uninstall(['easy_breadcrumb']);
+    // On Drupal 10 the test keeps the container from before the uninstall.
+    $this->rebuildContainer();
     $this->assertFalse($this->container->get('module_handler')->moduleExists('easy_breadcrumb'), 'The easy_breadcrumb module failed to uninstall.');
 
     // Step 5: Verify that the module's configuration is removed.

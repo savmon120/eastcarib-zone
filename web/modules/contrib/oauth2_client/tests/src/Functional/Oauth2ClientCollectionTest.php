@@ -73,7 +73,6 @@ class Oauth2ClientCollectionTest extends BrowserTestBase {
     $this->drupalGet(Url::fromUri('internal:' . $this->oauth2Type->getLinkTemplate('collection')));
     $assertSession->statusCodeEquals(200);
     $assertSession->pageTextContains('Auth Code Test plugin');
-    $assertSession->pageTextContains('Auth Code Test with annotation plugin');
   }
 
 }

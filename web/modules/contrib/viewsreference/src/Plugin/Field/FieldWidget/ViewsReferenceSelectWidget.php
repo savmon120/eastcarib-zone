@@ -2,23 +2,24 @@
 
 namespace Drupal\viewsreference\Plugin\Field\FieldWidget;
 
+use Drupal\Core\Field\Attribute\FieldWidget;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\Plugin\Field\FieldWidget\OptionsSelectWidget;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 
 /**
  * Plugin implementation of the 'options_select' widget.
  *
- * @FieldWidget(
- *   id = "viewsreference_select",
- *   label = @Translation("Views reference select list"),
- *   description = @Translation("An autocomplete views select list field."),
- *   field_types = {
- *     "viewsreference"
- *   }
- * )
+ * @internal
  */
+#[FieldWidget(
+  id: 'viewsreference_select',
+  label: new TranslatableMarkup('Views reference select list'),
+  description: new TranslatableMarkup('An autocomplete views select list field.'),
+  field_types: ['viewsreference'],
+)]
 class ViewsReferenceSelectWidget extends OptionsSelectWidget {
 
   use ViewsReferenceTrait;
@@ -30,15 +31,6 @@ class ViewsReferenceSelectWidget extends OptionsSelectWidget {
     $select_element['target_id'] = parent::formElement($items, $delta, $element, $form, $form_state);
     $select_element = $this->fieldElement($items, $delta, $select_element, $form, $form_state);
     $select_element['target_id']['#multiple'] = FALSE;
-    if (!$this->isDefaultValueWidget($form_state)) {
-      $selected_views = $items->getSetting('preselect_views');
-      $selected_views = array_diff($selected_views, ['0']);
-      $selected_views = $this->getViewNames($selected_views);
-      if (count($selected_views) >= 1) {
-        $first_option = ['_none' => $this->t('- Select a value -')];
-        $select_element['target_id']['#options'] = array_merge($first_option, $selected_views);
-      }
-    }
     return $select_element;
   }
 

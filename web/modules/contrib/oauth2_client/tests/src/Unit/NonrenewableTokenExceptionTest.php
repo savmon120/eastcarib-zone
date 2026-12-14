@@ -4,10 +4,12 @@ namespace Drupal\Tests\oauth2_client\Unit;
 
 use Drupal\oauth2_client\Exception\NonrenewableTokenException;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the NonrenewableTokenException class.
  */
+#[Group('oauth2_client')]
 class NonrenewableTokenExceptionTest extends UnitTestCase {
 
   /**

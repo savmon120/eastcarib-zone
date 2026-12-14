@@ -1,0 +1,50 @@
+<?php
+
+/**
+ * @file
+ * Hook implementations for the Field Group formatter test module.
+ */
+
+use Drupal\Core\Render\Element;
+
+/**
+ * Implements hook_theme().
+ *
+ * Provides a theme hook for entity_test entities, so that field groups are
+ * built in the preprocess function like for nodes or users.
+ */
+function field_group_kernel_test_theme() {
+  return [
+    'entity_test' => [
+      'render element' => 'elements',
+    ],
+  ];
+}
+
+/**
+ * Prepares variables for entity_test templates.
+ */
+function template_preprocess_entity_test(array &$variables) {
+  $variables['content'] = [];
+  foreach (Element::children($variables['elements']) as $key) {
+    $variables['content'][$key] = $variables['elements'][$key];
+  }
+}
+
+/**
+ * Implements hook_field_group_delete_field_group().
+ */
+function field_group_kernel_test_field_group_delete_field_group($group) {
+  $deleted = \Drupal::state()->get('field_group_kernel_test.deleted_groups', []);
+  $deleted[] = $group->group_name;
+  \Drupal::state()->set('field_group_kernel_test.deleted_groups', $deleted);
+}
+
+/**
+ * Implements hook_field_group_pre_render_alter().
+ */
+function field_group_kernel_test_field_group_pre_render_alter(array &$element, $group, &$render_array) {
+  if (\Drupal::state()->get('field_group_kernel_test.alter_pre_render')) {
+    $element['#attributes']['data-field-group-altered'] = $group->group_name;
+  }
+}

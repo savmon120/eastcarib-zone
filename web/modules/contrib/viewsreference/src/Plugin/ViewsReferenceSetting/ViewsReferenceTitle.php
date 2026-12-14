@@ -4,18 +4,21 @@ namespace Drupal\viewsreference\Plugin\ViewsReferenceSetting;
 
 use Drupal\Component\Plugin\PluginBase;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\views\ViewExecutable;
+use Drupal\viewsreference\Attribute\ViewsReferenceSetting;
 use Drupal\viewsreference\Plugin\ViewsReferenceSettingInterface;
 
 /**
  * The views reference setting title plugin.
  *
- * @ViewsReferenceSetting(
- *   id = "title",
- *   label = @Translation("Include View Title"),
- *   default_value = false,
- * )
+ * @internal
  */
+#[ViewsReferenceSetting(
+  id: 'title',
+  label: new TranslatableMarkup('Include View Title'),
+  default_value: FALSE,
+)]
 class ViewsReferenceTitle extends PluginBase implements ViewsReferenceSettingInterface {
 
   use StringTranslationTrait;
@@ -32,9 +35,8 @@ class ViewsReferenceTitle extends PluginBase implements ViewsReferenceSettingInt
    * {@inheritdoc}
    */
   public function alterView(ViewExecutable $view, $value) {
-    if (empty($value)) {
-      $view->display_handler->setOption('title', '');
-    }
+    // The formatters decide whether to output the title. The view title is
+    // left intact so [view:title] tokens still work.
   }
 
 }

@@ -1,9 +1,14 @@
 services:
-
   smtp.logger_channel:
     class: Drupal\Core\Logger\LoggerChannel
     factory: logger.factory:get
     arguments: ['smtp']
+
+  smtp.logger:
+    class: Drupal\smtp\Logger\SmtpLogger
+    arguments:
+      - '@config.factory'
+      - '@smtp.logger_channel'
 
   smtp.config:
     class: Drupal\Core\Config\Config
@@ -12,4 +17,30 @@ services:
 
   smtp.connection_tester:
     class: Drupal\smtp\ConnectionTester\ConnectionTester
-    arguments: ['@config.factory', '@smtp.logger_channel', '@plugin.manager.mail']
+    arguments:
+      - '@config.factory'
+      - '@smtp.logger'
+      - '@plugin.manager.mail'
+      - '@module_handler'
+
+  # Hook classes. Drupal 11.1 and later register these on their own; the
+  # definitions are for the procedural hooks that earlier versions call.
+  Drupal\smtp\Hook\SmtpExtensionHooks:
+    class: Drupal\smtp\Hook\SmtpExtensionHooks
+    autowire: true
+
+  Drupal\smtp\Hook\SmtpHelpHooks:
+    class: Drupal\smtp\Hook\SmtpHelpHooks
+    autowire: true
+
+  Drupal\smtp\Hook\SmtpMailHooks:
+    class: Drupal\smtp\Hook\SmtpMailHooks
+    autowire: true
+
+  Drupal\smtp\Hook\SmtpMigrateHooks:
+    class: Drupal\smtp\Hook\SmtpMigrateHooks
+    autowire: true
+
+  Drupal\smtp\Hook\SmtpRequirementsHooks:
+    class: Drupal\smtp\Hook\SmtpRequirementsHooks
+    autowire: true

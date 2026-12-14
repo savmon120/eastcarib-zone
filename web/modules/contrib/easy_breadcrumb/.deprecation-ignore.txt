@@ -1,0 +1,7 @@
+# This file contains patterns to be ignored while testing for use of
+# deprecated code. Core's .deprecation-ignore.txt is appended to it in CI.
+# See https://www.drupal.org/node/3285162 for more details.
+
+# The Mercury theme, which EasyBreadcrumbDynamicPageCacheTest installs, depends
+# on the deprecated CVA module.
+%The module 'cva' is deprecated\. See https://www\.drupal\.org/node/3581193%

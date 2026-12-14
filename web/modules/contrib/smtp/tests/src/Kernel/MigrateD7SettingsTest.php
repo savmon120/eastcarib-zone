@@ -1,17 +1,29 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\Tests\smtp\Kernel;
 
+use Drupal\Component\Serialization\Yaml;
 use Drupal\Core\Database\Database;
-use Drupal\Tests\migrate_drupal\Kernel\d7\MigrateDrupal7TestBase;
+use Drupal\Tests\migrate\Kernel\MigrateTestBase;
 use Drupal\Tests\RandomGeneratorTrait;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests migration of smtp settings.
  *
+ * This deliberately extends MigrateTestBase rather than migrate_drupal's
+ * MigrateDrupal7TestBase: Drupal 12 removed migrate_drupal, and a test class
+ * whose parent cannot be loaded breaks the whole test run there instead of
+ * being skipped.
+ *
  * @group smtp
  */
-class MigrateD7SettingsTest extends MigrateDrupal7TestBase {
+#[Group('smtp')]
+#[RunTestsInSeparateProcesses]
+class MigrateD7SettingsTest extends MigrateTestBase {
 
   use RandomGeneratorTrait;
 
@@ -25,7 +37,47 @@ class MigrateD7SettingsTest extends MigrateDrupal7TestBase {
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['smtp'];
+  protected static $modules = ['migrate_drupal', 'smtp', 'system'];
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    // Drupal 12 removed migrate_drupal, and with it the Drupal 7 'variable'
+    // source plugin that migrations/d7_smtp_settings.yml uses. It is not
+    // moving to contrib, so there is nothing to migrate with there. Remove
+    // this test and the migration once the module drops Drupal 11.
+    if (!class_exists('Drupal\migrate_drupal\Plugin\migrate\source\Variable')) {
+      $this->markTestSkipped('Drupal 7 migrations need migrate_drupal, which this version of Drupal core does not provide.');
+    }
+    parent::setUp();
+    $this->installConfig(['system']);
+
+    // Load core's Drupal 7 database into the source connection.
+    $default_db = Database::getConnection()->getKey();
+    Database::setActiveConnection($this->sourceDatabase->getKey());
+    require $this->root . '/core/modules/migrate_drupal/tests/fixtures/drupal7.php';
+    Database::setActiveConnection($default_db);
+  }
+
+  /**
+   * Tests that the migration matches the declared migration state.
+   *
+   * The Drupal 7 upgrade path of a module is only reported as finished when
+   * its source and destination modules are declared in its migrate_drupal.yml
+   * file.
+   */
+  public function testMigrationState(): void {
+    $migration = $this->container->get('plugin.manager.migration')->createInstance(self::MIGRATION_UNDER_TEST);
+    $source_module = $migration->getSourcePlugin()->getSourceModule();
+    $destination_module = $migration->getDestinationPlugin()->getDestinationModule();
+
+    $path = $this->container->get('extension.list.module')->getPath('smtp');
+    $state = Yaml::decode(file_get_contents($this->root . '/' . $path . '/migrations/state/smtp.migrate_drupal.yml'));
+
+    $this->assertSame('smtp', $source_module);
+    $this->assertSame($destination_module, $state['finished'][7][$source_module]);
+  }
 
   /**
    * Test that we can migrate D7 SMTP settings.
@@ -45,7 +97,6 @@ class MigrateD7SettingsTest extends MigrateDrupal7TestBase {
     $port = strval(rand(1, 65535));
     $protocol = 'standard';
     $rerouteAddress = $this->randomEmail();
-    $testAddress = $this->randomEmail();
     $username = $this->randomString();
 
     Database::getConnection('default', 'migrate')
@@ -63,7 +114,6 @@ class MigrateD7SettingsTest extends MigrateDrupal7TestBase {
     $this->setUpD7Variable('smtp_allowhtml', $allowHtml);
     $this->setUpD7Variable('smtp_client_helo', $clientHelo);
     $this->setUpD7Variable('smtp_client_hostname', $clientHostname);
-    $this->setUpD7Variable('smtp_debugging', $debugging);
     $this->setUpD7Variable('smtp_from', $from);
     $this->setUpD7Variable('smtp_fromname', $fromName);
     $this->setUpD7Variable('smtp_host', $host);
@@ -73,7 +123,6 @@ class MigrateD7SettingsTest extends MigrateDrupal7TestBase {
     $this->setUpD7Variable('smtp_port', $port);
     $this->setUpD7Variable('smtp_protocol', $protocol);
     $this->setUpD7Variable('smtp_reroute_address', $rerouteAddress);
-    $this->setUpD7Variable('smtp_test_address', $testAddress);
     $this->setUpD7Variable('smtp_username', $username);
 
     // Run the migration.
@@ -90,7 +139,6 @@ class MigrateD7SettingsTest extends MigrateDrupal7TestBase {
     $this->assertSame((bool) $allowHtml, $destConfig->get('smtp_allowhtml'));
     $this->assertSame($clientHelo, $destConfig->get('smtp_client_helo'));
     $this->assertSame($clientHostname, $destConfig->get('smtp_client_hostname'));
-    $this->assertSame($debugging, $destConfig->get('smtp_debugging'));
     $this->assertSame($from, $destConfig->get('smtp_from'));
     $this->assertSame($fromName, $destConfig->get('smtp_fromname'));
     $this->assertSame($host, $destConfig->get('smtp_host'));
@@ -100,7 +148,6 @@ class MigrateD7SettingsTest extends MigrateDrupal7TestBase {
     $this->assertSame($port, $destConfig->get('smtp_port'));
     $this->assertSame($protocol, $destConfig->get('smtp_protocol'));
     $this->assertSame($rerouteAddress, $destConfig->get('smtp_reroute_address'));
-    $this->assertSame($testAddress, $destConfig->get('smtp_test_address'));
     $this->assertSame($username, $destConfig->get('smtp_username'));
 
     // Validate default_value migrations.

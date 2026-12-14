@@ -23,6 +23,9 @@ function east_caribbean_preprocess_menu(array &$variables): void {
  * can't take aria-expanded or keyboard focus, a <button> can.
  */
 function _east_caribbean_nolink_parents_to_buttons(array &$items): void {
+  // SDC array props require sequential arrays, not associative menu-link keys.
+  $items = array_values($items);
+
   foreach ($items as &$item) {
     $url = $item['url'] ?? NULL;
     if (!empty($item['below']) && $url instanceof Url && $url->isRouted() && $url->getRouteName() === '<nolink>') {
@@ -32,4 +35,5 @@ function _east_caribbean_nolink_parents_to_buttons(array &$items): void {
       _east_caribbean_nolink_parents_to_buttons($item['below']);
     }
   }
+  unset($item);
 }

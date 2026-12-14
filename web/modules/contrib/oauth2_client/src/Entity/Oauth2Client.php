@@ -5,53 +5,56 @@ declare(strict_types=1);
 namespace Drupal\oauth2_client\Entity;
 
 use Drupal\Core\Config\Entity\ConfigEntityBase;
+use Drupal\Core\Entity\Attribute\ConfigEntityType;
 use Drupal\Core\Plugin\DefaultSingleLazyPluginCollection;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\oauth2_client\Form\Oauth2ClientDisableForm;
+use Drupal\oauth2_client\Form\Oauth2ClientForm;
 use Drupal\oauth2_client\Plugin\Oauth2Client\Oauth2ClientPluginInterface;
 
 /**
  * Defines the oauth2 client entity type.
- *
- * @ConfigEntityType(
- *   id = "oauth2_client",
- *   label = @Translation("OAuth2 Client"),
- *   label_collection = @Translation("OAuth2 Clients"),
- *   label_singular = @Translation("oauth2 client"),
- *   label_plural = @Translation("oauth2 clients"),
- *   label_count = @PluralTranslation(
- *     singular = "@count oauth2 client",
- *     plural = "@count oauth2 clients",
- *   ),
- *   handlers = {
- *     "list_builder" = "Drupal\oauth2_client\Entity\Oauth2ClientListBuilder",
- *     "form" = {
- *       "edit" = "Drupal\oauth2_client\Form\Oauth2ClientForm",
- *       "disable" = "Drupal\oauth2_client\Form\Oauth2ClientDisableForm"
- *     }
- *   },
- *   config_prefix = "oauth2_client",
- *   admin_permission = "administer oauth2_clients",
- *   links = {
- *     "collection" = "/admin/config/system/oauth2-client",
- *     "edit-form" = "/admin/config/system/oauth2-client/{oauth2_client}/edit",
- *     "enable" = "/admin/config/system/oauth2-client/{oauth2_client}/enable",
- *     "disable" = "/admin/config/system/oauth2-client/{oauth2_client}/disable"
- *   },
- *   entity_keys = {
- *     "id" = "id",
- *     "label" = "label",
- *     "uuid" = "uuid",
- *     "status" = "status"
- *   },
- *   config_export = {
- *     "id",
- *     "label",
- *     "description",
- *     "oauth2_client_plugin_id",
- *     "credential_provider",
- *     "credential_storage_key"
- *   }
- * )
  */
+#[ConfigEntityType(
+  id: 'oauth2_client',
+  label: new TranslatableMarkup('OAuth2 Client'),
+  label_collection: new TranslatableMarkup('OAuth2 Clients'),
+  label_singular: new TranslatableMarkup('oauth2 client'),
+  label_plural: new TranslatableMarkup('oauth2 clients'),
+  config_prefix: 'oauth2_client',
+  entity_keys: [
+    'id' => 'id',
+    'label' => 'label',
+    'uuid' => 'uuid',
+    'status' => 'status',
+  ],
+  handlers: [
+    'list_builder' => Oauth2ClientListBuilder::class,
+    'form' => [
+      'edit' => Oauth2ClientForm::class,
+      'disable' => Oauth2ClientDisableForm::class,
+    ],
+  ],
+  links: [
+    'collection' => '/admin/config/system/oauth2-client',
+    'edit-form' => '/admin/config/system/oauth2-client/{oauth2_client}/edit',
+    'enable' => '/admin/config/system/oauth2-client/{oauth2_client}/enable',
+    'disable' => '/admin/config/system/oauth2-client/{oauth2_client}/disable',
+  ],
+  admin_permission: 'administer oauth2_clients',
+  label_count: [
+    'singular' => '@count oauth2 client',
+    'plural' => '@count oauth2 clients',
+  ],
+  config_export: [
+    'id',
+    'label',
+    'description',
+    'oauth2_client_plugin_id',
+    'credential_provider',
+    'credential_storage_key',
+  ],
+)]
 class Oauth2Client extends ConfigEntityBase implements Oauth2ClientInterface {
 
   /**

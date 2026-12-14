@@ -11,6 +11,8 @@ use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Test base for the Easy Breadcrumb module.
+ *
+ * @group easy_breadcrumb
  */
 #[Group('easy_breadcrumb')]
 abstract class EasyBreadcrumbBrowserTestBase extends BrowserTestBase {

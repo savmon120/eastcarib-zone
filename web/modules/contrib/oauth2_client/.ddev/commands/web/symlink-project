@@ -11,11 +11,11 @@ set -eu -o pipefail
 
 export _WEB_ROOT=$DDEV_DOCROOT
 cd "$DDEV_COMPOSER_ROOT" || exit
-curl -OL https://git.drupalcode.org/project/gitlab_templates/-/raw/default-ref/scripts/symlink_project.php
+curl -fsSL -O https://git.drupalcode.org/project/gitlab_templates/-/raw/default-ref/scripts/symlink_project.php
 
-if [ -n "${PROJECT_FILES-}" ]; then
+if [ -z "${PROJECT_FILES-}" ]; then
   # Suppress a warning.
-  PROJECT_FILES=$(ls -A --ignore="web" --ignore="vendor" --ignore="symlink_project.php" --ignore=".ddev" --ignore=".idea")
+  PROJECT_FILES=$(ls -A --ignore="web" --ignore="vendor" --ignore="symlink_project.php" --ignore=".ddev" --ignore=".idea" --ignore=".claude")
   export PROJECT_FILES
 fi
 
@@ -25,3 +25,8 @@ fi
 export DRUPAL_PROJECT_FOLDER=${DDEV_DOCROOT}/${DRUPAL_PROJECTS_PATH}/${DDEV_SITENAME//-/_}
 php symlink_project.php
 rm -f symlink_project.php
+
+# Ignore generated Drupal paths, unless the project already manages its own .gitignore.
+if [ ! -e .gitignore ]; then
+  printf "/vendor/\n/web/\n" > .gitignore
+fi

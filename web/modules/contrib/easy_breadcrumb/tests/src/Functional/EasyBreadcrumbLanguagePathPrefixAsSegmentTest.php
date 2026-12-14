@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\easy_breadcrumb\Functional;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\easy_breadcrumb\EasyBreadcrumbConstants;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the LANGUAGE_PATH_PREFIX_AS_SEGMENT configuration.
+ *
+ * @group easy_breadcrumb
  */
 #[Group('easy_breadcrumb')]
+#[RunTestsInSeparateProcesses]
 class EasyBreadcrumbLanguagePathPrefixAsSegmentTest extends EasyBreadcrumbBrowserTestBase {
 
   /**

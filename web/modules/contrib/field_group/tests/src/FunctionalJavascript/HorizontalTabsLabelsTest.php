@@ -8,6 +8,7 @@ use Drupal\Core\Url;
 use Drupal\field\FieldStorageConfigInterface;
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\Tests\field_group\Functional\FieldGroupTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests horizontal tabs labels.
@@ -40,7 +41,7 @@ class HorizontalTabsLabelsTest extends WebDriverTestBase {
    *
    * @var string[]
    */
-  protected $themeList = [
+  protected static $themeList = [
     'claro',
     'olivero',
     'stable9',
@@ -113,9 +114,8 @@ class HorizontalTabsLabelsTest extends WebDriverTestBase {
 
   /**
    * Tests horizontal tabs labels.
-   *
-   * @dataProvider providerTestHorizontalTabsLabels
    */
+  #[DataProvider('providerTestHorizontalTabsLabels')]
   public function testHorizontalTabsLabels(string $theme_name) {
     $entity_type_manager = $this->container->get('entity_type.manager');
     $tab1 = [
@@ -275,8 +275,8 @@ class HorizontalTabsLabelsTest extends WebDriverTestBase {
    * @return string[][][]
    *   The test cases with the theme machine names.
    */
-  public function providerTestHorizontalTabsLabels() {
-    return array_reduce($this->themeList, function (array $carry, string $theme_name) {
+  public static function providerTestHorizontalTabsLabels() {
+    return array_reduce(self::$themeList, function (array $carry, string $theme_name) {
       $carry[$theme_name] = [
         'theme_name' => $theme_name,
       ];
@@ -288,139 +288,89 @@ class HorizontalTabsLabelsTest extends WebDriverTestBase {
    * Test horizontal tab formatter inside tabs with label_as_html=TRUE.
    */
   public function testHorizontalTabsLabelHtml() {
-    $session = $this->assertSession();
-
-    // @codingStandardsIgnoreStart
-    // @todo For some reason this tab gets overridden by tab2. When being
-    // rendered alone, it will show up.
-    // $data = [
-    //   'label' => '<em>Tab 1</em>',
-    //   'group_name' => 'group_tab1',
-    //   'weight' => '1',
-    //   'children' => [
-    //     0 => 'body',
-    //   ],
-    //   'format_type' => 'tab',
-    //   'format_settings' => [
-    //     'label' => '<em>Tab 1</em>',
-    //     'formatter' => 'open',
-    //     'label_as_html' => TRUE,
-    //   ],
-    // ];
-    // $tab1 = $this->createGroup('node', $this->testNodeType->id(), 'view', 'default', $data);
-    // @codingStandardsIgnoreEnd
-
-    $data = [
-      'label' => '<em>Tab 2</em>',
-      'group_name' => 'group_tab2',
-      'weight' => '2',
-      'children' => [
-        0 => 'body',
-      ],
-      'format_type' => 'tab',
-      'format_settings' => [
-        'label' => '<em>Tab 2</em>',
-        'formatter' => 'closed',
-        // @todo Setting this to TRUE will prevent the parent "Horizontal tabs"
-        // from rendering, BUT THIS NEEDS TO BE TRUE, otherwise this test won't
-        // make sense
-        'label_as_html' => TRUE,
-      ],
-    ];
-    $tab2 = $this->createGroup('node', $this->testNodeType->id(), 'view', 'default', $data);
-
-    $data = [
-      'label' => 'Horizontal tabs',
-      'group_name' => 'group_horizontal_tabs',
-      'weight' => '0',
-      'children' => [
-        // @todo Comment in, once tab1 can be rendered again.
-        // 0 => $tab1->group_name,
-        1 => $tab2->group_name,
-      ],
-      'format_type' => 'tabs',
-      'format_settings' => [
-        'direction' => 'horizontal',
-        'label' => 'Horizontal tabs',
-        'classes' => 'test-class-wrapper',
-      ],
-    ];
-    $this->createGroup('node', $this->testNodeType->id(), 'view', 'default', $data);
+    $this->createTabsWithHtmlLabels(TRUE);
 
     $node = $this->createNode([
       'type' => $this->testNodeType->id(),
       'title' => 'Test',
+      'test_label' => 'Test label',
     ]);
     $this->drupalGet('node/' . $node->id());
-    $session->elementContains('css', 'div.test-class-wrapper li.horizontal-tab-button.first > a > strong', '<em>Tab 2</em>');
+    $session = $this->assertSession();
+    $session->elementContains('css', 'div.test-class-wrapper li.horizontal-tab-button-0 > a > strong', '<em>Tab 1</em>');
+    $session->elementContains('css', 'div.test-class-wrapper li.horizontal-tab-button-1 > a > strong', '<em>Tab 2</em>');
   }
 
   /**
    * Test horizontal tab formatter inside tabs with label_as_html=FALSE.
    */
   public function testHorizontalTabsLabelNoHtml() {
+    $this->createTabsWithHtmlLabels(FALSE);
+
+    $node = $this->createNode([
+      'type' => $this->testNodeType->id(),
+      'title' => 'Test',
+      'test_label' => 'Test label',
+    ]);
+    $this->drupalGet('node/' . $node->id());
     $session = $this->assertSession();
+    $session->elementContains('css', 'div.test-class-wrapper li.horizontal-tab-button-0 > a > strong', '&lt;em&gt;Tab 1&lt;/em&gt;');
+    $session->elementContains('css', 'div.test-class-wrapper li.horizontal-tab-button-1 > a > strong', '&lt;em&gt;Tab 2&lt;/em&gt;');
+  }
 
-    // @codingStandardsIgnoreStart
-    // @todo For some reason this tab gets overridden by tab2. When being
-    // rendered alone, it will show up.
-    // $data = [
-    //   'label' => '<em>Tab 1</em>',
-    //   'group_name' => 'group_tab1',
-    //   'weight' => '1',
-    //   'children' => [
-    //     0 => 'body',
-    //   ],
-    //   'format_type' => 'tab',
-    //   'format_settings' => [
-    //     'label' => '<em>Tab 1</em>',
-    //     'formatter' => 'open',
-    //     'label_as_html' => FALSE,
-    //   ],
-    // ];
-    // $tab1 = $this->createGroup('node', $this->testNodeType->id(), 'view', 'default', $data);
-    // @codingStandardsIgnoreEnd
+  /**
+   * Creates horizontal tabs with two tabs that have HTML in their labels.
+   *
+   * Each tab gets its own field: a field can only be the child of one group,
+   * so a tab sharing its only field with another tab would be empty and is
+   * not rendered.
+   *
+   * @param bool $label_as_html
+   *   Whether the tab labels are rendered as HTML.
+   */
+  protected function createTabsWithHtmlLabels(bool $label_as_html): void {
+    $bundle = $this->testNodeType->id();
+    $this->container->get('entity_display.repository')
+      ->getViewDisplay('node', $bundle)
+      ->setComponent('test_label', ['weight' => 1])
+      ->save();
 
-    $data = [
+    $tab1 = $this->createGroup('node', $bundle, 'view', 'default', [
+      'label' => '<em>Tab 1</em>',
+      'group_name' => 'group_tab1',
+      'weight' => '1',
+      'children' => ['test_label'],
+      'format_type' => 'tab',
+      'format_settings' => [
+        'label' => '<em>Tab 1</em>',
+        'formatter' => 'open',
+        'label_as_html' => $label_as_html,
+      ],
+    ]);
+    $tab2 = $this->createGroup('node', $bundle, 'view', 'default', [
       'label' => '<em>Tab 2</em>',
       'group_name' => 'group_tab2',
       'weight' => '2',
-      'children' => [
-        0 => 'body',
-      ],
+      'children' => ['body'],
       'format_type' => 'tab',
       'format_settings' => [
         'label' => '<em>Tab 2</em>',
         'formatter' => 'closed',
-        'label_as_html' => FALSE,
+        'label_as_html' => $label_as_html,
       ],
-    ];
-    $tab2 = $this->createGroup('node', $this->testNodeType->id(), 'view', 'default', $data);
-
-    $data = [
+    ]);
+    $this->createGroup('node', $bundle, 'view', 'default', [
       'label' => 'Horizontal tabs',
       'group_name' => 'group_horizontal_tabs',
       'weight' => '0',
-      'children' => [
-        // @todo Comment in, once tab1 can be rendered again.
-        // 0 => $tab1->group_name,
-        1 => $tab2->group_name,
-      ],
+      'children' => [$tab1->group_name, $tab2->group_name],
       'format_type' => 'tabs',
       'format_settings' => [
         'direction' => 'horizontal',
         'label' => 'Horizontal tabs',
         'classes' => 'test-class-wrapper',
       ],
-    ];
-    $this->createGroup('node', $this->testNodeType->id(), 'view', 'default', $data);
-
-    $node = $this->createNode([
-      'type' => $this->testNodeType->id(),
-      'title' => 'Test',
     ]);
-    $this->drupalGet('node/' . $node->id());
-    $session->elementContains('css', 'div.test-class-wrapper li.horizontal-tab-button.first > a > strong', '&lt;em&gt;Tab 2&lt;/em&gt');
   }
 
 }

@@ -29,6 +29,9 @@ class EasyBreadcrumbGeneralSettingsForm extends ConfigFormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @return static
+   *   The form object.
    */
   public static function create(ContainerInterface $container) {
     return new static(
@@ -38,6 +41,9 @@ class EasyBreadcrumbGeneralSettingsForm extends ConfigFormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @return string
+   *   The unique string identifying the form.
    */
   public function getFormId() {
     return 'easy_breadcrumb_general_settings';
@@ -45,6 +51,9 @@ class EasyBreadcrumbGeneralSettingsForm extends ConfigFormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @return array
+   *   An array of configuration object names that are editable.
    */
   protected function getEditableConfigNames() {
     return [EasyBreadcrumbConstants::MODULE_SETTINGS];
@@ -52,6 +61,9 @@ class EasyBreadcrumbGeneralSettingsForm extends ConfigFormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @return array
+   *   The form structure.
    */
   public function buildForm(array $form, FormStateInterface $form_state) {
     $config = $this->config(EasyBreadcrumbConstants::MODULE_SETTINGS);
@@ -164,11 +176,11 @@ class EasyBreadcrumbGeneralSettingsForm extends ConfigFormBase {
       '#states' => [
         'disabled' => [
           ':input[name="' . EasyBreadcrumbConstants::USE_MENU_TITLE_AS_FALLBACK . '"]'
-          => ['checked' => FALSE],
+            => ['checked' => FALSE],
         ],
         'invisible' => [
           ':input[name="' . EasyBreadcrumbConstants::USE_MENU_TITLE_AS_FALLBACK . '"]'
-          => ['checked' => FALSE],
+            => ['checked' => FALSE],
         ],
       ],
     ];

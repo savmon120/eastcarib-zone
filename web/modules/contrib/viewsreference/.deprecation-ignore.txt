@@ -1,0 +1,8 @@
+# This file contains patterns to be ignored while testing for use of
+# deprecated code.
+# See https://www.drupal.org/node/3285162 for more details.
+
+# Adding native return types breaks classes that extend or implement these, so
+# it waits for 3.x.
+# @see https://www.drupal.org/project/viewsreference/issues/3630829
+%Method "[^"]+" might add "[^"]+" as a native return type declaration in the future. Do the same in (?:implementation|child class) "Drupal\\viewsreference\\[^"]+" now to avoid errors or add an explicit @return annotation to suppress this message%

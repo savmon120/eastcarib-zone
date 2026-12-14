@@ -1,4 +1,6 @@
 /**
+ * @param $
+ * @param Drupal
  * @file
  * Provides horizontal tabs logic.
  */
@@ -6,6 +8,22 @@
 (($, Drupal) => {
   Drupal.FieldGroup = Drupal.FieldGroup || {};
   Drupal.FieldGroup.Effects = Drupal.FieldGroup.Effects || {};
+
+  /**
+   * Show the parent horizontal tab pane of a targeted page fragment.
+   *
+   * This is actually the same as vertical-tabs.js in Drupal core.
+   *
+   * @param {jQuery.Event} e
+   *   The event triggered.
+   * @param {jQuery} $target
+   *   The targeted node as a jQuery object.
+   */
+  const handleFragmentLinkClickOrHashChange = (e, $target) => {
+    $target.parents('details.horizontal-tab-hidden').each((index, pane) => {
+      $(pane).data('horizontalTab').focus();
+    });
+  };
 
   /**
    * Transforms a set of fieldsets into a stack of horizontal tabs.
@@ -21,6 +39,14 @@
       const width = drupalSettings.widthBreakpoint || 640;
       const mq = `(max-width: ${width}px)`;
 
+      /**
+       * Binds a listener to handle fragment link clicks and URL hash changes.
+       */
+      $(once('field-group-horizontal-tabs-fragments', 'body')).on(
+        'formFragmentLinkClickOrHashChange.horizontalTabs',
+        handleFragmentLinkClickOrHashChange,
+      );
+
       if (window.matchMedia(mq).matches) {
         return;
       }
@@ -33,10 +59,11 @@
             .each((indexTabWrapper, tabWrapper) => {
               const $this = $(tabWrapper).addClass('horizontal-tabs-panes');
               const focusID = $(
-                ':hidden.horizontal-tabs-active-tab',
+                '> :hidden.horizontal-tabs-active-tab',
                 tabWrapper,
               ).val();
-              let tabFocus;
+              let defaultTab;
+              let defaultTabFromLink;
 
               // Check if there are some details that can be converted to horizontal-tabs.
               const $details = $this.find('> details');
@@ -89,24 +116,29 @@
                   .addClass('horizontal-tabs-pane')
                   .data('horizontalTab', horizontalTab);
                 if (element.id === focusID) {
-                  tabFocus = $thisDetail;
+                  defaultTab = $thisDetail;
                 }
               });
 
               $(tabList).find('> li:first').addClass('first');
               $(tabList).find('> li:last').addClass('last');
 
-              if (!tabFocus) {
-                // If the current URL has a fragment and one of the tabs contains an
-                // element that matches the URL fragment, activate that tab.
-                // eslint-disable-next-line no-useless-escape
-                const hash = window.location.hash.replace(/[=%;,\/]/g, '');
-                if (hash !== '#' && $(hash, this).length) {
-                  tabFocus = $(hash, this).closest('.horizontal-tabs-pane');
-                } else {
-                  tabFocus = $this.find('> .horizontal-tabs-pane:first');
-                }
+              // If the current URL has a fragment and one of the tabs contains
+              // an element that matches the URL fragment, activate that tab.
+              // Otherwise fall back to the previously active tab (preserved
+              // across form rebuilds via the horizontal-tabs-active-tab hidden
+              // input), and finally to the first pane.
+              const hash = window.location.hash.replace(/[=%;,/]/g, '');
+              if (hash !== '#' && $(hash, $this).length) {
+                defaultTabFromLink = $(hash, $this).closest(
+                  '.horizontal-tabs-pane',
+                );
               }
+
+              const tabFocus =
+                defaultTabFromLink ||
+                defaultTab ||
+                $this.find('> .horizontal-tabs-pane:first');
               if (tabFocus.length) {
                 tabFocus.data('horizontalTab').focus();
               }
@@ -133,6 +165,7 @@
     this.link.on('click', (e) => {
       e.preventDefault();
       self.focus();
+      window.history.replaceState(null, '', `#${self.details.attr('id')}`);
     });
 
     // Keyboard events added:

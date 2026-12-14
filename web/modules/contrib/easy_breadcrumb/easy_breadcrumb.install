@@ -107,7 +107,7 @@ function easy_breadcrumb_update_8006() {
   $config->set(EasyBreadcrumbConstants::CAPITALIZATOR_IGNORED_WORDS, array_values([$config->get(EasyBreadcrumbConstants::CAPITALIZATOR_IGNORED_WORDS)] ?: []));
   $config->set(EasyBreadcrumbConstants::CAPITALIZATOR_FORCED_WORDS, array_values([$config->get(EasyBreadcrumbConstants::CAPITALIZATOR_FORCED_WORDS)] ?: []));
 
-  $config->save(TRUE);
+  $config->save();
 }
 
 /**
@@ -116,7 +116,7 @@ function easy_breadcrumb_update_8006() {
 function easy_breadcrumb_update_8007() {
   $config = \Drupal::configFactory()->getEditable(EasyBreadcrumbConstants::MODULE_SETTINGS);
   $config->set(EasyBreadcrumbConstants::FOLLOW_REDIRECTS, TRUE);
-  $config->save(TRUE);
+  $config->save();
 }
 
 /**
@@ -137,7 +137,7 @@ function easy_breadcrumb_update_8008() {
       $config->set($setting, explode(' ', $config_setting));
     }
   }
-  $config->save(TRUE);
+  $config->save();
 }
 
 /**
@@ -147,7 +147,7 @@ function easy_breadcrumb_update_8009() {
   $config = \Drupal::configFactory()->getEditable(EasyBreadcrumbConstants::MODULE_SETTINGS);
   if (is_null($config->get(EasyBreadcrumbConstants::SEGMENT_DISPLAY_MINIMUM))) {
     $config->set(EasyBreadcrumbConstants::SEGMENT_DISPLAY_MINIMUM, 1);
-    $config->save(TRUE);
+    $config->save();
     return t('Breadcrumb segment minimum count has been set to 1 to maintain the existing behavior when rendering breadcrumbs.');
   }
 }

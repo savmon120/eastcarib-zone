@@ -1,0 +1,17 @@
+parameters:
+    level: 0
+    fileExtensions:
+        - php
+        - module
+        - inc
+        - install
+        - theme
+        - profile
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # new static() is a best practice in Drupal, so we cannot fix that.
+        - "#^Unsafe usage of new static#"
+        # Hook and PHPUnit attributes are used on every supported core version
+        # but only exist on the newer ones. PHP ignores an attribute whose class
+        # is missing.
+        - identifier: attribute.notFound

@@ -13,8 +13,8 @@ logo:
   path: 'public://logo_cropped_nobg_0.png'
   use_default: false
 preset_accent_color: blue
-preset_focus_color: gin
-enable_dark_mode: auto
+preset_focus_color: default
+enable_dark_mode: '1'
 high_contrast_mode: false
 accent_color: ''
 focus_color: ''
