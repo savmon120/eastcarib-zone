@@ -1,0 +1,15 @@
+name: 'Audit: Testing [DEV ONLY]'
+type: module
+description: 'Analyzes the test structure of custom modules: counts test files per suite (Unit, Kernel, Functional, FunctionalJavascript) and flags modules without any tests. Tests are not executed; run them in CI/CD instead.'
+package: Audit
+core_version_requirement: ^10.3 || ^11 || ^12
+
+dependencies:
+  - audit:audit
+
+configure: audit.settings
+
+# Information added by Drupal.org packaging script on 2026-11-25
+version: '1.2.0'
+project: 'audit'
+datestamp: 1795607698

@@ -1,0 +1,14 @@
+name: 'Audit: PHPUnit (obsolete)'
+type: module
+description: 'Obsolete. Replaced by Audit: Testing (audit_testing). Kept for one release so that it can be uninstalled; audit_update_10010 does it automatically.'
+package: Audit
+core_version_requirement: ^10.3 || ^11 || ^12
+lifecycle: obsolete
+lifecycle_link: 'https://www.drupal.org/project/audit'
+dependencies:
+  - audit:audit
+
+# Information added by Drupal.org packaging script on 2026-11-25
+version: '1.2.0'
+project: 'audit'
+datestamp: 1795607698

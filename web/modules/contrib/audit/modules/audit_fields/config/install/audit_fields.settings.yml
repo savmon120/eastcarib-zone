@@ -1,0 +1,4 @@
+max_fields_per_bundle: 30
+max_view_modes: 5
+max_form_modes: 2
+ignored_fields: ''

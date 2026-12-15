@@ -1,0 +1,5 @@
+ignore_bin_analysis: false
+ignore_backend_analysis: false
+ignore_fast_backend_warnings: false
+ignore_tag_analysis: false
+ignore_tag_invalidation_analysis: false

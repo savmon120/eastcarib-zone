@@ -1,0 +1,13 @@
+name: 'Audit Updates'
+type: module
+description: 'Analyzes pending module and theme updates, including security updates.'
+package: Audit
+core_version_requirement: ^10.3 || ^11 || ^12
+dependencies:
+  - audit:audit
+  - drupal:update
+
+# Information added by Drupal.org packaging script on 2026-11-25
+version: '1.2.0'
+project: 'audit'
+datestamp: 1795607698

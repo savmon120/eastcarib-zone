@@ -1,0 +1,36 @@
+################################################################################
+# GitLab CI integration for Drupal.org.
+#
+# Uses the official drupal.org GitLab CI templates:
+# https://project.pages.drupalcode.org/gitlab_templates/
+################################################################################
+
+include:
+  - project: $_GITLAB_TEMPLATES_REPO
+    ref: $_GITLAB_TEMPLATES_REF
+    file:
+      - "/includes/include.drupalci.main.yml"
+      - "/includes/include.drupalci.variables.yml"
+      - "/includes/include.drupalci.workflows.yml"
+
+variables:
+  # Broaden test coverage with the supported PHP/Drupal combinations:
+  # previous major (Drupal 10), next minor, and next major (Drupal 12).
+  OPT_IN_TEST_PREVIOUS_MAJOR: 1
+  OPT_IN_TEST_NEXT_MINOR: 1
+  OPT_IN_TEST_NEXT_MAJOR: 1
+  # Variant jobs are manual by default. Run the previous and next major
+  # automatically so every supported major in core_version_requirement is
+  # actually tested on pushes and merge requests.
+  _AUTORUN_PREVIOUS_MAJOR: 'push-and-mr'
+  _AUTORUN_NEXT_MAJOR: 'push-and-mr'
+  # Fail the pipeline on coding standards violations.
+  _PHPCS_ALLOW_FAILURE: 0
+  _PHPCS_EXTRA: "--runtime-set drupal_core_version $CORE_MAJOR_VERSION"
+
+# Drupal 10 declares looser core return types than Drupal 11, so PHPStan
+# reports false positives there. The code is still tested on Drupal 10 by
+# "phpunit (previous major)" and analyzed on Drupal 11 and 12.
+phpstan (previous major):
+  rules:
+    - when: never

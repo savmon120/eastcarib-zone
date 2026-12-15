@@ -1,0 +1,7 @@
+audit_updates.settings:
+  type: config_object
+  label: 'Audit Updates settings'
+  mapping:
+    ignore_regular_updates:
+      type: boolean
+      label: 'Ignore regular updates in scoring'

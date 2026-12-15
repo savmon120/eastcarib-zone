@@ -1,0 +1,135 @@
+{#
+/**
+ * @file
+ * Audit issue item - collapsible result with code snippet.
+ *
+ * Variables:
+ * - severity: Issue severity (error, warning, notice, or null for info).
+ * - code: Issue code identifier (e.g., 'KINT_IN_TWIG').
+ * - label: Human-readable issue label/message (shown on expand).
+ * - file: File path where the issue was found.
+ * - line: Line number in the file.
+ * - description: Detailed description and how to fix (shown on expand).
+ * - code_snippet: Render array for code block (shown on expand).
+ * - tags: Array of classification tags (security, performance, cache, etc.).
+ * - fixable: Boolean indicating if the issue can be auto-fixed.
+ * - custom_data: Array of custom data attributes for filtering (key => value).
+ *   Example: {'entity-type': 'node', 'bundle': 'article', 'field-type': 'text'}
+ */
+#}
+{% set classes = ['audit-issue'] %}
+{% if severity %}
+  {% set classes = classes|merge(['audit-issue--' ~ severity]) %}
+{% endif %}
+{% if fixable %}
+  {% set classes = classes|merge(['audit-issue--fixable']) %}
+{% endif %}
+
+{# Extract file extension for filtering #}
+{% set file_type = '' %}
+{% if file %}
+  {% set file_parts = file|split('.') %}
+  {% if file_parts|length > 1 %}
+    {% set file_type = file_parts|last %}
+  {% endif %}
+{% endif %}
+
+{# Prepare data attributes for JavaScript filtering #}
+{% set data_severity = severity|default('info') %}
+{% set data_tags = tags|join(',') %}
+{% set data_has_code = code_snippet ? '1' : '0' %}
+{% set data_label = label|default(code) %}
+
+{# Extract module/theme info from custom_data for filtering #}
+{% set module_name = '' %}
+{% set module_type = '' %}
+{% if custom_data is defined and custom_data.module is defined and custom_data.module %}
+  {% set module_name = custom_data.module %}
+  {% if custom_data.module_type is defined and custom_data.module_type %}
+    {% set module_type = custom_data.module_type %}
+  {% endif %}
+{% endif %}
+
+{# Build custom data attributes (excluding module keys handled explicitly) #}
+{% set custom_attributes = create_attribute() %}
+{% if custom_data is defined and custom_data is not empty %}
+  {% for key, value in custom_data %}
+    {% if key != 'module' and key != 'module_type' %}
+      {% set custom_attributes = custom_attributes.setAttribute('data-' ~ key, value) %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+<details{{ create_attribute().addClass(classes) }}
+  data-severity="{{ data_severity }}"
+  data-code="{{ code }}"
+  data-label="{{ data_label }}"
+  data-tags="{{ data_tags }}"
+  data-file-type="{{ file_type }}"
+  data-has-code="{{ data_has_code }}"
+  data-fixable="{{ fixable ? '1' : '0' }}"
+  {% if module_name %}data-module="{{ module_name }}"{% if module_type %} data-module-type="{{ module_type }}"{% endif %}{% endif %}{{ custom_attributes }}>
+  <summary class="audit-issue__summary">
+    {% if severity %}
+      <span{{ create_attribute().addClass(['audit-issue__severity', 'audit-issue__severity--' ~ severity]) }}>
+        {% if severity == 'error' %}
+          <span class="audit-issue__icon">&#10005;</span>
+        {% elseif severity == 'warning' %}
+          <span class="audit-issue__icon">&#9888;</span>
+        {% elseif severity == 'notice' %}
+          <span class="audit-issue__icon">&#8505;</span>
+        {% endif %}
+      </span>
+    {% else %}
+      <span class="audit-issue__severity audit-issue__severity--info">
+        <span class="audit-issue__icon">&#9679;</span>
+      </span>
+    {% endif %}
+
+    {% if code %}
+      <span class="audit-issue__code">{{ code }}</span>
+    {% endif %}
+
+    <span class="audit-issue__location">
+      {% if file %}
+        <span class="audit-issue__file">{{ file }}</span>
+        {% if line %}
+          <span class="audit-issue__line">:{{ line }}</span>
+        {% endif %}
+      {% endif %}
+    </span>
+
+    {% if fixable %}
+      <span class="audit-issue__fixable-badge" title="{{ 'Auto-fixable'|t }}">
+        <span class="audit-issue__fixable-icon">&#10003;</span>
+        {{ 'Auto-fix'|t }}
+      </span>
+    {% endif %}
+  </summary>
+
+  <div class="audit-issue__details">
+    {% if label %}
+      <div class="audit-issue__title">{{ label }}</div>
+    {% endif %}
+
+    {% if tags is not empty %}
+      <div class="audit-issue__tags">
+        {% for tag in tags %}
+          <span{{ create_attribute().addClass(['audit-issue__tag', 'audit-issue__tag--' ~ tag]) }}>{{ tag }}</span>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if description %}
+      <div class="audit-issue__description">
+        {{ description }}
+      </div>
+    {% endif %}
+
+    {% if code_snippet %}
+      <div class="audit-issue__code-block">
+        {{ code_snippet }}
+      </div>
+    {% endif %}
+  </div>
+</details>

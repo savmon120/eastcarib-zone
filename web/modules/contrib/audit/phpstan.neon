@@ -1,0 +1,106 @@
+# The mglaman/phpstan-drupal and phpstan/phpstan-deprecation-rules extensions
+# are registered automatically by phpstan/extension-installer, so they must
+# not be included here: an explicit vendor path would break on drupal.org
+# GitLab CI, where vendor/ lives at the project root instead of next to this
+# file.
+includes:
+  - phpstan-baseline.neon
+  - phpstan-drush.php
+
+parameters:
+  level: 8
+  paths:
+    - .
+  scanDirectories:
+    - ../../../core
+  excludePaths:
+    - vendor (?)
+  tmpDir: /tmp/phpstan-audit
+  treatPhpDocTypesAsCertain: false
+  # Inline @phpstan-ignore comments are validated against different PHPStan
+  # versions locally and on drupal.org GitLab CI, so an ignore that matches in
+  # one environment can be unmatched in the other. Do not fail on those.
+  reportUnmatchedIgnoredErrors: false
+  ignoreErrors:
+    - '#\Drupal calls should be avoided in classes, use dependency injection instead#'
+    # Hook implementations must not duplicate @param/@return docs (Drupal
+    # coding standards), so iterable value types cannot be documented there.
+    -
+      identifier: missingType.iterableValue
+      paths:
+        - '*.module'
+        - '*.install'
+        - '*.theme'
+        - 'src/Hook/*'
+        - 'modules/*/src/Hook/*'
+    # In tests, assertions that PHPStan can prove from inferred fixture types
+    # are intentional: they document and guard the expected runtime behavior.
+    -
+      identifier: method.alreadyNarrowedType
+      paths:
+        - 'tests/*'
+        - 'modules/*/tests/*'
+    -
+      identifier: method.impossibleType
+      paths:
+        - 'tests/*'
+        - 'modules/*/tests/*'
+    # PHPStan 2.2+ narrows some reflection-based test helpers to *NEVER*,
+    # which invalidates otherwise correct @var tags on their results.
+    -
+      identifier: varTag.nativeType
+      paths:
+        - 'tests/*'
+        - 'modules/*/tests/*'
+    # PHPUnit implements \Iterator when mocking Traversable-based interfaces
+    # (e.g. StatementInterface), so mocking rewind()/valid()/current() is
+    # valid even though phpstan-phpunit cannot see those methods.
+    -
+      identifier: phpunit.mockMethod
+      paths:
+        - 'tests/*'
+        - 'modules/*/tests/*'
+    # On Drupal 10 createUser() returns User|false, so the tests assert the
+    # account type. On Drupal 11+ it returns UserInterface and PHPStan reports
+    # that same assert() as always true.
+    -
+      identifier: function.alreadyNarrowedType
+      paths:
+        - 'tests/*'
+        - 'modules/*/tests/*'
+    -
+      identifier: instanceof.alwaysTrue
+      paths:
+        - 'tests/*'
+        - 'modules/*/tests/*'
+    # These UpdateManagerInterface methods were added in Drupal 11.5 and are
+    # only called there, through DeprecationHelper::backwardsCompatibleCall().
+    -
+      message: '#^Call to an undefined method Drupal\\update\\UpdateManagerInterface::(getAvailable|calculateProjectData)\(\)\.$#'
+      path: modules/audit_updates/src/Plugin/AuditAnalyzer/UpdatesAnalyzer.php
+    # AllowMockObjectsWithoutExpectations only exists in PHPUnit 12.5+ (Drupal
+    # 12). Older PHPUnit versions skip attributes whose class does not exist.
+    -
+      message: '#^Attribute class PHPUnit\\Framework\\Attributes\\AllowMockObjectsWithoutExpectations does not exist\.$#'
+      paths:
+        - 'tests/*'
+        - 'modules/*/tests/*'
+    # Drupal 12 types KernelTestBase::$container as nullable, but it is always
+    # set once setUp() has run.
+    -
+      message: '#^Cannot call method \w+\(\) on (Drupal\\Core\\DependencyInjection\\ContainerBuilder|Symfony\\Component\\DependencyInjection\\ContainerInterface)\|null\.$#'
+      paths:
+        - 'tests/*'
+        - 'modules/*/tests/*'
+    # rector.php is a configuration file for the external Rector binary.
+    # Rector is not a dependency of this module, so its classes are unknown
+    # where it is not installed (drupal.org GitLab CI).
+    -
+      message: '#Rector\\Config\\RectorConfig#'
+      path: modules/audit_deprecations/rector.php
+    # The Upgrade Status analyzer services are optional (guarded by
+    # moduleExists() and has()); without that module the service type is
+    # unknown.
+    -
+      message: '#^Call to an undefined method object::analyze\(\)\.$#'
+      path: modules/audit_deprecations/src/Plugin/AuditAnalyzer/DeprecationsAnalyzer.php

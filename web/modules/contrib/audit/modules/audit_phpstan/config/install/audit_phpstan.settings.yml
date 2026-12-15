@@ -1,0 +1,18 @@
+# Basic settings
+level: 5
+memory_limit: '512M'
+max_errors_display: 500
+# Analyze modules and themes that ship a phpstan.neon(.dist) with it.
+respect_project_config: true
+
+# Ignore options (all FALSE by default = all features ENABLED)
+skip_phpdoc_types: false
+skip_entity_mapping: false
+
+# Custom entity mapping (for entities not auto-detected)
+custom_entity_mapping: ''
+
+# Advanced settings
+report_unmatched_ignored_errors: false
+ignore_errors: ''
+active_types: ''

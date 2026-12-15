@@ -1,0 +1,16 @@
+name: 'Audit: Health Check'
+type: module
+description: 'Exposes /audit/health, protected by a secret, for uptime monitors and load balancers: 200 OK while the selected audits reach their minimum scores and the database, cron, files and cache checks pass, 503 FAIL otherwise. Enabling the module creates the endpoint.'
+package: Audit
+core_version_requirement: ^10.3 || ^11 || ^12
+
+dependencies:
+  - audit:audit
+  - audit:audit_config_checks
+
+configure: audit.settings
+
+# Information added by Drupal.org packaging script on 2026-11-25
+version: '1.2.0'
+project: 'audit'
+datestamp: 1795607698

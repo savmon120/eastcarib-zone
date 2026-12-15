@@ -1,0 +1,11 @@
+{#
+/**
+ * @file
+ * Test fixture: renders fields individually, breaking cache bubbling.
+ */
+#}
+<article{{ attributes.addClass('node', 'node--page') }}>
+  <h2>{{ label }}</h2>
+  <div class="page-body">{{ content.body }}</div>
+  <div class="page-image">{{ content.field_image }}</div>
+</article>

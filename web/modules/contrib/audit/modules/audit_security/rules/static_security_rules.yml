@@ -1,0 +1,236 @@
+# Static security rules for the static code security check in audit_security.
+#
+# Each rule is a regex applied line by line to the matching file types.
+# Ported and adapted from EventHorizon CLI (custom_rules.yml).
+#
+# Keys:
+#   id:             Unique machine name (also used as the result code, uppercased).
+#   group:          Score factor / UI section. One of:
+#                   code_injection | sql_injection | xss | access_control | unsafe_practices
+#   severity:       error | warning | notice
+#   message:        Human-readable description of the issue.
+#   recommendation: How to fix it.
+#   pattern:        PCRE body (without delimiters). Applied with the '/' delimiter.
+#   file_types:     File suffixes to scan. Supports compound suffixes (.routing.yml).
+#   ignore_strings: Optional. When true, the pattern is matched against PHP code
+#                   whose string literals have been blanked, so mentions inside
+#                   strings are not reported.
+#
+# Patterns are heuristic. Findings should be reviewed in context before acting.
+
+rules:
+
+  # ===================================================================
+  # Code injection / RCE
+  # ===================================================================
+  # Calls that restrict allowed_classes on the same line cannot instantiate
+  # arbitrary objects. Not ignore_strings: the 'allowed_classes' key is a
+  # string literal the lookahead must see.
+  - id: insecure_unserialize
+    group: code_injection
+    severity: error
+    message: 'unserialize() is a significant risk with user-provided data and can lead to remote code execution.'
+    recommendation: 'Avoid unserialize() on untrusted input. Use json_decode() or a safe serializer, or pass [''allowed_classes'' => FALSE] (or an allow-list) so no arbitrary object can be created.'
+    pattern: '(?<![\w$>:])\bunserialize\s*\((?!.*[''"]allowed_classes[''"]\s*=>)'
+    file_types: ['.php', '.module', '.inc']
+
+  - id: dangerous_exec
+    group: code_injection
+    severity: error
+    message: 'Execution functions (exec, shell_exec, passthru, system) can lead to command injection.'
+    recommendation: 'Avoid shelling out. If unavoidable, validate input against an allowlist and use escapeshellarg().'
+    # Function calls only: not method or static calls ($pdo->exec()),
+    # declarations or text in strings.
+    pattern: '(?<![\w$>:])(?<!function )\b(exec|shell_exec|passthru|system)\s*\('
+    file_types: ['.php', '.module', '.inc']
+    ignore_strings: true
+
+  - id: eval_usage
+    group: code_injection
+    severity: error
+    message: 'eval() executes arbitrary PHP code and is a critical security risk.'
+    recommendation: 'Replace eval() with a safer alternative such as a callback or class-based approach.'
+    pattern: '(?<![\w$>:])\beval\s*\('
+    file_types: ['.php', '.module', '.inc']
+    ignore_strings: true
+
+  - id: preg_replace_eval
+    group: code_injection
+    severity: error
+    message: 'The /e modifier in preg_replace() allows arbitrary code execution (RCE).'
+    recommendation: 'Use preg_replace_callback() instead of the deprecated /e modifier.'
+    pattern: 'preg_replace\s*\(\s*[''"].*e[''"]'
+    file_types: ['.php', '.module', '.inc']
+
+  # A regex cannot tell a path built in code from user input: a review hint.
+  - id: file_put_contents_variable
+    group: code_injection
+    severity: warning
+    message: 'file_put_contents() writes to a variable path. If any part of the path comes from user input, it may allow path traversal.'
+    recommendation: 'Make sure the path is built in code, or validate it; prefer the FileSystem service with a managed scheme (public://, private://, temporary://).'
+    pattern: '\bfile_put_contents\s*\(\s*\$'
+    file_types: ['.php', '.module', '.inc']
+
+  - id: file_unmanaged_save
+    group: code_injection
+    severity: error
+    message: 'file_unmanaged_save_data() performs no security checks and can allow arbitrary file writes.'
+    recommendation: 'Use the FileSystem service (file.repository / FileSystemInterface) and validate user input.'
+    pattern: '\bfile_unmanaged_save_data\s*\('
+    file_types: ['.php', '.module', '.inc']
+
+  # ===================================================================
+  # SQL injection
+  # ===================================================================
+  - id: direct_get_post_in_query
+    group: sql_injection
+    severity: error
+    message: 'Direct use of $_GET/$_POST/$_REQUEST in a database query is a major SQL injection risk.'
+    recommendation: 'Use the database abstraction layer with placeholders, or the Entity Query API.'
+    pattern: '(db_query|->query)\s*\([^)]*\$_(GET|POST|REQUEST)'
+    file_types: ['.php', '.module', '.inc']
+
+  # Only the SQL string of query() and where() is raw SQL. condition() binds
+  # its value as a placeholder and escapes the field name (escapeField()), and
+  # values concatenated inside the arguments array are bound too.
+  - id: concatenated_query
+    group: sql_injection
+    severity: warning
+    message: 'The SQL string of a query() or where() call is built by concatenating or interpolating a variable (SQL injection risk).'
+    recommendation: 'Keep the SQL string literal and pass values as placeholders, e.g. ->where(''n.title = :title'', ['':title'' => $title]), or use ->condition(). Table and field names must come from code, never from user input.'
+    pattern: '->(query|where)\s*\(\s*(\$[\w>-]+\s*\.|sprintf\s*\(|''[^'']*''\s*\.\s*(\$|\w+\s*\()|"[^"]*"\s*\.\s*(\$|\w+\s*\()|"[^"]*\$)'
+    file_types: ['.php', '.module', '.inc', '.theme']
+
+  # ===================================================================
+  # Cross-site scripting (XSS)
+  # ===================================================================
+  # The renderer passes a string '#markup' through Xss::filterAdmin(), so only
+  # a value marked as safe with Markup::create() skips filtering. Literals and
+  # values sanitized on the same line are not reported.
+  - id: render_array_markup_xss
+    group: xss
+    severity: error
+    message: '''#markup'' receives a value marked as safe with Markup::create(), so the renderer does not filter it.'
+    recommendation: 'Pass the string to ''#markup'' directly so it is filtered with Xss::filterAdmin(), use ''#plain_text'' for plain output, or sanitize it with Xss::filter()/Html::escape() inside Markup::create().'
+    pattern: '[''"]#markup[''"]\s*=>\s*Markup::create\(\s*(?![''"]|Xss::|Html::escape\(|(\$this->)?t\()'
+    file_types: ['.php', '.module', '.inc', '.theme']
+
+  # Request input and raw field values in '#markup' are only admin-filtered:
+  # the HTML they allow is up to the visitor or the editor.
+  - id: render_array_markup_input
+    group: xss
+    severity: warning
+    message: '''#markup'' receives request input or a raw field value, which is only filtered with the permissive admin tag list.'
+    recommendation: 'Use ''#plain_text'' for plain text, or render the field (or ''#type'' => ''processed_text'' with its text format) so its HTML is filtered as configured.'
+    pattern: '[''"]#markup[''"]\s*=>.*(\$_(GET|POST|REQUEST|COOKIE)\b|\$request->|getRequest\(\)|->(query|request)->get\(|getUserInput\(|->value\b)'
+    file_types: ['.php', '.module', '.inc', '.theme']
+
+  # '@' and '%' escape their value unless it is already markup
+  # (MarkupInterface), so only values marked as safe on the same line are
+  # reported: Markup::create() of a non-literal, or a variable named like HTML.
+  - id: t_function_xss
+    group: xss
+    severity: warning
+    message: 'A t() placeholder receives a value that is already marked as safe markup, so ''@'' and ''%'' do not escape it.'
+    recommendation: 'Pass plain strings to ''@'' and ''%'' placeholders so they are escaped. Only use Markup::create() on markup that is known to be safe, never on user input; use a render array or Xss::filter() for user-provided HTML.'
+    pattern: '\bt\(.*[''"][@%]\w+[''"]\s*=>\s*(Markup::create\(\s*[^''"\s)]|\$\w*(?i:html|markup)\w*\b)'
+    file_types: ['.php', '.module', '.inc', '.theme']
+
+  # ===================================================================
+  # Access control
+  # ===================================================================
+  - id: route_access_true
+    group: access_control
+    severity: error
+    message: 'A route is defined with _access: TRUE, which disables all access checks.'
+    recommendation: 'Use a permission-based requirement such as _permission: ''access content'' or an entity access check.'
+    pattern: '[''"]?_access[''"]?\s*:\s*[''"]?TRUE'
+    file_types: ['.routing.yml']
+
+  - id: custom_route_access
+    group: access_control
+    severity: notice
+    message: 'A route uses _custom_access. Ensure the access callback returns an AccessResult with proper cacheability.'
+    recommendation: 'Verify the access check forbids access explicitly when appropriate and adds cache contexts/tags.'
+    pattern: '_custom_access:'
+    file_types: ['.routing.yml']
+
+  # Neutral means "no opinion": access is denied unless another check allows
+  # it. It is the expected fallback of entity access handlers.
+  - id: access_result_neutral
+    group: access_control
+    severity: notice
+    message: 'AccessResult::neutral() defers the decision to other access checks: access is denied unless another check (for example hook_entity_access()) allows it.'
+    recommendation: 'Return AccessResult::forbidden() when access must be denied regardless of other modules.'
+    pattern: 'AccessResult::neutral\(\)'
+    file_types: ['.php', '.module', '.inc']
+
+  - id: deprecated_node_access
+    group: access_control
+    severity: warning
+    message: 'hook_node_access() based on a _node_access function is deprecated in Drupal 10+.'
+    recommendation: 'Use an EntityAccessControlHandler or a policy-based access check instead.'
+    pattern: 'function\s+\w+_node_access\b'
+    file_types: ['.php', '.module']
+
+  - id: anonymous_session_tempstore
+    group: access_control
+    severity: warning
+    message: 'Private tempstore is used. Anonymous users sharing a session can read/overwrite each other''s data.'
+    recommendation: 'Gate tempstore access behind \Drupal::currentUser()->isAuthenticated(), or use a user-scoped store.'
+    pattern: '(tempstore\.private|PrivateTempStore)'
+    file_types: ['.php', '.module', '.inc']
+
+  # ===================================================================
+  # Unsafe practices (CSRF, TLS, redirects, session, config, DB)
+  # ===================================================================
+  - id: form_token_disabled
+    group: unsafe_practices
+    severity: error
+    message: 'CSRF protection is disabled by setting #token to FALSE.'
+    recommendation: 'Do not disable the form token. Use the Form API, which provides CSRF protection by default.'
+    pattern: '\$form\[.*#token.*\]\s*=\s*FALSE'
+    file_types: ['.php', '.module', '.inc']
+
+  - id: header_location_variable
+    group: unsafe_practices
+    severity: error
+    message: 'A Location header is set using a variable, which can lead to open redirect vulnerabilities.'
+    recommendation: 'Validate the redirect target against an allowlist, or use TrustedRedirectResponse / Url objects.'
+    pattern: '\bheader\s*\(\s*[''"]Location:.*\$'
+    file_types: ['.php', '.module', '.inc']
+
+  - id: http_client_no_verify
+    group: unsafe_practices
+    severity: warning
+    message: 'TLS certificate verification is disabled (''verify'' => false), enabling man-in-the-middle attacks.'
+    recommendation: 'Never disable verification in production. Configure a proper CA bundle instead.'
+    pattern: '[''"]verify[''"]\s*=>\s*false'
+    file_types: ['.php', '.module', '.inc']
+
+  - id: session_direct_access
+    group: unsafe_practices
+    severity: warning
+    message: 'Direct $_SESSION access detected.'
+    recommendation: 'Use the tempstore service (\Drupal::service(''tempstore.private'')) for session-scoped data.'
+    pattern: '\$_SESSION\s*\['
+    file_types: ['.php', '.module', '.inc']
+
+  - id: config_override_in_code
+    group: unsafe_practices
+    severity: warning
+    message: 'Configuration is saved directly in code (getEditable()->save()), which can cause environment drift.'
+    recommendation: 'Manage configuration via YAML and update hooks; reserve runtime saves for genuinely dynamic config.'
+    pattern: '->getEditable\s*\([^)]*\)->save\(\)'
+    file_types: ['.php', '.module', '.inc', '.theme']
+
+  # A review hint, not a vulnerability: database queries on entity tables
+  # bypass entity access.
+  - id: direct_db_connection
+    group: unsafe_practices
+    severity: notice
+    message: 'Direct database access through \Drupal::database(). Queries on entity tables bypass entity access (unpublished or restricted content).'
+    recommendation: 'For entity data use the Entity API (storage or an entity query with accessCheck(TRUE)), or add the entity access tag (for example node_access) to the query. In classes, inject the database service instead of using the static wrapper.'
+    pattern: '\\Drupal::database\s*\('
+    file_types: ['.php', '.module', '.inc', '.theme']
+    ignore_strings: true

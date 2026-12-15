@@ -1,0 +1,19 @@
+audit_entity.settings:
+  type: config_object
+  label: 'Audit Entity settings'
+  mapping:
+    empty_bundle_threshold:
+      type: integer
+      label: 'Minimum entities for a bundle to not be empty'
+    ignored_bundles:
+      type: string
+      label: 'Bundles allowed to be empty, one entity_type:bundle per line'
+    revision_threshold_node:
+      type: integer
+      label: 'Node revision threshold'
+    revision_threshold_paragraph:
+      type: integer
+      label: 'Paragraph revision threshold'
+    revision_table_size_threshold_mb:
+      type: integer
+      label: 'Revision tables size threshold (MB)'

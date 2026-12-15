@@ -1,0 +1,4 @@
+relationships_threshold: 3
+cache_excluded_views: "watchdog\nredirect_404"
+access_excluded_views: media_library
+exclude_disabled_views: true

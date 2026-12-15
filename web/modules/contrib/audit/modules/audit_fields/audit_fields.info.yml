@@ -1,0 +1,16 @@
+name: 'Audit: Fields'
+type: module
+description: 'Analyzes entity fields, bundles, and view modes.'
+package: Audit
+core_version_requirement: ^10.3 || ^11 || ^12
+
+dependencies:
+  - audit:audit
+  - drupal:field
+
+configure: audit.settings
+
+# Information added by Drupal.org packaging script on 2026-11-25
+version: '1.2.0'
+project: 'audit'
+datestamp: 1795607698

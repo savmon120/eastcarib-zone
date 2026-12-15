@@ -1,0 +1,39 @@
+{#
+/**
+ * @file
+ * DruScan integration promotional banner.
+ *
+ * Displayed on audit pages when DruScan integration is not enabled,
+ * encouraging users to activate the feature or create a DruScan account.
+ *
+ * Variables:
+ * - settings_url: URL to the audit settings page.
+ * - druscan_url: URL to the DruScan landing page.
+ */
+#}
+<div class="audit-druscan-banner">
+  <div class="audit-druscan-banner__icon" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+      <line x1="12" y1="17" x2="12.01" y2="17"/>
+    </svg>
+  </div>
+  <div class="audit-druscan-banner__content">
+    <div class="audit-druscan-banner__title">
+      {{ 'Audit data is not being sent to DruScan'|t }}
+    </div>
+    <div class="audit-druscan-banner__text">
+      {{ 'Your audit results are only available locally. Create a <strong>free account</strong> on <a href="@druscan_url" target="_blank" rel="noopener">DruScan.com</a> to get a centralized dashboard for all your Drupal projects, track scores over time, and receive automated alerts. Paid plans are available for teams that need advanced features.'|t({'@druscan_url': druscan_url}) }}
+    </div>
+    <div class="audit-druscan-banner__actions">
+      <a href="{{ druscan_url }}" class="audit-druscan-banner__cta" target="_blank" rel="noopener">
+        {{ 'Create free account'|t }}
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+      <a href="{{ settings_url }}" class="audit-druscan-banner__link">
+        {{ 'Enable in settings'|t }}
+      </a>
+    </div>
+  </div>
+</div>

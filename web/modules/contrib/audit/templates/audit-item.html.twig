@@ -1,0 +1,40 @@
+{#
+/**
+ * @file
+ * Audit list item component with icon and name.
+ *
+ * Variables:
+ * - icon: Icon type (check, cross, warning, info, dash) or NULL.
+ * - label: Human-readable label.
+ * - machine_name: Optional machine name.
+ * - description: Optional description text.
+ * - severity: Optional severity (error, warning, notice, success).
+ */
+#}
+{% set icons = {
+  'check': '✓',
+  'cross': '✗',
+  'warning': '⚠',
+  'info': 'ℹ',
+  'dash': '—'
+} %}
+
+{% set classes = ['audit-item'] %}
+{% if severity %}
+  {% set classes = classes|merge(['audit-item--' ~ severity]) %}
+{% endif %}
+
+<div{{ create_attribute().addClass(classes) }}>
+  {% if icon %}
+    <span{{ create_attribute().addClass(['audit-item__icon', 'audit-item__icon--' ~ icon]) }} aria-hidden="true">{{ icons[icon]|default(icons.dash) }}</span>
+  {% endif %}
+  <div class="audit-item__content">
+    <strong class="audit-item__label">{{ label }}</strong>
+    {% if machine_name %}
+      <code class="audit-item__machine">{{ machine_name }}</code>
+    {% endif %}
+    {% if description %}
+      <span class="audit-item__description">{{ description }}</span>
+    {% endif %}
+  </div>
+</div>

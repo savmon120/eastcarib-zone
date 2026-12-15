@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * @file
+ * Install, update, and uninstall functions for the Audit Views module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Remove the unused "detect_searchapi_mysql" setting.
+ */
+function audit_views_update_10001(): string {
+  $config = \Drupal::configFactory()->getEditable('audit_views.settings');
+  if ($config->isNew()) {
+    return (string) t('No audit_views.settings configuration to clean up.');
+  }
+  $config->clear('detect_searchapi_mysql')->save();
+
+  return (string) t('Removed the unused detect_searchapi_mysql setting from audit_views.settings.');
+}

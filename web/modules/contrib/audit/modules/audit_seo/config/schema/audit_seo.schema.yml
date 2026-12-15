@@ -1,0 +1,31 @@
+audit_seo.settings:
+  type: config_object
+  label: 'Audit SEO settings'
+  mapping:
+    ignore_simple_sitemap:
+      type: boolean
+      label: 'Ignore Simple XML Sitemap module check'
+    ignore_robots_sitemap:
+      type: boolean
+      label: 'Ignore sitemap reference in robots.txt'
+    ignore_metatag:
+      type: boolean
+      label: 'Ignore Metatag module check'
+    ignore_redirect:
+      type: boolean
+      label: 'Ignore Redirect module check'
+    ignore_pathauto:
+      type: boolean
+      label: 'Ignore Pathauto (module and pattern checks)'
+    ignore_pathauto_node:
+      type: boolean
+      label: 'Ignore Pathauto checks for content (nodes)'
+    ignore_pathauto_taxonomy_term:
+      type: boolean
+      label: 'Ignore Pathauto checks for taxonomy terms'
+    ignore_pathauto_user:
+      type: boolean
+      label: 'Ignore Pathauto checks for users'
+    ignore_pathauto_media:
+      type: boolean
+      label: 'Ignore Pathauto checks for media'

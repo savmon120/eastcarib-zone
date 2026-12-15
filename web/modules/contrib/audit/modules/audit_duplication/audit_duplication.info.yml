@@ -1,0 +1,14 @@
+name: 'Audit: Code Duplication [DEV ONLY]'
+type: module
+description: 'Detects duplicated code (copy-paste / clones) in custom modules and themes using jscpd. Requires jscpd (Node.js npm package) installed globally. Not recommended for production environments.'
+package: Audit
+core_version_requirement: ^10.3 || ^11 || ^12
+configure: audit.settings
+
+dependencies:
+  - audit:audit
+
+# Information added by Drupal.org packaging script on 2026-11-25
+version: '1.2.0'
+project: 'audit'
+datestamp: 1795607698

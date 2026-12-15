@@ -1,0 +1,13 @@
+audit_i18n.settings:
+  type: config_object
+  label: 'Audit Internationalization settings'
+  mapping:
+    min_translation_percentage:
+      type: integer
+      label: 'Minimum translation percentage'
+    check_multilingual_seo:
+      type: boolean
+      label: 'Analyze multilingual SEO configuration'
+    accept_core_hreflang:
+      type: boolean
+      label: 'Core hreflang is enough for this site'

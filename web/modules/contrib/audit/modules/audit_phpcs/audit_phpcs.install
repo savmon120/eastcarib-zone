@@ -1,0 +1,49 @@
+<?php
+
+/**
+ * @file
+ * Install, update, and uninstall functions for the Audit PHPCS module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Remove the obsolete "group_by_file" display setting.
+ */
+function audit_phpcs_update_10001(): string {
+  $config = \Drupal::configFactory()->getEditable('audit_phpcs.settings');
+  if ($config->isNew()) {
+    return (string) t('No audit_phpcs.settings configuration to clean up.');
+  }
+  $config->clear('group_by_file')->save();
+
+  return (string) t('Removed the obsolete group_by_file setting from audit_phpcs.settings.');
+}
+
+/**
+ * Move the binary path settings out of the configuration.
+ */
+function audit_phpcs_update_10002(): string {
+  $config = \Drupal::configFactory()->getEditable('audit_phpcs.settings');
+  if ($config->isNew()) {
+    return (string) t('No audit_phpcs.settings configuration to clean up.');
+  }
+  // The paths are now read from settings.php only. Configured ones are
+  // reported so they can be moved there.
+  $moved = [];
+  foreach (['phpcs', 'phpcbf'] as $name) {
+    $path = trim((string) $config->get($name . '_binary_path'));
+    if ($path !== '') {
+      $moved[] = "\$settings['audit_{$name}_binary_path'] = '{$path}';";
+    }
+    $config->clear($name . '_binary_path');
+  }
+  $config->save();
+
+  if ($moved === []) {
+    return (string) t('Removed the binary path settings from audit_phpcs.settings.');
+  }
+  return (string) t('Removed the binary path settings from audit_phpcs.settings. They are now read from settings.php only: add @lines to keep using them.', [
+    '@lines' => implode(' ', $moved),
+  ]);
+}

@@ -1,0 +1,11 @@
+# Default thresholds for database analysis.
+# Table size threshold in MB - tables larger than this will be flagged.
+table_size_threshold: 100
+# Total database size threshold in MB - database larger than this will be flagged.
+database_size_threshold: 1000
+# Whether to ignore cache backend warnings (no Redis/Memcache).
+# When enabled, the score will not be penalized for missing external cache.
+ignore_cache_backend_warnings: false
+# Whether to ignore database logging (dblog) warnings.
+# When enabled, the score will not be penalized for using dblog without syslog.
+ignore_dblog_warnings: false

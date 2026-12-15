@@ -1,0 +1,47 @@
+<?php
+
+/**
+ * @file
+ * Install/update hooks for the Audit - All meta module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Replaces the legacy audit_redirect submodule with audit_url.
+ *
+ * The audit_redirect submodule was an early version of the URL auditor that
+ * depended hard on the redirect contrib module. It has been replaced by
+ * audit_url, which covers both redirects and path aliases and detects
+ * optional modules at runtime. Sites running an older version of Audit: All
+ * get migrated here:
+ *   - audit_redirect is uninstalled if present (its files are gone, so we
+ *     clean the bookkeeping directly to avoid "module file not found"
+ *     errors during config import).
+ *   - audit_url is enabled because Audit: All now depends on it.
+ */
+function audit_all_update_10001(): string {
+  $messages = [];
+
+  $module_handler = \Drupal::service('module_handler');
+  if (!$module_handler->moduleExists('audit_url')) {
+    \Drupal::service('module_installer')->install(['audit_url']);
+    $messages[] = 'Installed audit_url.';
+  }
+
+  if (empty($messages)) {
+    return 'No migration needed: audit_redirect was not present and audit_url was already installed.';
+  }
+  return implode(' ', $messages);
+}
+
+/**
+ * Installs audit_config_checks, which Audit: All now depends on.
+ */
+function audit_all_update_10002(): string {
+  if (\Drupal::moduleHandler()->moduleExists('audit_config_checks')) {
+    return 'audit_config_checks was already installed.';
+  }
+  \Drupal::service('module_installer')->install(['audit_config_checks']);
+  return 'Installed audit_config_checks.';
+}

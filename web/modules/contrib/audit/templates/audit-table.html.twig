@@ -1,0 +1,88 @@
+{#
+/**
+ * @file
+ * Audit unified data table component.
+ *
+ * Variables:
+ * - headers: Array of header objects with:
+ *   - #label: Header text.
+ *   - #align: Optional alignment (left, center, right).
+ *   - #width: Optional width.
+ * - rows: Array of row objects with:
+ *   - #cells: Array of cell objects with:
+ *     - #content: Cell content (can be HTML).
+ *     - #align: Optional alignment.
+ *     - #status: Optional status class (ok, warning, error).
+ *     - #wrap: Optional boolean to allow wrapping in this cell.
+ *   - #severity: Optional row severity for background.
+ * - empty: Message when table has no rows.
+ * - caption: Optional table caption.
+ */
+#}
+<div class="audit-table-wrapper">
+<table class="audit-table">
+  {% if caption %}
+    <caption class="audit-table__caption">{{ caption }}</caption>
+  {% endif %}
+
+  {% if headers|length > 0 %}
+    <thead class="audit-table__head">
+      <tr>
+        {% for header in headers %}
+          {% set th_classes = ['audit-table__header'] %}
+          {% set h_align = attribute(header, '#align')|default(null) %}
+          {% set h_width = attribute(header, '#width')|default(null) %}
+          {% set h_label = attribute(header, '#label')|default(header) %}
+          {% if h_align %}
+            {% set th_classes = th_classes|merge(['audit-table__header--' ~ h_align]) %}
+          {% endif %}
+          {# audit-ignore-next-line: INLINE_STYLE_ATTRIBUTE -- column width set by each table at runtime. #}
+          <th{{ create_attribute().addClass(th_classes) }}{% if h_width %} style="width: {{ h_width }}"{% endif %}>
+            {{- h_label -}}
+          </th>
+        {% endfor %}
+      </tr>
+    </thead>
+  {% endif %}
+
+  <tbody class="audit-table__body">
+    {% if rows|length == 0 %}
+      <tr class="audit-table__row audit-table__row--empty">
+        <td colspan="{{ headers|length|default(1) }}" class="audit-table__cell audit-table__cell--empty">
+          {{ empty|default('No data available.'|t) }}
+        </td>
+      </tr>
+    {% else %}
+      {% for row in rows %}
+        {% set row_classes = ['audit-table__row'] %}
+        {% set r_severity = attribute(row, '#severity')|default(null) %}
+        {% if r_severity %}
+          {% set row_classes = row_classes|merge(['audit-table__row--' ~ r_severity]) %}
+        {% endif %}
+        <tr{{ create_attribute().addClass(row_classes) }}>
+          {% set cells = attribute(row, '#cells')|default(row) %}
+          {% for cell in cells %}
+            {% set td_classes = ['audit-table__cell'] %}
+            {% set c_align = attribute(cell, '#align')|default(null) %}
+            {% set c_status = attribute(cell, '#status')|default(null) %}
+            {% set c_wrap = attribute(cell, '#wrap')|default(null) %}
+            {% set c_content = attribute(cell, '#content')|default(cell) %}
+            {% if c_align %}
+              {% set td_classes = td_classes|merge(['audit-table__cell--' ~ c_align]) %}
+            {% endif %}
+            {% if c_status %}
+              {% set td_classes = td_classes|merge(['audit-table__cell--' ~ c_status]) %}
+            {% endif %}
+            {% if c_wrap %}
+              {% set td_classes = td_classes|merge(['audit-table__cell--wrap']) %}
+            {% endif %}
+            <td{{ create_attribute().addClass(td_classes) }}>
+              {{- c_content -}}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    {% endif %}
+  </tbody>
+</table>
+</div>

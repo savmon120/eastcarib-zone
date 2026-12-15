@@ -1,0 +1,56 @@
+# Starting point for a production environment. These are defaults, not a
+# contract: every project is expected to edit the three lists on the audit
+# settings page to match what its own environments must look like.
+#
+# Values are compared as text: booleans are 'true'/'false'. The operator is
+# '=' or '!=', the latter for cases where any value but one is acceptable. An
+# expectation whose configuration object does not exist here cannot be
+# verified and scores half a point, so only configuration that ships with
+# core is declared by default. Module rules never have that problem: a module
+# that is absent is simply reported as absent, so listing one costs nothing.
+config_expectations:
+  # Page caching must be on. Its lifetime is a project decision, so any value
+  # other than "no caching" is accepted.
+  - config: system.performance
+    key: cache.page.max_age
+    operator: '!='
+    value: '0'
+  # Aggregation must be on in production.
+  - config: system.performance
+    key: css.preprocess
+    operator: '='
+    value: 'true'
+  - config: system.performance
+    key: js.preprocess
+    operator: '='
+    value: 'true'
+  # Errors must never be printed to the screen.
+  - config: system.logging
+    key: error_level
+    operator: '='
+    value: hide
+required_modules:
+  - page_cache
+  - dynamic_page_cache
+  - update
+forbidden_modules:
+  - devel
+  - devel_generate
+  - devel_php
+  - devel_entity_updates
+  - entity_update
+  - kint
+  - webprofiler
+  - stage_file_proxy
+  # Silently swallows every outgoing mail: customers stop receiving anything:
+  - reroute_email
+  # Lets an administrator impersonate any account:
+  - masquerade
+  # Puts the whole site behind HTTP basic authentication:
+  - shield
+  # Upgrade helper module:
+  - upgrade_status
+  # PHP module should NEVER be used for security reasons:
+  - php
+  # Runs cron at the end of page requests: production runs it from crontab:
+  - automated_cron

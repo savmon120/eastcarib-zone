@@ -1,0 +1,19 @@
+# Code Duplication analysis settings.
+# Detects duplicated code (clones / copy-paste) in custom modules and themes
+# using jscpd.
+#
+# NOTE: Paths to analyze and exclude patterns are configured in the main
+# audit module settings (audit.settings.yml: scan_directories, exclude_patterns).
+
+# jscpd detection thresholds.
+min_lines: 5
+min_tokens: 50
+
+# Formats to analyze. Disable formats you don't want scanned.
+format_php: true
+format_twig: true
+format_javascript: true
+format_css: true
+
+# Maximum clones to display in the report.
+max_clones_display: 50

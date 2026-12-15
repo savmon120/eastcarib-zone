@@ -1,0 +1,21 @@
+# Whether to ignore the Simple XML Sitemap module check.
+# When enabled, the missing Simple XML Sitemap module will not affect the score.
+ignore_simple_sitemap: false
+# Whether to ignore the sitemap reference check in robots.txt.
+# When enabled, missing Sitemap directive in robots.txt will not affect the score.
+ignore_robots_sitemap: false
+# Whether to ignore the Metatag module check.
+# When enabled, the missing Metatag module will not affect the score.
+ignore_metatag: false
+# Whether to ignore the Redirect module check.
+# When enabled, the missing Redirect module will not affect the score.
+ignore_redirect: false
+# Whether to ignore all Pathauto pattern checks.
+# When enabled, missing Pathauto patterns will not affect the score.
+ignore_pathauto: false
+# Ignore Pathauto checks per entity type.
+# Only applies when ignore_pathauto is FALSE.
+ignore_pathauto_node: false
+ignore_pathauto_taxonomy_term: false
+ignore_pathauto_user: false
+ignore_pathauto_media: false

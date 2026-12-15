@@ -1,0 +1,10 @@
+audit_menu.settings:
+  type: config_object
+  label: 'Audit Menu settings'
+  mapping:
+    max_menu_depth:
+      type: integer
+      label: 'Maximum recommended menu depth'
+    excluded_menus:
+      type: string
+      label: 'Menus excluded from the audit, one machine name per line'

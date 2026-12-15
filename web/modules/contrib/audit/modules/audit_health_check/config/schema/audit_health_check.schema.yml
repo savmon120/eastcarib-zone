@@ -1,0 +1,31 @@
+audit_health_check.settings:
+  type: config_object
+  label: 'Audit Health Check settings'
+  mapping:
+    secret:
+      type: string
+      label: 'Secret the requests must pass'
+    min_scores:
+      type: sequence
+      label: 'Lowest accepted score, keyed by analyzer ID'
+      sequence:
+        type: integer
+        label: 'Lowest accepted score'
+    check_database:
+      type: boolean
+      label: 'Check that the database answers'
+    cron_max_age:
+      type: integer
+      label: 'Longest accepted time since the last cron run, in hours (0 leaves cron out)'
+    check_files:
+      type: boolean
+      label: 'Check that the files directories are writable'
+    check_cache:
+      type: boolean
+      label: 'Check that the default cache backend works'
+    show_time:
+      type: boolean
+      label: 'Show the time the answer was generated'
+    show_details:
+      type: boolean
+      label: 'Show one line per check'

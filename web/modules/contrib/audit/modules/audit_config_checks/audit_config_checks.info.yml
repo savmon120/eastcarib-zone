@@ -1,0 +1,15 @@
+name: 'Audit: Config Checks'
+type: module
+description: 'Scores this environment against the configuration values and installed modules it declares, and exposes the result as a block and in the Navigation bar.'
+package: Audit
+core_version_requirement: ^10.3 || ^11 || ^12
+
+dependencies:
+  - audit:audit
+
+configure: audit.settings
+
+# Information added by Drupal.org packaging script on 2026-11-25
+version: '1.2.0'
+project: 'audit'
+datestamp: 1795607698

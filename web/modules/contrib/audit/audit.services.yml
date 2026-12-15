@@ -1,0 +1,67 @@
+services:
+  plugin.manager.audit_analyzer:
+    class: Drupal\audit\AuditAnalyzerPluginManager
+    parent: default_plugin_manager
+
+  audit.score_storage:
+    class: Drupal\audit\Service\AuditScoreStorage
+    arguments:
+      - '@state'
+      - '@config.factory'
+      - '@plugin.manager.audit_analyzer'
+
+  audit.runner:
+    class: Drupal\audit\Service\AuditRunner
+    arguments:
+      - '@plugin.manager.audit_analyzer'
+      - '@audit.score_storage'
+      - '@config.factory'
+      - '@logger.channel.audit'
+      - '@lock'
+
+  audit.component_builder:
+    class: Drupal\audit\Service\AuditComponentBuilder
+    arguments:
+      - '@string_translation'
+
+  audit.druscan_client:
+    class: Drupal\audit\Service\DruscanClient
+    arguments:
+      - '@config.factory'
+      - '@http_client'
+      - '@audit.score_storage'
+      - '@logger.channel.audit'
+      - '@plugin.manager.audit_analyzer'
+      - '@state'
+
+  audit.cron_scheduler:
+    class: Drupal\audit\Service\AuditCronScheduler
+    arguments:
+      - '@config.factory'
+      - '@state'
+      - '@queue'
+      - '@datetime.time'
+      - '@logger.channel.audit'
+
+  Drupal\audit\Hook\AuditHooks:
+    class: Drupal\audit\Hook\AuditHooks
+    arguments:
+      - '@audit.cron_scheduler'
+
+  Drupal\audit\Hook\AuditThemeHooks:
+    class: Drupal\audit\Hook\AuditThemeHooks
+
+  audit.twig_extension:
+    class: Drupal\audit\Twig\AuditTwigExtension
+    tags:
+      - { name: twig.extension }
+
+  logger.channel.audit:
+    parent: logger.channel_base
+    arguments: ['audit']
+
+  audit.view_route_access:
+    class: Drupal\audit\Service\ViewRouteAccess
+    arguments:
+      - '@state'
+      - '@router.route_provider'

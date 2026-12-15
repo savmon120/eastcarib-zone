@@ -1,0 +1,38 @@
+# Primary route - audit overview (redirects to first analyzer or shows list)
+audit.reports:
+  path: '/admin/reports/audit'
+  defaults:
+    _controller: '\Drupal\audit\Controller\AuditResultsController::list'
+    _title: 'Audit'
+  requirements:
+    _permission: 'view audit results'
+
+# Run all audits (batch). State-changing GET route, so it requires a CSRF
+# token; the route processor adds it automatically to generated links.
+audit.run_all:
+  path: '/admin/reports/audit/run-all'
+  defaults:
+    _controller: '\Drupal\audit\Controller\AuditResultsController::runAll'
+    _title: 'Run all audits'
+  requirements:
+    _permission: 'view audit results'
+    _csrf_token: 'TRUE'
+
+# Settings tab
+audit.settings:
+  path: '/admin/reports/audit/settings'
+  defaults:
+    _form: '\Drupal\audit\Form\AuditSettingsForm'
+    _title: 'Settings'
+  requirements:
+    _permission: 'administer audit configuration'
+
+# Analyzer detail page
+audit.reports.detail:
+  path: '/admin/reports/audit/{analyzer_id}'
+  defaults:
+    _controller: '\Drupal\audit\Controller\AuditResultsController::detail'
+    _title_callback: '\Drupal\audit\Controller\AuditResultsController::detailTitle'
+  requirements:
+    _permission: 'view audit results'
+    analyzer_id: '[a-z0-9_]+'

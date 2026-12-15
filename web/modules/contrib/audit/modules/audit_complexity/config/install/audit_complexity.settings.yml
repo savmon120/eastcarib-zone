@@ -1,0 +1,46 @@
+# Code Complexity Analysis settings.
+# Analyzes custom modules and themes for complexity metrics.
+#
+# NOTE: Paths to analyze and exclude patterns are configured in the main
+# audit module settings (audit.settings.yml: scan_directories, exclude_patterns).
+
+# Cyclomatic complexity thresholds.
+# Functions above these thresholds are flagged.
+ccn_warning_threshold: 10
+ccn_error_threshold: 20
+
+# Maintainability index thresholds (0-100, higher is better).
+# The index is computed per function from the Halstead volume, lines of code
+# and cyclomatic complexity. Functions below the warning threshold are flagged
+# as warnings, and below the error threshold as errors.
+# Defaults: 40 is about the 2nd percentile of Drupal core code and equals the
+# classic SEI "difficult to maintain" limit (65 on the 0-171 scale); 20 is the
+# Visual Studio boundary between "moderate" and "good" and is below nearly
+# all of Drupal core.
+mi_warning_threshold: 40
+mi_error_threshold: 20
+
+# Maximum functions to display in hotspots.
+# Recommended: 20
+max_hotspots_display: 20
+
+# Anti-pattern detection settings.
+# Enable/disable specific Drupal anti-pattern checks.
+detect_service_locators: true
+detect_deep_arrays: true
+detect_hardcoded_ids: true
+detect_direct_queries: true
+detect_magic_render_keys: true
+detect_global_variables: true
+detect_error_suppression: true
+
+# Deep array threshold (levels of nesting).
+# Arrays nested deeper than this are flagged.
+# Recommended: 5 (Drupal render arrays commonly have 3-4 levels, so 5 avoids
+# false positives while still catching genuinely deep nesting).
+deep_array_threshold: 5
+
+# Allow service locators in procedural files.
+# When enabled, \Drupal:: calls in .module and .install files won't be flagged.
+# These files often can't use dependency injection.
+allow_service_locators_in_procedural: true

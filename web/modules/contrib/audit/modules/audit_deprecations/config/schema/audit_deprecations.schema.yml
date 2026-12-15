@@ -1,0 +1,7 @@
+audit_deprecations.settings:
+  type: config_object
+  label: 'Audit Deprecations settings'
+  mapping:
+    php_version:
+      type: string
+      label: 'Target PHP version'

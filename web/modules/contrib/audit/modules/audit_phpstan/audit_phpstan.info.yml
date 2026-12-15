@@ -1,0 +1,15 @@
+name: 'Audit: PHPStan [DEV ONLY]'
+type: module
+description: 'Runs PHPStan static analysis on custom code. Requires phpstan binary installed on the server. Not recommended for production environments as it can be resource-intensive and may expose sensitive code paths.'
+package: Audit
+core_version_requirement: ^10.3 || ^11 || ^12
+
+dependencies:
+  - audit:audit
+
+configure: audit.settings
+
+# Information added by Drupal.org packaging script on 2026-11-25
+version: '1.2.0'
+project: 'audit'
+datestamp: 1795607698

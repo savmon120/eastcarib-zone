@@ -1,0 +1,19 @@
+audit_views.settings:
+  type: config_object
+  label: 'Audit Views settings'
+  mapping:
+    relationships_threshold:
+      type: integer
+      label: 'Relationships warning threshold'
+    ignore_searchapi_mysql_warnings:
+      type: boolean
+      label: 'Ignore Search API MySQL rendering warnings'
+    cache_excluded_views:
+      type: string
+      label: 'Views excluded from cache audit'
+    access_excluded_views:
+      type: string
+      label: 'Views excluded from anonymous access audit'
+    exclude_disabled_views:
+      type: boolean
+      label: 'Exclude disabled views'

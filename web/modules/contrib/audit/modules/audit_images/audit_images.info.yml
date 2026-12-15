@@ -1,0 +1,17 @@
+name: 'Audit: Images'
+type: module
+description: 'Analyzes image display configuration including image styles, responsive styles, breakpoints, and field formatters.'
+package: Audit
+core_version_requirement: ^10.3 || ^11 || ^12
+
+dependencies:
+  - audit:audit
+  - drupal:field
+  - drupal:image
+
+configure: audit.settings
+
+# Information added by Drupal.org packaging script on 2026-11-25
+version: '1.2.0'
+project: 'audit'
+datestamp: 1795607698

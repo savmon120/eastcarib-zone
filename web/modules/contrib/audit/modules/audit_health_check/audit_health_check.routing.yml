@@ -1,0 +1,18 @@
+audit_health_check.health:
+  path: '/audit/health'
+  defaults:
+    _controller: '\Drupal\audit_health_check\Controller\HealthCheckController::check'
+    # The Redirect module must not answer with a redirect to a canonical URL,
+    # which many monitors do not follow.
+    _disable_route_normalizer: 'TRUE'
+  methods: [GET, HEAD]
+  requirements:
+    # Access is decided in the controller: a request without the right
+    # secret gets a 404, as if the route did not exist.
+    _access: 'TRUE'
+  options:
+    # Monitors must reach Drupal on every request.
+    no_cache: TRUE
+    # Maintenance mode is not configuration: the endpoint keeps answering
+    # during deployments, so a load balancer does not drop every instance.
+    _maintenance_access: TRUE

@@ -16,6 +16,7 @@
     ],
     "require": {
         "composer/installers": "^2.3",
+        "drupal/audit": "^1.2",
         "drupal/bootstrap_paragraphs": "^5.0",
         "drupal/components": "^3.2",
         "drupal/config_ignore": "^3.4",

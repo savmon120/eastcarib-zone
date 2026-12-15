@@ -1,0 +1,16 @@
+audit_database.settings:
+  type: config_object
+  label: 'Audit Database settings'
+  mapping:
+    table_size_threshold:
+      type: integer
+      label: 'Table size threshold (MB)'
+    database_size_threshold:
+      type: integer
+      label: 'Database size threshold (MB)'
+    ignore_cache_backend_warnings:
+      type: boolean
+      label: 'Ignore cache backend warnings'
+    ignore_dblog_warnings:
+      type: boolean
+      label: 'Ignore database logging warnings'

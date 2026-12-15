@@ -1,0 +1,583 @@
+<?php
+
+/**
+ * @file
+ * Install, update, and uninstall functions for the Audit module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_install().
+ */
+function audit_install(bool $is_syncing): void {
+  // The default directories to scan assume the docroot is "web". On a
+  // project whose docroot has another name (docroot, html...) they would
+  // match nothing, so they are pointed at the actual docroot. Imported
+  // configuration is left as it is.
+  $docroot = basename(DRUPAL_ROOT);
+  if ($is_syncing || $docroot === 'web') {
+    return;
+  }
+  \Drupal::configFactory()->getEditable('audit.settings')
+    ->set('scan_directories', $docroot . "/modules/custom\n" . $docroot . "/themes/custom\n")
+    ->save();
+}
+
+/**
+ * Migrate external_dashboard config to druscan integration settings.
+ */
+function audit_update_10001(): string {
+  $config = \Drupal::configFactory()->getEditable('audit.settings');
+
+  // Check if old external_dashboard key exists.
+  $external_dashboard = $config->get('external_dashboard');
+  if ($external_dashboard !== NULL) {
+    // Migrate enabled state; other fields are new.
+    $config->set('druscan.enabled', !empty($external_dashboard['enabled']));
+    $config->set('druscan.api_url', '');
+    $config->set('druscan.project_token', '');
+    $config->set('druscan.environment_token', '');
+
+    // Remove old key.
+    $config->clear('external_dashboard');
+    $config->save();
+
+    return 'Migrated external_dashboard config to druscan integration settings.';
+  }
+
+  // If external_dashboard doesn't exist, ensure druscan defaults exist.
+  if ($config->get('druscan') === NULL) {
+    $config->set('druscan.enabled', FALSE);
+    $config->set('druscan.api_url', '');
+    $config->set('druscan.project_token', '');
+    $config->set('druscan.environment_token', '');
+    $config->save();
+  }
+
+  return 'DruScan integration config ensured.';
+}
+
+/**
+ * Unify configuration: global timeout, remove duplicated settings.
+ *
+ * - Add execution_timeout to audit.settings.
+ * - Remove ignore_cache/performance/security/seo from audit_modules.
+ * - Remove excluded_paths from audit_phpstan.
+ * - Remove timeout from audit_phpcs and audit_complexity.
+ * - Remove min_translation_percentage from audit_entity.
+ * - Align audit_twig keys to ignore_* pattern.
+ */
+function audit_update_10002(): string {
+  $factory = \Drupal::configFactory();
+  $changes = [];
+
+  _audit_update_10002_add_execution_timeout($factory, $changes);
+  _audit_update_10002_clean_modules_config($factory, $changes);
+  _audit_update_10002_clean_phpstan_config($factory, $changes);
+  _audit_update_10002_clean_phpcs_config($factory, $changes);
+  _audit_update_10002_clean_complexity_config($factory, $changes);
+  _audit_update_10002_clean_entity_config($factory, $changes);
+  _audit_update_10002_align_twig_config($factory, $changes);
+
+  if (empty($changes)) {
+    return 'Configuration already up to date.';
+  }
+
+  return 'Unified configuration: ' . implode('; ', $changes) . '.';
+}
+
+/**
+ * Add execution_timeout to audit.settings if missing.
+ *
+ * @param \Drupal\Core\Config\ConfigFactoryInterface $factory
+ *   The config factory.
+ * @param list<string> $changes
+ *   Accumulated change descriptions (passed by reference).
+ */
+function _audit_update_10002_add_execution_timeout($factory, array &$changes): void {
+  $audit = $factory->getEditable('audit.settings');
+  if ($audit->get('execution_timeout') === NULL) {
+    $audit->set('execution_timeout', 60);
+    $audit->save();
+    $changes[] = 'Added execution_timeout=60 to audit.settings';
+  }
+}
+
+/**
+ * Remove category ignore flags from audit_modules.settings.
+ *
+ * @param \Drupal\Core\Config\ConfigFactoryInterface $factory
+ *   The config factory.
+ * @param list<string> $changes
+ *   Accumulated change descriptions (passed by reference).
+ */
+function _audit_update_10002_clean_modules_config($factory, array &$changes): void {
+  $modules_config = $factory->getEditable('audit_modules.settings');
+  if ($modules_config->isNew()) {
+    return;
+  }
+  $removed_keys = [];
+  foreach (['ignore_cache', 'ignore_performance', 'ignore_security', 'ignore_seo'] as $key) {
+    if ($modules_config->get($key) !== NULL) {
+      $modules_config->clear($key);
+      $removed_keys[] = $key;
+    }
+  }
+  if ($removed_keys) {
+    $modules_config->save();
+    $changes[] = 'Removed ' . implode(', ', $removed_keys) . ' from audit_modules.settings';
+  }
+}
+
+/**
+ * Remove excluded_paths from audit_phpstan.settings.
+ *
+ * @param \Drupal\Core\Config\ConfigFactoryInterface $factory
+ *   The config factory.
+ * @param list<string> $changes
+ *   Accumulated change descriptions (passed by reference).
+ */
+function _audit_update_10002_clean_phpstan_config($factory, array &$changes): void {
+  $phpstan_config = $factory->getEditable('audit_phpstan.settings');
+  if ($phpstan_config->isNew() || $phpstan_config->get('excluded_paths') === NULL) {
+    return;
+  }
+  $phpstan_config->clear('excluded_paths');
+  if ($phpstan_config->get('advanced.excluded_paths') !== NULL) {
+    $phpstan_config->clear('advanced.excluded_paths');
+  }
+  $phpstan_config->save();
+  $changes[] = 'Removed excluded_paths from audit_phpstan.settings';
+}
+
+/**
+ * Remove timeout from audit_phpcs.settings.
+ *
+ * @param \Drupal\Core\Config\ConfigFactoryInterface $factory
+ *   The config factory.
+ * @param list<string> $changes
+ *   Accumulated change descriptions (passed by reference).
+ */
+function _audit_update_10002_clean_phpcs_config($factory, array &$changes): void {
+  $phpcs_config = $factory->getEditable('audit_phpcs.settings');
+  if ($phpcs_config->isNew() || $phpcs_config->get('timeout') === NULL) {
+    return;
+  }
+  $phpcs_config->clear('timeout');
+  if ($phpcs_config->get('performance.timeout') !== NULL) {
+    $phpcs_config->clear('performance.timeout');
+  }
+  $phpcs_config->save();
+  $changes[] = 'Removed timeout from audit_phpcs.settings';
+}
+
+/**
+ * Remove timeout from audit_complexity.settings.
+ *
+ * @param \Drupal\Core\Config\ConfigFactoryInterface $factory
+ *   The config factory.
+ * @param list<string> $changes
+ *   Accumulated change descriptions (passed by reference).
+ */
+function _audit_update_10002_clean_complexity_config($factory, array &$changes): void {
+  $complexity_config = $factory->getEditable('audit_complexity.settings');
+  if ($complexity_config->isNew() || $complexity_config->get('timeout') === NULL) {
+    return;
+  }
+  $complexity_config->clear('timeout');
+  $complexity_config->save();
+  $changes[] = 'Removed timeout from audit_complexity.settings';
+}
+
+/**
+ * Remove min_translation_percentage from audit_entity.settings.
+ *
+ * @param \Drupal\Core\Config\ConfigFactoryInterface $factory
+ *   The config factory.
+ * @param list<string> $changes
+ *   Accumulated change descriptions (passed by reference).
+ */
+function _audit_update_10002_clean_entity_config($factory, array &$changes): void {
+  $entity_config = $factory->getEditable('audit_entity.settings');
+  if ($entity_config->isNew() || $entity_config->get('min_translation_percentage') === NULL) {
+    return;
+  }
+  $entity_config->clear('min_translation_percentage');
+  $entity_config->save();
+  $changes[] = 'Removed min_translation_percentage from audit_entity.settings';
+}
+
+/**
+ * Align audit_twig.settings: remove old keys, ensure ignore_* keys.
+ *
+ * @param \Drupal\Core\Config\ConfigFactoryInterface $factory
+ *   The config factory.
+ * @param list<string> $changes
+ *   Accumulated change descriptions (passed by reference).
+ */
+function _audit_update_10002_align_twig_config($factory, array &$changes): void {
+  $twig_config = $factory->getEditable('audit_twig.settings');
+  if ($twig_config->isNew()) {
+    return;
+  }
+  $twig_changed = FALSE;
+  foreach (['detect_unused_fields', 'analyze_best_practices'] as $old_key) {
+    if ($twig_config->get($old_key) !== NULL) {
+      $twig_config->clear($old_key);
+      $twig_changed = TRUE;
+    }
+  }
+  $ignore_keys = [
+    'ignore_cache_analysis' => FALSE,
+    'ignore_anti_patterns' => FALSE,
+    'ignore_field_sync' => FALSE,
+    'ignore_theme_suggestions' => FALSE,
+    'ignore_preprocess_analysis' => FALSE,
+    'ignore_external_libraries' => FALSE,
+  ];
+  foreach ($ignore_keys as $key => $default) {
+    if ($twig_config->get($key) === NULL) {
+      $twig_config->set($key, $default);
+      $twig_changed = TRUE;
+    }
+  }
+  if ($twig_changed) {
+    $twig_config->save();
+    $changes[] = 'Aligned audit_twig.settings to ignore_* pattern';
+  }
+}
+
+/**
+ * Clean stale nested container keys from submodule configs.
+ *
+ * Previous form submissions stored fieldset container arrays (basic,
+ * advanced, etc.) as top-level config keys. These are now flattened
+ * automatically by the settings form, so the container keys are stale.
+ */
+function audit_update_10003(): string {
+  $factory = \Drupal::configFactory();
+  $changes = [];
+
+  // Clean stale keys from each config object.
+  $config_cleanups = [
+    'audit_phpstan.settings' => ['basic', 'ignore_options', 'entity_mapping', 'advanced', 'active_types'],
+    'audit_phpcs.settings' => ['performance', 'display'],
+  ];
+
+  foreach ($config_cleanups as $config_name => $stale_keys) {
+    $result = _audit_clean_stale_config_keys($factory, $config_name, $stale_keys);
+    if ($result !== NULL) {
+      $changes[] = $result;
+    }
+  }
+
+  // audit_modules: remove stale user_type (should only be in audit.settings).
+  $modules = $factory->getEditable('audit_modules.settings');
+  if (!$modules->isNew() && $modules->get('user_type') !== NULL) {
+    $modules->clear('user_type');
+    $modules->save();
+    $changes[] = 'Removed user_type from audit_modules.settings';
+  }
+
+  // audit.settings: remove stale legacy tokens (now use api_key naming).
+  $result = _audit_clean_stale_config_keys(
+    $factory,
+    'audit.settings',
+    ['druscan.project_token', 'druscan.environment_token']
+  );
+  if ($result !== NULL) {
+    $changes[] = $result;
+  }
+
+  if (empty($changes)) {
+    return 'No stale configuration keys found.';
+  }
+
+  return 'Cleaned stale config: ' . implode('; ', $changes) . '.';
+}
+
+/**
+ * Remove stale keys from a config object if they exist.
+ *
+ * @param \Drupal\Core\Config\ConfigFactoryInterface $factory
+ *   The config factory.
+ * @param string $config_name
+ *   The config object name.
+ * @param list<string> $stale_keys
+ *   Keys to remove if present.
+ *
+ * @return string|null
+ *   A description of what was removed, or NULL if nothing changed.
+ */
+function _audit_clean_stale_config_keys($factory, string $config_name, array $stale_keys): ?string {
+  $config = $factory->getEditable($config_name);
+  if ($config->isNew()) {
+    return NULL;
+  }
+
+  $removed = [];
+  foreach ($stale_keys as $key) {
+    if ($config->get($key) !== NULL) {
+      $config->clear($key);
+      $removed[] = $key;
+    }
+  }
+
+  if (empty($removed)) {
+    return NULL;
+  }
+
+  $config->save();
+  return 'Removed ' . implode(', ', $removed) . ' from ' . $config_name;
+}
+
+/**
+ * Remove api_url from DruScan config (now hardcoded in DruscanClient).
+ *
+ * The DruScan API URL is no longer stored in configuration. It defaults to
+ * the production endpoint and can only be overridden via settings.php.
+ */
+function audit_update_10004(): string {
+  $config = \Drupal::configFactory()->getEditable('audit.settings');
+
+  if ($config->get('druscan.api_url') !== NULL) {
+    $config->clear('druscan.api_url');
+    $config->save();
+    return 'Removed druscan.api_url from audit.settings configuration.';
+  }
+
+  return 'No druscan.api_url found in configuration.';
+}
+
+/**
+ * Drop legacy audit_processor queue and seed audit.last_calculated_at.
+ *
+ * Cron now schedules a single recalculation item in audit_recalculate and a
+ * single sync item in audit_druscan_sync (see AuditCronScheduler). The old
+ * audit_processor queue is no longer consumed by any worker, so leftover
+ * items would sit forever — delete the queue. Seed audit.last_calculated_at
+ * from the existing project score timestamp so the 24h scheduler does not
+ * trigger an unnecessary recalculation right after the update.
+ */
+function audit_update_10005(): string {
+  $changes = [];
+
+  $queue_factory = \Drupal::service('queue');
+  $legacy_queue = $queue_factory->get('audit_processor');
+  if ($legacy_queue->numberOfItems() > 0) {
+    $legacy_queue->deleteQueue();
+    $changes[] = 'Cleared legacy audit_processor queue';
+  }
+
+  // Reset the sync queue too — items there were created by the previous cron
+  // and assume the old payload shape; the new worker will re-enqueue cleanly.
+  $sync_queue = $queue_factory->get('audit_druscan_sync');
+  if ($sync_queue->numberOfItems() > 0) {
+    $sync_queue->deleteQueue();
+    $changes[] = 'Cleared stale audit_druscan_sync queue';
+  }
+
+  $state = \Drupal::state();
+  if ($state->get('audit.last_calculated_at') === NULL) {
+    $project_score = $state->get('audit.project_score');
+    $seed = (int) ($project_score['timestamp'] ?? 0);
+    $state->set('audit.last_calculated_at', $seed);
+    $changes[] = $seed > 0
+      ? 'Seeded audit.last_calculated_at from project score timestamp'
+      : 'Initialized audit.last_calculated_at to 0';
+  }
+
+  if (empty($changes)) {
+    return 'No legacy cron state to clean up.';
+  }
+
+  return implode('; ', $changes) . '.';
+}
+
+/**
+ * Add the rule_overrides setting to audit.settings.
+ */
+function audit_update_10006(): string {
+  $config = \Drupal::configFactory()->getEditable('audit.settings');
+
+  if ($config->get('rule_overrides') === NULL) {
+    $config->set('rule_overrides', '');
+    $config->save();
+    return 'Added rule_overrides to audit.settings configuration.';
+  }
+
+  return 'rule_overrides already present in audit.settings configuration.';
+}
+
+/**
+ * Add the allowed_modules setting to audit.settings.
+ */
+function audit_update_10007(): string {
+  $config = \Drupal::configFactory()->getEditable('audit.settings');
+
+  if ($config->get('allowed_modules') === NULL) {
+    $config->set('allowed_modules', '');
+    $config->save();
+    return 'Added allowed_modules to audit.settings configuration.';
+  }
+
+  return 'allowed_modules already present in audit.settings configuration.';
+}
+
+/**
+ * Add the accept_environment_overrides setting to audit.settings.
+ */
+function audit_update_10008(): string {
+  $config = \Drupal::configFactory()->getEditable('audit.settings');
+
+  if ($config->get('accept_environment_overrides') === NULL) {
+    $config->set('accept_environment_overrides', FALSE);
+    $config->save();
+    return 'Added accept_environment_overrides to audit.settings configuration.';
+  }
+
+  return 'accept_environment_overrides already present in audit.settings configuration.';
+}
+
+/**
+ * Move the "not needed modules" opt-outs to audit.settings:not_needed_modules.
+ *
+ * Replaces audit_performance.settings:ignore_bigpipe_sessionless and
+ * audit_modules.settings:ignored_recommendations with one global list.
+ */
+function audit_update_10009(): string {
+  $factory = \Drupal::configFactory();
+  $audit = $factory->getEditable('audit.settings');
+  $list = preg_split('/\s+/', trim((string) ($audit->get('not_needed_modules') ?? ''))) ?: [];
+  $changes = [];
+
+  $performance = $factory->getEditable('audit_performance.settings');
+  if (!$performance->isNew() && $performance->get('ignore_bigpipe_sessionless') !== NULL) {
+    if ((bool) $performance->get('ignore_bigpipe_sessionless')) {
+      $list[] = 'big_pipe_sessionless';
+      $changes[] = 'added big_pipe_sessionless from audit_performance.settings:ignore_bigpipe_sessionless';
+    }
+    $performance->clear('ignore_bigpipe_sessionless')->save();
+    $changes[] = 'removed audit_performance.settings:ignore_bigpipe_sessionless';
+  }
+
+  $modules = $factory->getEditable('audit_modules.settings');
+  if (!$modules->isNew() && $modules->get('ignored_recommendations') !== NULL) {
+    $ignored = preg_split('/\s+/', trim((string) $modules->get('ignored_recommendations'))) ?: [];
+    if ($ignored !== []) {
+      $list = array_merge($list, $ignored);
+      $changes[] = 'merged audit_modules.settings:ignored_recommendations';
+    }
+    $modules->clear('ignored_recommendations')->save();
+    $changes[] = 'removed audit_modules.settings:ignored_recommendations';
+  }
+
+  $list = array_values(array_unique(array_filter($list, static fn (string $name): bool => $name !== '')));
+  if ($changes !== [] || $audit->get('not_needed_modules') === NULL) {
+    $audit->set('not_needed_modules', implode("\n", $list))->save();
+  }
+
+  if ($changes === []) {
+    return (string) t('audit.settings:not_needed_modules already in place; nothing to migrate.');
+  }
+  return (string) t('Migrated module opt-outs to audit.settings:not_needed_modules: @changes.', ['@changes' => implode('; ', $changes)]);
+}
+
+/**
+ * Replace the obsolete audit_phpunit submodule with audit_testing.
+ *
+ * Installs audit_testing where audit_phpunit is installed, keeps its "Modules
+ * to exclude" setting, uninstalls audit_phpunit, and moves the score
+ * multiplier and the stored score from analyzer ID "phpunit" to "testing".
+ */
+function audit_update_10010(): string {
+  $changes = [];
+
+  if (\Drupal::moduleHandler()->moduleExists('audit_phpunit')) {
+    // Raw value: settings.php overrides must not be written to storage.
+    $exclude = (string) (\Drupal::configFactory()->getEditable('audit_phpunit.settings')->get('exclude_modules') ?? '');
+
+    // Services are fetched again after each call: both rebuild the container.
+    \Drupal::service('module_installer')->install(['audit_testing']);
+    $settings = \Drupal::configFactory()->getEditable('audit_testing.settings');
+    if ($exclude !== '' && (string) $settings->get('exclude_modules') === '') {
+      $settings->set('exclude_modules', $exclude)->save();
+      $changes[] = 'copied exclude_modules to audit_testing.settings';
+    }
+    \Drupal::service('module_installer')->uninstall(['audit_phpunit'], FALSE);
+    $changes[] = 'replaced audit_phpunit with audit_testing';
+  }
+
+  $has_testing = \Drupal::moduleHandler()->moduleExists('audit_testing');
+
+  $audit = \Drupal::configFactory()->getEditable('audit.settings');
+  $multiplier = $audit->get('multipliers.phpunit');
+  if ($multiplier !== NULL) {
+    if ($has_testing && $audit->get('multipliers.testing') === NULL) {
+      $audit->set('multipliers.testing', (int) $multiplier);
+    }
+    $audit->clear('multipliers.phpunit')->save();
+    $changes[] = 'migrated audit.settings:multipliers.phpunit';
+  }
+
+  $state = \Drupal::state();
+  $score = $state->get('audit.score.phpunit');
+  $index = $state->get('audit.scores.index', []);
+  if ($score !== NULL || isset($index['phpunit'])) {
+    if ($has_testing && $score !== NULL && $state->get('audit.score.testing') === NULL) {
+      $state->set('audit.score.testing', $score);
+      $index['testing'] = $index['phpunit'] ?? (int) ($score['timestamp'] ?? 0);
+    }
+    $state->delete('audit.score.phpunit');
+    unset($index['phpunit']);
+    $state->set('audit.scores.index', $index);
+    $changes[] = 'migrated the stored phpunit score';
+  }
+
+  if ($changes === []) {
+    return (string) t('audit_phpunit is not installed and no phpunit analyzer data exists; nothing to migrate.');
+  }
+  return (string) t('Migrated audit_phpunit to audit_testing: @changes.', ['@changes' => implode('; ', $changes)]);
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function audit_uninstall(): void {
+  // Clean up State API entries.
+  $state = \Drupal::state();
+  $index = $state->get('audit.scores.index', []);
+
+  // Delete individual score entries.
+  foreach (array_keys($index) as $analyzer_id) {
+    $state->delete('audit.score.' . $analyzer_id);
+  }
+
+  // Delete the scores index, project score, and scheduler timestamps.
+  $state->deleteMultiple([
+    'audit.scores.index',
+    'audit.project_score',
+    'audit.last_calculated_at',
+    'audit.druscan_last_synced_at',
+    'audit.druscan_next_allowed',
+    'audit.druscan_plan_interval',
+    'audit.druscan_retry_after',
+  ]);
+
+  // Drop pending queue items so they cannot run after the module is gone.
+  $queue_factory = \Drupal::service('queue');
+  foreach (['audit_recalculate', 'audit_druscan_sync', 'audit_processor'] as $queue_name) {
+    $queue = $queue_factory->get($queue_name);
+    if ($queue->numberOfItems() > 0) {
+      $queue->deleteQueue();
+    }
+  }
+
+  // Legacy cleanup: Remove private directory if it exists.
+  $file_system = \Drupal::service('file_system');
+  $private_path = $file_system->realpath('private://audit');
+  if ($private_path && is_dir($private_path)) {
+    $file_system->deleteRecursive('private://audit');
+  }
+}

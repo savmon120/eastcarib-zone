@@ -1,0 +1,3 @@
+view audit config checks:
+  title: 'View audit config checks'
+  description: 'View the configuration checks summary and the checks that are failing.'

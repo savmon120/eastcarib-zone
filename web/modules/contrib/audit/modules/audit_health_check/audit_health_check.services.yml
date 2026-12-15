@@ -1,0 +1,16 @@
+services:
+  audit_health_check.checker:
+    class: Drupal\audit_health_check\HealthChecker
+    arguments:
+      - '@config.factory'
+      - '@audit_config_checks.runner'
+      - '@database'
+      - '@state'
+      - '@datetime.time'
+      - '@stream_wrapper_manager'
+      - '@cache.default'
+
+  Drupal\audit_health_check\Hook\AuditHealthCheckHooks:
+    class: Drupal\audit_health_check\Hook\AuditHealthCheckHooks
+    arguments:
+      - '@config.factory'

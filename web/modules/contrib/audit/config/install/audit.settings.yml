@@ -1,0 +1,20 @@
+druscan:
+  enabled: false
+  project_api_key: ''
+  environment_api_key: ''
+user_type: mixed
+scan_directories: |
+  web/modules/custom
+  web/themes/custom
+exclude_patterns: |
+  *Test.php
+  *TestBase.php
+  tests/
+  node_modules/
+  *.js
+  *.css
+rule_overrides: ''
+allowed_modules: ''
+not_needed_modules: ''
+accept_environment_overrides: false
+execution_timeout: 60

@@ -1,0 +1,74 @@
+/**
+ * @file
+ * Audit Config Checks block.
+ */
+
+/* The indicator is just the score circle and the counter pills, in a row. */
+.audit-config-checks-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+/* The counters sit next to the circle, smaller than in the report, so the
+   indicator stays compact. */
+.audit-config-checks-indicator__counters {
+  display: flex;
+  gap: 4px;
+}
+
+.audit-config-checks-indicator__counters .audit-summary-badge {
+  padding: 1px 6px;
+  font-size: 0.7em;
+  line-height: 1.3;
+}
+
+/* The whole indicator is one link to the detail page; it must read as plain
+   text — inherited color, no underline — with only the cursor giving the
+   click away. */
+.audit-config-checks-link,
+.audit-config-checks-link:hover,
+.audit-config-checks-link:focus {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Inside the core Navigation sidebar, only the circle shows while the bar is
+   collapsed. Collapsed is also the state before the toggle script runs, so
+   the pills only appear under the explicit expanded attribute. */
+.admin-toolbar .audit-config-checks-indicator__counters {
+  display: none;
+}
+
+[data-admin-toolbar="expanded"] .admin-toolbar .audit-config-checks-indicator__counters {
+  display: flex;
+}
+
+/* In the sidebar, center the circle on the icons below it (Help, the user
+   menu): their center is 20px from the start of the item (10px of padding
+   plus half of a 20px icon), the circle's half is 17px. */
+.admin-toolbar .audit-config-checks-indicator {
+  padding-inline-start: 3px;
+}
+
+/* Admin Navigation's horizontal top bar keeps the toolbar marked as collapsed
+   while it shows full labels, so the pills stay visible there too. Narrow
+   screens fall back to the sidebar. */
+@media (min-width: 769px) {
+  html.admin-navigation-top .admin-toolbar .audit-config-checks-indicator__counters {
+    display: flex;
+  }
+
+  /* Keep the indicator off the edges of the top bar, with the counters
+     stacked so it stays as low as the bar. */
+  html.admin-navigation-top .admin-toolbar .audit-config-checks-indicator {
+    padding: 4px 12px;
+  }
+
+  html.admin-navigation-top .admin-toolbar .audit-config-checks-indicator__counters {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+}

@@ -1,0 +1,22 @@
+audit_twig.settings:
+  type: config_object
+  label: 'Audit Twig settings'
+  mapping:
+    ignore_cache_analysis:
+      type: boolean
+      label: 'Ignore cache bubbling analysis'
+    ignore_anti_patterns:
+      type: boolean
+      label: 'Ignore anti-patterns analysis'
+    ignore_field_sync:
+      type: boolean
+      label: 'Ignore field synchronization analysis'
+    ignore_theme_suggestions:
+      type: boolean
+      label: 'Ignore theme suggestions analysis'
+    ignore_preprocess_analysis:
+      type: boolean
+      label: 'Ignore preprocess anti-patterns analysis'
+    ignore_external_libraries:
+      type: boolean
+      label: 'Ignore external libraries analysis'

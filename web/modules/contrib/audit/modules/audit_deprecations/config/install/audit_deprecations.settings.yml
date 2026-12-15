@@ -1,0 +1,9 @@
+# Deprecations analysis settings.
+#
+# NOTE: Paths to analyze and exclude patterns are configured in the main
+# audit module settings (audit.settings.yml: scan_directories, exclude_patterns).
+
+# Target PHP version, as "major.minor" (for example 8.4). PHPStan reports the
+# PHP-internal deprecations of that version. Leave empty to use the PHP
+# version of the server that runs the audit.
+php_version: ''

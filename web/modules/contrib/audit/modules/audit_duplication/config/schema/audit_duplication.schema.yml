@@ -1,0 +1,25 @@
+audit_duplication.settings:
+  type: config_object
+  label: 'Audit Code Duplication settings'
+  mapping:
+    min_lines:
+      type: integer
+      label: 'Minimum duplicated lines threshold'
+    min_tokens:
+      type: integer
+      label: 'Minimum duplicated tokens threshold'
+    format_php:
+      type: boolean
+      label: 'Analyze PHP files'
+    format_twig:
+      type: boolean
+      label: 'Analyze Twig template files'
+    format_javascript:
+      type: boolean
+      label: 'Analyze JavaScript files'
+    format_css:
+      type: boolean
+      label: 'Analyze CSS files'
+    max_clones_display:
+      type: integer
+      label: 'Maximum clone pairs to display in the report'

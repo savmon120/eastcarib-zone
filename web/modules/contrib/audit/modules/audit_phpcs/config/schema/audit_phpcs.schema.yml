@@ -1,0 +1,34 @@
+audit_phpcs.settings:
+  type: config_object
+  label: 'Audit PHPCS settings'
+  mapping:
+    extensions:
+      type: string
+      label: 'File extensions to analyze'
+    min_severity:
+      type: integer
+      label: 'Minimum severity level (1-10)'
+    ignore_warnings:
+      type: boolean
+      label: 'Ignore warnings and only show errors'
+    excluded_sniffs:
+      type: sequence
+      label: 'Sniffs to exclude from analysis'
+      sequence:
+        type: string
+        label: 'Sniff code'
+    parallel:
+      type: integer
+      label: 'Number of parallel processes'
+    use_cache:
+      type: boolean
+      label: 'Enable caching between runs'
+    max_violations_display:
+      type: integer
+      label: 'Maximum violations to display'
+    report_width:
+      type: integer
+      label: 'Report width in characters'
+    show_sniff_codes:
+      type: boolean
+      label: 'Show sniff codes in results'

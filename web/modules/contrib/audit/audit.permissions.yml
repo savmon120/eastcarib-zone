@@ -1,0 +1,9 @@
+administer audit configuration:
+  title: 'Administer audit configuration'
+  description: 'Configure audit settings and manage analyzer options.'
+  restrict access: true
+
+view audit results:
+  title: 'View audit results'
+  description: 'Access audit reports, run the analyzers and view their results, which include log messages, configuration values and security findings.'
+  restrict access: true

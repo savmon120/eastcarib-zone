@@ -1,0 +1,7 @@
+audit_blocks.settings:
+  type: config_object
+  label: 'Audit Blocks settings'
+  mapping:
+    ignored_blocks:
+      type: string
+      label: 'Blocks allowed to have no cache, one block ID per line'

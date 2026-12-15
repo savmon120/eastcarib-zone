@@ -1,0 +1,16 @@
+name: 'Audit: Views'
+type: module
+description: 'Analyzes Views displays, cache settings, and Search API usage.'
+package: Audit
+core_version_requirement: ^10.3 || ^11 || ^12
+
+dependencies:
+  - audit:audit
+  - drupal:views
+
+configure: audit.settings
+
+# Information added by Drupal.org packaging script on 2026-11-25
+version: '1.2.0'
+project: 'audit'
+datestamp: 1795607698

@@ -1,0 +1,13 @@
+name: 'Audit: PHP CodeSniffer [DEV ONLY]'
+type: module
+description: 'Runs PHP CodeSniffer with Drupal coding standards. Requires phpcs binary installed on the server. Not recommended for production environments as it can be resource-intensive.'
+package: Audit
+core_version_requirement: ^10.3 || ^11 || ^12
+
+dependencies:
+  - audit:audit
+
+# Information added by Drupal.org packaging script on 2026-11-25
+version: '1.2.0'
+project: 'audit'
+datestamp: 1795607698

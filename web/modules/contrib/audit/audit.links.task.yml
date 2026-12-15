@@ -1,0 +1,26 @@
+# =============================================================================
+# Primary tabs (Level 1)
+# =============================================================================
+
+# Overview primary tab
+audit.reports:
+  title: 'Overview'
+  route_name: audit.reports
+  base_route: audit.reports
+  weight: 0
+
+# Settings primary tab
+audit.settings:
+  title: 'Settings'
+  route_name: audit.settings
+  base_route: audit.reports
+  weight: 10
+
+# Analyzer detail pages share the same primary tabs as Overview.
+# This entry is not rendered as a visible tab (no menu_title),
+# it only tells Drupal to display the primary tabs on detail routes.
+audit.reports.detail:
+  title: 'Overview'
+  route_name: audit.reports.detail
+  base_route: audit.reports
+  weight: 0

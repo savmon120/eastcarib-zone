@@ -1,0 +1,35 @@
+audit_config_checks.settings:
+  type: config_object
+  label: 'Audit Config Checks settings'
+  mapping:
+    config_expectations:
+      type: sequence
+      label: 'Configuration expectations'
+      sequence:
+        type: mapping
+        label: 'Configuration expectation'
+        mapping:
+          config:
+            type: string
+            label: 'Configuration object name'
+          key:
+            type: string
+            label: 'Configuration key'
+          operator:
+            type: string
+            label: 'Comparison operator, = or !='
+          value:
+            type: string
+            label: 'Expected value'
+    required_modules:
+      type: sequence
+      label: 'Modules that must be installed'
+      sequence:
+        type: string
+        label: 'Module machine name'
+    forbidden_modules:
+      type: sequence
+      label: 'Modules that must not be installed'
+      sequence:
+        type: string
+        label: 'Module machine name'

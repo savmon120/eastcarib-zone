@@ -1,0 +1,7 @@
+block:
+  version: 1.x
+  css:
+    component:
+      css/audit-config-checks.css: {}
+  dependencies:
+    - audit/admin

@@ -1,0 +1,16 @@
+audit_security.settings:
+  type: config_object
+  label: 'Audit Security settings'
+  mapping:
+    trusted_roles:
+      type: sequence
+      label: 'Trusted roles'
+      sequence:
+        type: string
+        label: 'Role ID'
+    accepted_findings:
+      type: sequence
+      label: 'Accepted findings'
+      sequence:
+        type: string
+        label: 'Finding code'

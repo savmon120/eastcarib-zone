@@ -1,0 +1,45 @@
+{#
+/**
+ * @file
+ * Audit issue list container with faceted filters.
+ *
+ * Variables:
+ * - issues: Array of audit_issue render arrays.
+ * - empty: Message to display when no issues.
+ * - custom_filters: Optional JSON-encoded custom filter configuration.
+ *   Format: {"filter_key": {"label": "Label", "attribute": "data-attr-name", "styled": true, "styles": {...}}}
+ */
+#}
+<div class="audit-issue-list" data-audit-filterable{% if custom_filters is defined and custom_filters %} data-custom-filters="{{ custom_filters }}"{% endif %}>
+  {% if issues %}
+    {# Filter panel - collapsible, populated by JavaScript #}
+    <details class="audit-filters">
+      <summary class="audit-filters__summary">
+        <span class="audit-filters__title">{{ 'Filters'|t }}</span>
+        <span class="audit-filters__count"></span>
+        <button type="button" class="audit-filters__reset" hidden>{{ 'Reset filters'|t }}</button>
+      </summary>
+      <div class="audit-filters__content">
+        <div class="audit-filters__groups">
+          {# Filter groups will be populated by JavaScript #}
+        </div>
+      </div>
+    </details>
+
+    {# Issues container #}
+    <div class="audit-issue-list__items">
+      {% for issue in issues %}
+        {{ issue }}
+      {% endfor %}
+    </div>
+
+    {# No results message (shown when all filtered out) #}
+    <div class="audit-issue-list__no-results" hidden>
+      {{ 'No issues match the selected filters.'|t }}
+    </div>
+  {% else %}
+    <div class="audit-issue-list__empty">
+      {{ empty|default('No issues found.'|t) }}
+    </div>
+  {% endif %}
+</div>

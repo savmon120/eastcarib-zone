@@ -1,0 +1,38 @@
+audit_phpstan.settings:
+  type: config_object
+  label: 'Audit PHPStan settings'
+  mapping:
+    # Basic settings
+    level:
+      type: integer
+      label: 'PHPStan analysis level (0-10)'
+    memory_limit:
+      type: string
+      label: 'Memory limit for PHPStan execution'
+    max_errors_display:
+      type: integer
+      label: 'Maximum errors to display'
+    respect_project_config:
+      type: boolean
+      label: 'Use the PHPStan configuration of each module and theme'
+    # Ignore options (skip_* = TRUE means feature is DISABLED)
+    skip_phpdoc_types:
+      type: boolean
+      label: 'Skip PHPDoc type inference'
+    skip_entity_mapping:
+      type: boolean
+      label: 'Skip entity type mapping'
+    # Custom entity mapping (for entities not auto-detected)
+    custom_entity_mapping:
+      type: string
+      label: 'Custom entity type mappings'
+    # Advanced settings
+    report_unmatched_ignored_errors:
+      type: boolean
+      label: 'Report unmatched ignored errors'
+    ignore_errors:
+      type: string
+      label: 'Error patterns to ignore'
+    active_types:
+      type: string
+      label: 'Active entity types for analysis'

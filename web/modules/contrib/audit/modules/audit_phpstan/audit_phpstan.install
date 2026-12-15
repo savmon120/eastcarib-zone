@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * @file
+ * Update functions for the Audit PHPStan module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Remove the skip_deprecations setting; the Deprecations audit reports them.
+ */
+function audit_phpstan_update_10001(): string {
+  $config = \Drupal::configFactory()->getEditable('audit_phpstan.settings');
+  if ($config->isNew() || $config->get('skip_deprecations') === NULL) {
+    return (string) t('No skip_deprecations setting to remove from audit_phpstan.settings.');
+  }
+  $config->clear('skip_deprecations')->save();
+
+  return (string) t('Removed the skip_deprecations setting from audit_phpstan.settings. Deprecated code is now reported by the "Audit: Deprecations" module (drush en audit_deprecations).');
+}

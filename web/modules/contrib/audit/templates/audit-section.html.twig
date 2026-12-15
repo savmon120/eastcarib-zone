@@ -1,0 +1,45 @@
+{#
+/**
+ * @file
+ * Audit collapsible section component.
+ *
+ * Variables:
+ * - title: Section title.
+ * - content: Section content (render array).
+ * - open: Whether section is expanded by default.
+ * - severity: Optional severity for border styling (error, warning, notice, success).
+ * - description: Optional description text (shown when expanded).
+ * - score: Optional score circle render array (shown before title).
+ * - counters: Optional counters badges render array (shown at far right).
+ * - file_types: Optional file types badges render array (shown inside, below description).
+ */
+#}
+{% set classes = ['audit-section'] %}
+{% if severity %}
+  {% set classes = classes|merge(['audit-section--' ~ severity]) %}
+{% endif %}
+
+<details{{ create_attribute().addClass(classes) }}{{ open ? ' open' : '' }}>
+  <summary class="audit-section__summary">
+    {% if score %}
+      <span class="audit-section__score">{{ score }}</span>
+    {% endif %}
+    <span class="audit-section__title">{{ title }}</span>
+    {% if counters %}
+      <span class="audit-section__counters">{{ counters }}</span>
+    {% endif %}
+  </summary>
+  {% if description or file_types %}
+    <div class="audit-section__meta">
+      {% if description %}
+        <p class="audit-section__description">{{ description }}</p>
+      {% endif %}
+      {% if file_types %}
+        <div class="audit-section__file-types">{{ file_types }}</div>
+      {% endif %}
+    </div>
+  {% endif %}
+  <div class="audit-section__content">
+    {{ content }}
+  </div>
+</details>

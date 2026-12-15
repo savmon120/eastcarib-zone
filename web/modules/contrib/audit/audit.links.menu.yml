@@ -1,0 +1,6 @@
+audit.reports:
+  title: 'Audit'
+  description: 'View audit reports and configure analyzers.'
+  route_name: audit.reports
+  parent: system.admin_reports
+  weight: 0

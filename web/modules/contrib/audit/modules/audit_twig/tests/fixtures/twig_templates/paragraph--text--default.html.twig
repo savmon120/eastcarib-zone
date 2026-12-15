@@ -1,0 +1,16 @@
+{#
+/**
+ * @file
+ * Test fixture: contains several anti-patterns on purpose.
+ */
+#}
+{{ kint(paragraph) }}
+<style>
+  .paragraph--text {
+    color: red;
+  }
+</style>
+<div{{ attributes.addClass('paragraph', 'paragraph--text') }}>
+  <div class="paragraph__markup">{{ content.field_text[0]['#markup'] }}</div>
+  {{ content|without('field_text') }}
+</div>

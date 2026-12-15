@@ -1,0 +1,40 @@
+{#
+/**
+ * @file
+ * Explanation of an audit issue: problem, solution, examples and details.
+ *
+ * The structure lives here so translatable strings only hold sentences.
+ *
+ * Variables:
+ * - sections: List of sections, each with an optional translated label and
+ *   one of:
+ *   - text: A sentence or paragraph (translated markup or plain text).
+ *   - items: A list of sentences.
+ *   - details: A list of label/value pairs.
+ *   - code: A code example, shown as preformatted plain text.
+ */
+#}
+<div class="audit-explanation">
+  {% for section in sections %}
+    {% if section.code is not empty %}
+      {% if section.label %}<p><strong>{{ section.label }}</strong></p>{% endif %}
+      <pre class="audit-explanation__code"><code>{{ section.code }}</code></pre>
+    {% elseif section.items is not empty %}
+      {% if section.label %}<p><strong>{{ section.label }}</strong></p>{% endif %}
+      <ul class="audit-explanation__list">
+        {% for item in section.items %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    {% elseif section.details is not empty %}
+      {% if section.label %}<p><strong>{{ section.label }}</strong></p>{% endif %}
+      <ul class="audit-explanation__details">
+        {% for detail in section.details %}
+          <li><strong>{{ detail.label }}</strong> {{ detail.value }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>{% if section.label %}<strong>{{ section.label }}</strong> {% endif %}{{ section.text }}</p>
+    {% endif %}
+  {% endfor %}
+</div>

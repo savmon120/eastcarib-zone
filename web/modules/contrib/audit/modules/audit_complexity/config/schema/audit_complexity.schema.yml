@@ -1,0 +1,46 @@
+audit_complexity.settings:
+  type: config_object
+  label: 'Audit Code Complexity settings'
+  mapping:
+    ccn_warning_threshold:
+      type: integer
+      label: 'Cyclomatic complexity warning threshold'
+    ccn_error_threshold:
+      type: integer
+      label: 'Cyclomatic complexity error threshold'
+    mi_warning_threshold:
+      type: integer
+      label: 'Maintainability index warning threshold (0-100)'
+    mi_error_threshold:
+      type: integer
+      label: 'Maintainability index error threshold (0-100)'
+    max_hotspots_display:
+      type: integer
+      label: 'Maximum hotspots to display'
+    detect_service_locators:
+      type: boolean
+      label: 'Detect service locator anti-pattern'
+    detect_deep_arrays:
+      type: boolean
+      label: 'Detect deep array nesting'
+    detect_hardcoded_ids:
+      type: boolean
+      label: 'Detect hardcoded entity IDs'
+    detect_direct_queries:
+      type: boolean
+      label: 'Detect direct database queries'
+    detect_magic_render_keys:
+      type: boolean
+      label: 'Detect dynamic values in low-level render keys'
+    detect_global_variables:
+      type: boolean
+      label: 'Detect global variables'
+    detect_error_suppression:
+      type: boolean
+      label: 'Detect error suppression operator'
+    deep_array_threshold:
+      type: integer
+      label: 'Deep array nesting threshold'
+    allow_service_locators_in_procedural:
+      type: boolean
+      label: 'Allow service locators in .module and .install files'

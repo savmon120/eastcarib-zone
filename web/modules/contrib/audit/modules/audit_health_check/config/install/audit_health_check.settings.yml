@@ -1,0 +1,22 @@
+# Requests must pass it as ?secret=..., or they get a 404. Generated on
+# install and required: the endpoint is never public.
+secret: ''
+# The lowest score each audit may have before the endpoint answers 503,
+# keyed by analyzer ID. Only audits cheap enough to run on every request are
+# supported: for now, the config checks.
+min_scores:
+  config_checks: 100
+# The database answers a trivial query.
+check_database: true
+# Cron ran less than this many hours ago. 0 leaves cron out.
+cron_max_age: 24
+# The public and, if configured, private files directories are writable.
+check_files: true
+# The default cache backend stores and returns data.
+check_cache: true
+# Add the time the answer was generated, which shows whether a CDN or proxy
+# serves a cached copy.
+show_time: true
+# Add one line per check with OK or FAIL and a short detail. Useful to debug,
+# off by default.
+show_details: false

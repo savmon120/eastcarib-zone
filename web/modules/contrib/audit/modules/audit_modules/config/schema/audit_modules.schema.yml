@@ -1,0 +1,10 @@
+audit_modules.settings:
+  type: config_object
+  label: 'Audit Modules settings'
+  mapping:
+    shared_hosting:
+      type: boolean
+      label: 'No server-level cache services available (shared hosting, local or test environment)'
+    ignore_ui_modules:
+      type: boolean
+      label: 'Ignore UI modules warnings'

@@ -1,0 +1,11 @@
+# Testing analyzer settings.
+
+# Modules to exclude from analysis.
+# One module name or path per line. Modules listed here will not be scanned
+# for test files and will not affect the score.
+# Useful for simple helper modules, themes, or third-party code that does
+# not require testing.
+# Examples:
+#   tailwindcss
+#   my_simple_helper
+exclude_modules: ''

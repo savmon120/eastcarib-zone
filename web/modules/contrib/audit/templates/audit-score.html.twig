@@ -1,0 +1,38 @@
+{#
+/**
+ * @file
+ * Audit score circle component (Lighthouse style).
+ *
+ * Variables:
+ * - score: Score value (0-100, can be negative).
+ * - label: Optional label below the circle.
+ * - size: Size variant (large, medium, small, mini).
+ * - color: Optional. Band override; defaults to audit_score_color(score).
+ * - ring_opacity: Optional. Defaults to audit_score_opacity(score).
+ */
+#}
+{% set circumference = 283 %}
+{% set abs_score = score < 0 ? score * -1 : score %}
+{% set capped = abs_score > 100 ? 100 : abs_score %}
+{% set offset = circumference - (circumference * capped / 100) %}
+{% set color = color ?? audit_score_color(score) %}
+{% set ring_opacity = ring_opacity ?? audit_score_opacity(score) %}
+
+{# `color` (negative / good / average / poor) and `ring_opacity` come from
+   AuditTwigExtension — the single source of truth for the band. A preprocess
+   function that sets either variable overrides it. #}
+<div{{ create_attribute().addClass(['audit-score', 'audit-score--' ~ size, 'audit-score--' ~ color]) }}>
+  <div class="audit-score__circle">
+    <svg viewBox="0 0 100 100" class="audit-score__svg">
+      <circle class="audit-score__bg" cx="50" cy="50" r="45"/>
+      <circle class="audit-score__ring" cx="50" cy="50" r="45"
+              stroke-opacity="{{ ring_opacity }}"
+              stroke-dasharray="{{ circumference }}"
+              stroke-dashoffset="{{ offset }}"/>
+    </svg>
+    <span class="audit-score__value">{{ score < 0 ? '-' : '' }}{{ abs_score }}</span>
+  </div>
+  {% if label %}
+    <span class="audit-score__label">{{ label }}</span>
+  {% endif %}
+</div>

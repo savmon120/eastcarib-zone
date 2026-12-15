@@ -1,0 +1,55 @@
+{#
+/**
+ * @file
+ * Audit factor card component with mini score circle.
+ *
+ * Variables:
+ * - score: Score value (0-100, can be negative).
+ * - label: Factor label.
+ * - description: Optional factor description.
+ * - badges: Optional array of badges. Each: {value, type, label}.
+ * - color: Optional. Band override; defaults to audit_score_color(score).
+ * - ring_opacity: Optional. Defaults to audit_score_opacity(score).
+ */
+#}
+{% set circumference = 283 %}
+{% set abs_score = score < 0 ? score * -1 : score %}
+{% set capped = abs_score > 100 ? 100 : abs_score %}
+{% set offset = circumference - (circumference * capped / 100) %}
+{% set color = color ?? audit_score_color(score) %}
+{% set ring_opacity = ring_opacity ?? audit_score_opacity(score) %}
+
+{# `color` (negative / good / average / poor) and `ring_opacity` come from
+   AuditTwigExtension — the single source of truth for the band. A preprocess
+   function that sets either variable overrides it. #}
+{% set factor_classes = ['audit-factor', 'audit-factor--' ~ color] %}
+{% if badges|length > 0 %}
+  {% set factor_classes = factor_classes|merge(['audit-factor--with-badges']) %}
+{% endif %}
+<div{{ create_attribute().addClass(factor_classes) }}>
+  <div class="audit-factor__circle">
+    <svg viewBox="0 0 100 100" class="audit-factor__svg">
+      <circle class="audit-factor__bg" cx="50" cy="50" r="45"/>
+      <circle class="audit-factor__ring" cx="50" cy="50" r="45"
+              stroke-opacity="{{ ring_opacity }}"
+              stroke-dasharray="{{ circumference }}"
+              stroke-dashoffset="{{ offset }}"/>
+    </svg>
+    <span class="audit-factor__value">{{ score < 0 ? '-' : '' }}{{ abs_score }}</span>
+  </div>
+  <div class="audit-factor__info">
+    <span class="audit-factor__label">{{ label }}</span>
+    {% if description %}
+      <span class="audit-factor__description">{{ description }}</span>
+    {% endif %}
+    {% if badges|length > 0 %}
+      <div class="audit-factor__badges">
+        {% for badge in badges %}
+          <span{{ create_attribute().addClass(['audit-factor__badge', 'audit-factor__badge--' ~ badge.type|default('neutral')]) }} title="{{ badge.label|default('') }}">
+            {{ badge.value }}
+          </span>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>

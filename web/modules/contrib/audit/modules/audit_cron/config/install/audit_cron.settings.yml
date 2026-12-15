@@ -1,0 +1,2 @@
+cron_stale_hours: 24
+queue_warning_threshold: 100

@@ -1,0 +1,48 @@
+# PHP CodeSniffer settings for Drupal code analysis.
+# Standards: Drupal + DrupalPractice (always enabled together).
+
+# File extensions to analyze.
+# Recommended: php,module,inc,install,test,profile,theme,info,txt,yml
+# Note: Markdown (.md) files are excluded to avoid false positives
+# from PHP code snippets in fenced code blocks.
+extensions: 'php,module,inc,install,test,profile,theme,info,txt,yml'
+
+# Minimum severity level (1-10).
+# 1 = strictest (all issues), 5 = balanced, 10 = critical only.
+# Recommended: 5 for balanced analysis.
+min_severity: 5
+
+# Whether to ignore warnings and only show errors.
+# Recommended: false (show all issues).
+ignore_warnings: false
+
+# Sniffs to exclude from analysis.
+# Useful for legacy code or specific project requirements.
+# Common excludable sniffs:
+#   - Drupal.Commenting.DocComment
+#   - Drupal.Commenting.FunctionComment
+#   - Drupal.Commenting.FileComment
+#   - Drupal.Files.LineLength
+#   - DrupalPractice.CodeAnalysis.VariableAnalysis
+#   - DrupalPractice.Objects.GlobalDrupal
+excluded_sniffs: {}
+
+# Number of parallel processes for analysis.
+# Recommended: 4-10 depending on server CPU cores.
+parallel: 4
+
+# Enable caching between analysis runs.
+# Recommended: true for faster repeated analysis.
+use_cache: true
+
+# Maximum number of violations to display in the UI.
+# Recommended: 2000. Set to 0 for unlimited.
+max_violations_display: 2000
+
+# Maximum width for code snippets and messages (characters).
+# Recommended: 120.
+report_width: 120
+
+# Show sniff codes (rule identifiers) in violation details.
+# Recommended: true for understanding which rules are violated.
+show_sniff_codes: true

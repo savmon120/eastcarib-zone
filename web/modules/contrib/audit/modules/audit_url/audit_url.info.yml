@@ -1,0 +1,13 @@
+name: 'Audit: URL'
+type: module
+description: 'Analyzes URL aliases and redirects (loops, collisions, broken targets, route shadowing). Path Alias and Redirect modules are detected at runtime; only applicable groups are checked.'
+package: Audit
+core_version_requirement: ^10.3 || ^11 || ^12
+
+dependencies:
+  - audit:audit
+
+# Information added by Drupal.org packaging script on 2026-11-25
+version: '1.2.0'
+project: 'audit'
+datestamp: 1795607698

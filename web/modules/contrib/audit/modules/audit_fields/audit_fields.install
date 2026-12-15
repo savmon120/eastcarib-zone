@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * @file
+ * Install, update, and uninstall functions for the Audit Fields module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Remove the unused "analyze_field_usage" setting.
+ */
+function audit_fields_update_10001(): string {
+  $config = \Drupal::configFactory()->getEditable('audit_fields.settings');
+  if ($config->isNew()) {
+    return (string) t('No audit_fields.settings configuration to clean up.');
+  }
+  $config->clear('analyze_field_usage')->save();
+
+  return (string) t('Removed the unused analyze_field_usage setting from audit_fields.settings.');
+}

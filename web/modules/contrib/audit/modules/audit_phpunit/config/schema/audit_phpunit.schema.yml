@@ -1,0 +1,7 @@
+audit_phpunit.settings:
+  type: config_object
+  label: 'Audit PHPUnit Unit Tests settings'
+  mapping:
+    exclude_modules:
+      type: string
+      label: 'Modules to exclude from analysis'

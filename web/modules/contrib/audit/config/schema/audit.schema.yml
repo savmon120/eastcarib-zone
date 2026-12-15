@@ -1,0 +1,50 @@
+audit.settings:
+  type: config_object
+  label: 'Audit settings'
+  mapping:
+    druscan:
+      type: mapping
+      label: 'DruScan integration settings'
+      mapping:
+        enabled:
+          type: boolean
+          label: 'Enable DruScan data submission'
+        project_api_key:
+          type: string
+          label: 'Project API key'
+        environment_api_key:
+          type: string
+          label: 'Environment API key'
+        api_url:
+          type: string
+          label: 'DruScan API base URL override'
+    user_type:
+      type: string
+      label: 'Primary user type'
+    scan_directories:
+      type: string
+      label: 'Directories to scan for code analysis'
+    exclude_patterns:
+      type: string
+      label: 'File patterns to exclude from scanning'
+    rule_overrides:
+      type: string
+      label: 'Static rule overrides: one "RULE_ID [PATH_PATTERN] SEVERITY" per line'
+    allowed_modules:
+      type: string
+      label: 'Development or risky modules allowed to be enabled, one machine name per line'
+    not_needed_modules:
+      type: string
+      label: 'Recommended modules the site does not use, one machine name per line'
+    accept_environment_overrides:
+      type: boolean
+      label: 'Accept configuration overridden only in this environment'
+    execution_timeout:
+      type: integer
+      label: 'Global execution timeout in seconds for external tools'
+    multipliers:
+      type: sequence
+      label: 'Score multipliers for each audit'
+      sequence:
+        type: integer
+        label: 'Audit multiplier'

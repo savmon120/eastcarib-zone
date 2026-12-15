@@ -1,0 +1,33 @@
+name: 'Audit - All'
+type: module
+description: 'Enables all production-ready audit submodules at once. Excludes code analysis modules (phpcs, phpstan, deprecations) which require external tools.'
+package: Audit
+core_version_requirement: ^10.3 || ^11 || ^12
+
+dependencies:
+  - audit:audit
+  - audit:audit_blocks
+  - audit:audit_cache
+  - audit:audit_config_checks
+  - audit:audit_cron
+  - audit:audit_database
+  - audit:audit_entity
+  - audit:audit_fields
+  - audit:audit_i18n
+  - audit:audit_images
+  - audit:audit_menu
+  - audit:audit_modules
+  - audit:audit_performance
+  - audit:audit_security
+  - audit:audit_seo
+  - audit:audit_status
+  - audit:audit_twig
+  - audit:audit_updates
+  - audit:audit_url
+  - audit:audit_views
+  - audit:audit_watchdog
+
+# Information added by Drupal.org packaging script on 2026-11-25
+version: '1.2.0'
+project: 'audit'
+datestamp: 1795607698

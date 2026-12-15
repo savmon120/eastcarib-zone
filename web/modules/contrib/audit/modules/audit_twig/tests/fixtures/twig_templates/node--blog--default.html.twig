@@ -1,0 +1,10 @@
+{#
+/**
+ * @file
+ * Test fixture: renders one field and the rest via the without filter.
+ */
+#}
+<article{{ attributes.addClass('node', 'node--blog') }}>
+  <div class="blog-image">{{ content.field_image }}</div>
+  {{ content|without('field_image') }}
+</article>

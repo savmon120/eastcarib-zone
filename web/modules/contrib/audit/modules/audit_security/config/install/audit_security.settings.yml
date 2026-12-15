@@ -1,0 +1,9 @@
+# Trusted roles configuration.
+# Roles listed here are considered trusted and will not be checked
+# for dangerous permissions.
+trusted_roles: []
+
+# Findings the site accepts on purpose. An accepted finding stays in the
+# report as acknowledged information and is left out of the score.
+# Allowed values: OPEN_REGISTRATION, ADMIN_USER_ACTIVE.
+accepted_findings: []

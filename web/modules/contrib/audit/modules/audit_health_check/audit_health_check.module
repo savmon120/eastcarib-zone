@@ -1,0 +1,31 @@
+<?php
+
+/**
+ * @file
+ * Legacy procedural hook shims for Drupal 10 and 11.0.
+ *
+ * The implementations live in src/Hook; every function here must carry
+ * #[LegacyHook] (enforced by ModuleFilesLegacyHookTest).
+ */
+
+declare(strict_types=1);
+
+use Drupal\audit_health_check\Hook\AuditHealthCheckHooks;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+
+/**
+ * Implements hook_help().
+ */
+#[LegacyHook]
+function audit_health_check_help(string $route_name): ?string {
+  return \Drupal::service(AuditHealthCheckHooks::class)->help($route_name);
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for audit_settings.
+ */
+#[LegacyHook]
+function audit_health_check_form_audit_settings_alter(array &$form, FormStateInterface $form_state): void {
+  \Drupal::service(AuditHealthCheckHooks::class)->formAuditSettingsAlter($form, $form_state);
+}

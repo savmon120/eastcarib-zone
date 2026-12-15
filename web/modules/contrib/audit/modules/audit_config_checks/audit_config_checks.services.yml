@@ -1,0 +1,14 @@
+services:
+  audit_config_checks.runner:
+    class: Drupal\audit_config_checks\Service\ConfigChecksRunner
+    arguments:
+      - '@config.factory'
+      - '@module_handler'
+      - '@string_translation'
+
+  Drupal\audit_config_checks\Hook\AuditConfigChecksHooks:
+    class: Drupal\audit_config_checks\Hook\AuditConfigChecksHooks
+    arguments:
+      - '@module_handler'
+      - '@config.factory'
+      - '@uuid'

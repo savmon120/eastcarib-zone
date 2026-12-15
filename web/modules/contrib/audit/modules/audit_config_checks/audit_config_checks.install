@@ -1,0 +1,43 @@
+<?php
+
+/**
+ * @file
+ * Install and uninstall hooks for the Audit Config Checks module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_uninstall().
+ *
+ * Removes the summary block from the Navigation bar. Navigation keeps its
+ * block layout when a providing module goes away, so without this cleanup an
+ * uninstall leaves an orphaned component behind and a later reinstall adds a
+ * duplicate next to it (the block is placed again on install).
+ */
+function audit_config_checks_uninstall(bool $is_syncing): void {
+  // Do not modify config during sync. Config should be already consolidated.
+  if ($is_syncing || !\Drupal::moduleHandler()->moduleExists('navigation')) {
+    return;
+  }
+
+  $config = \Drupal::configFactory()->getEditable('navigation.block_layout');
+  $sections = $config->get('sections');
+  if (!is_array($sections)) {
+    return;
+  }
+
+  $changed = FALSE;
+  foreach ($sections as $delta => $section) {
+    foreach ($section['components'] ?? [] as $uuid => $component) {
+      if (($component['configuration']['id'] ?? '') === 'audit_config_checks_summary') {
+        unset($sections[$delta]['components'][$uuid]);
+        $changed = TRUE;
+      }
+    }
+  }
+
+  if ($changed) {
+    $config->set('sections', $sections)->save();
+  }
+}

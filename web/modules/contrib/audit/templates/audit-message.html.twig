@@ -1,0 +1,21 @@
+{#
+/**
+ * @file
+ * Audit status message component.
+ *
+ * Variables:
+ * - message: Message text.
+ * - type: Message type (info, success, warning, error).
+ */
+#}
+{% set icons = {
+  'info': 'ℹ',
+  'success': '✓',
+  'warning': '⚠',
+  'error': '✗'
+} %}
+
+<div{{ create_attribute().addClass(['audit-message', 'audit-message--' ~ type|default('info')]) }} role="alert">
+  <span class="audit-message__icon" aria-hidden="true">{{ icons[type]|default(icons.info) }}</span>
+  <span class="audit-message__text">{{ message }}</span>
+</div>

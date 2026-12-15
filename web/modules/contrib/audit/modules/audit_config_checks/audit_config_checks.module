@@ -1,0 +1,38 @@
+<?php
+
+/**
+ * @file
+ * Legacy procedural hook shims for Drupal 10 and 11.0.
+ *
+ * The implementations live in src/Hook; every function here must carry
+ * #[LegacyHook] (enforced by ModuleFilesLegacyHookTest).
+ */
+
+declare(strict_types=1);
+
+use Drupal\audit_config_checks\Hook\AuditConfigChecksHooks;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+
+/**
+ * Implements hook_help().
+ */
+#[LegacyHook]
+function audit_config_checks_help(string $route_name): ?string {
+  return \Drupal::service(AuditConfigChecksHooks::class)->help($route_name);
+}
+
+/**
+ * Implements hook_block_alter().
+ */
+#[LegacyHook]
+function audit_config_checks_block_alter(array &$definitions): void {
+  \Drupal::service(AuditConfigChecksHooks::class)->blockAlter($definitions);
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+#[LegacyHook]
+function audit_config_checks_modules_installed(array $modules, bool $is_syncing): void {
+  \Drupal::service(AuditConfigChecksHooks::class)->modulesInstalled($modules, $is_syncing);
+}

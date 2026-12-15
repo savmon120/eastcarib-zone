@@ -1,0 +1,3 @@
+min_translation_percentage: 80
+check_multilingual_seo: true
+accept_core_hreflang: false

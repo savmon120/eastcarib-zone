@@ -1,0 +1,16 @@
+audit_fields.settings:
+  type: config_object
+  label: 'Audit Fields settings'
+  mapping:
+    max_fields_per_bundle:
+      type: integer
+      label: 'Maximum recommended fields per bundle'
+    max_view_modes:
+      type: integer
+      label: 'Maximum recommended view modes per bundle'
+    max_form_modes:
+      type: integer
+      label: 'Maximum recommended form modes per bundle'
+    ignored_fields:
+      type: string
+      label: 'Fields allowed to be hidden, one entity_type:bundle:field_name per line'

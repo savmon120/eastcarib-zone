@@ -1,0 +1,47 @@
+<?php
+
+/**
+ * @file
+ * Legacy procedural hook shims for Drupal 10 and 11.0.
+ *
+ * The implementations live in src/Hook; every function here must carry
+ * #[LegacyHook] (enforced by ModuleFilesLegacyHookTest).
+ */
+
+declare(strict_types=1);
+
+use Drupal\audit\Hook\AuditHooks;
+use Drupal\audit\Hook\AuditThemeHooks;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+
+/**
+ * Implements hook_cron().
+ */
+#[LegacyHook]
+function audit_cron(): void {
+  \Drupal::service(AuditHooks::class)->cron();
+}
+
+/**
+ * Implements hook_help().
+ */
+#[LegacyHook]
+function audit_help(string $route_name): ?string {
+  return \Drupal::service(AuditHooks::class)->help($route_name);
+}
+
+/**
+ * Implements hook_menu_local_tasks_alter().
+ */
+#[LegacyHook]
+function audit_menu_local_tasks_alter(array &$data, ?string $route_name): void {
+  \Drupal::service(AuditHooks::class)->menuLocalTasksAlter($data, $route_name);
+}
+
+/**
+ * Implements hook_theme().
+ */
+#[LegacyHook]
+function audit_theme(): array {
+  return \Drupal::service(AuditThemeHooks::class)->theme();
+}

@@ -1,0 +1,7 @@
+audit_performance.settings:
+  type: config_object
+  label: 'Audit Performance settings'
+  mapping:
+    recommended_cache_max_age:
+      type: integer
+      label: 'Recommended page cache max-age in seconds'

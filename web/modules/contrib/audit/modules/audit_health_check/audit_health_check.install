@@ -1,0 +1,59 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for the Audit Health Check module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Component\Utility\Crypt;
+
+/**
+ * Implements hook_install().
+ *
+ * Generates the secret, so the endpoint cannot be found by guessing its URL.
+ */
+function audit_health_check_install(bool $is_syncing): void {
+  // Synced configuration already carries its own secret.
+  if ($is_syncing) {
+    return;
+  }
+  $config = \Drupal::configFactory()->getEditable('audit_health_check.settings');
+  if ((string) $config->get('secret') === '') {
+    $config->set('secret', Crypt::randomBytesBase64(24))->save();
+  }
+}
+
+/**
+ * Adds the database, cron, files and cache checks, and requires a secret.
+ */
+function audit_health_check_update_10001(): string {
+  $config = \Drupal::configFactory()->getEditable('audit_health_check.settings');
+  foreach (['check_database' => TRUE, 'cron_max_age' => 24, 'check_files' => TRUE, 'check_cache' => TRUE] as $key => $default) {
+    if ($config->get($key) === NULL) {
+      $config->set($key, $default);
+    }
+  }
+  // The endpoint is never public any more: an empty secret now disables it.
+  if ((string) $config->get('secret') === '') {
+    $config->set('secret', Crypt::randomBytesBase64(24));
+  }
+  $config->save();
+  return 'Added the database, cron, files and cache checks to the health check endpoint.';
+}
+
+/**
+ * Adds the options to show the generation time and the per-check lines.
+ */
+function audit_health_check_update_10002(): string {
+  $config = \Drupal::configFactory()->getEditable('audit_health_check.settings');
+  if ($config->get('show_time') === NULL) {
+    $config->set('show_time', TRUE);
+  }
+  if ($config->get('show_details') === NULL) {
+    $config->set('show_details', FALSE);
+  }
+  $config->save();
+  return 'The health check now shows the generation time, and the result of every check only when enabled in its settings.';
+}

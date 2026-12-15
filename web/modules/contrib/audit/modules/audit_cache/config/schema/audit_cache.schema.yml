@@ -1,0 +1,19 @@
+audit_cache.settings:
+  type: config_object
+  label: 'Audit Cache settings'
+  mapping:
+    ignore_bin_analysis:
+      type: boolean
+      label: 'Ignore cache bin analysis'
+    ignore_backend_analysis:
+      type: boolean
+      label: 'Ignore cache backend analysis'
+    ignore_fast_backend_warnings:
+      type: boolean
+      label: 'Accept the database cache backend (no Redis/Memcache)'
+    ignore_tag_analysis:
+      type: boolean
+      label: 'Ignore cache tag analysis'
+    ignore_tag_invalidation_analysis:
+      type: boolean
+      label: 'Ignore cache tag invalidation analysis'

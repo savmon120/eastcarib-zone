@@ -1,0 +1,32 @@
+{#
+/**
+ * @file
+ * Audit code block component with line numbers and highlighting.
+ *
+ * Variables:
+ * - lines: Array of line objects with:
+ *   - number: Line number.
+ *   - content: Line content.
+ *   - is_highlight: Whether this line is highlighted.
+ * - highlight_line: Line number to highlight (alternative to is_highlight).
+ * - severity: Highlight severity (error, warning, notice).
+ * - language: Optional language for syntax highlighting class.
+ */
+#}
+{% set code_classes = ['audit-code'] %}
+{% if language %}
+  {% set code_classes = code_classes|merge(['audit-code--' ~ language]) %}
+{% endif %}
+<div{{ create_attribute().addClass(code_classes) }}>
+  {# The lines are block elements: a newline between them would show as an empty line inside the pre. #}
+  <pre class="audit-code__pre"><code class="audit-code__content">
+    {%- for line in lines -%}
+      {%- set is_hl = line.is_highlight|default(line.number == highlight_line) -%}
+      {%- set line_classes = ['audit-code__line'] -%}
+      {%- if is_hl -%}
+        {%- set line_classes = line_classes|merge(['audit-code__line--highlight', 'audit-code__line--' ~ (severity|default('error'))]) -%}
+      {%- endif -%}
+      <span{{ create_attribute().addClass(line_classes) }}><span class="audit-code__number">{{ '%4d'|format(line.number) }}</span><span class="audit-code__marker">{{ is_hl ? '→' : ' ' }}</span><span class="audit-code__text">{{ line.content }}</span></span>
+    {%- endfor -%}
+  </code></pre>
+</div>

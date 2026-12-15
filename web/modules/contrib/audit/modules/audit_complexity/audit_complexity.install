@@ -1,0 +1,89 @@
+<?php
+
+/**
+ * @file
+ * Install, update, and uninstall functions for the Audit Complexity module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Add the maintainability index and extra anti-pattern settings.
+ */
+function audit_complexity_update_10001(): string {
+  $config = \Drupal::configFactory()->getEditable('audit_complexity.settings');
+  if ($config->isNew()) {
+    return (string) t('No audit_complexity.settings configuration to update.');
+  }
+  // Defaults match the fallbacks previously hard-coded in the analyzer, so
+  // the analysis results do not change. Values already present are kept.
+  $defaults = [
+    'mi_warning_threshold' => 65,
+    'mi_error_threshold' => 40,
+    'detect_magic_render_keys' => TRUE,
+    'detect_global_variables' => TRUE,
+    'detect_error_suppression' => TRUE,
+  ];
+  $added = [];
+  foreach ($defaults as $key => $value) {
+    if ($config->get($key) === NULL) {
+      $config->set($key, $value);
+      $added[] = $key;
+    }
+  }
+  if ($added === []) {
+    return (string) t('All audit_complexity.settings values are already present.');
+  }
+  $config->save();
+
+  return (string) t('Added default values to audit_complexity.settings: @keys.', [
+    '@keys' => implode(', ', $added),
+  ]);
+}
+
+/**
+ * Move the maintainability index thresholds to the Halstead-based defaults.
+ *
+ * The index now uses the Halstead volume, so the old defaults (65 / 40, taken
+ * from the unnormalized 0-171 scale) no longer fit. Only values that still
+ * hold an old default are changed; customized values are kept.
+ */
+function audit_complexity_update_10002(): string {
+  $config = \Drupal::configFactory()->getEditable('audit_complexity.settings');
+  if ($config->isNew()) {
+    return (string) t('No audit_complexity.settings configuration to update.');
+  }
+  $moves = [
+    'mi_warning_threshold' => [65, 40],
+    'mi_error_threshold' => [40, 20],
+  ];
+  $changed = [];
+  foreach ($moves as $key => [$old, $new]) {
+    $value = $config->get($key);
+    if ($value !== NULL && (int) $value === $old) {
+      $config->set($key, $new);
+      $changed[] = $key;
+    }
+  }
+  if ($changed === []) {
+    return (string) t('The maintainability index thresholds are customized or already updated; nothing changed.');
+  }
+  $config->save();
+
+  return (string) t('Updated the maintainability index thresholds to the new defaults: @keys.', [
+    '@keys' => implode(', ', $changed),
+  ]);
+}
+
+/**
+ * Remove the include_tests setting; audit.settings exclude patterns decide.
+ */
+function audit_complexity_update_10003(): string {
+  $config = \Drupal::configFactory()->getEditable('audit_complexity.settings');
+  if ($config->isNew() || $config->get('include_tests') === NULL) {
+    return (string) t('No include_tests setting to remove from audit_complexity.settings.');
+  }
+  $config->clear('include_tests')->save();
+
+  return (string) t('Removed the include_tests setting from audit_complexity.settings; the exclude patterns in the main audit settings decide which files are analyzed.');
+}

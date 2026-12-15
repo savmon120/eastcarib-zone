@@ -1,0 +1,19 @@
+{
+    "totals": {
+        "changed_files": 1,
+        "errors": 0
+    },
+    "file_diffs": [
+        {
+            "file": "web/modules/custom/audit_dep_fixture/audit_dep_fixture.module",
+            "diff": "--- Original\n+++ New\n@@ -11,9 +11,9 @@\n  * Uses deprecated Drupal and PHP APIs on purpose.\n  */\n function audit_dep_fixture_test(array $element, array $variables): string {\n-  hide($element);\n+  $element['#printed'] = true;\n   template_preprocess_select($variables);\n   $a = utf8_encode('a');\n   $b = strftime('%Y');\n-  return $a . $b . REQUEST_TIME;\n+  return $a . $b . \\Drupal::time()->getRequestTime();\n }\n",
+            "applied_rectors": [
+                "DrupalRector\\Drupal10\\Rector\\Deprecation\\ReplaceRequestTimeConstantRector",
+                "DrupalRector\\Drupal11\\Rector\\Deprecation\\ReplaceHideShowWithPrintedRector"
+            ]
+        }
+    ],
+    "changed_files": [
+        "web/modules/custom/audit_dep_fixture/audit_dep_fixture.module"
+    ]
+}
