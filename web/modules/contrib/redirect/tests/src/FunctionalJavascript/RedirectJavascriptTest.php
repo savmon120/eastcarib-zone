@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect\FunctionalJavascript;
 
+use Drupal\Core\Language\LanguageInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\Url;
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 
@@ -12,6 +15,8 @@ use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
  *
  * @group redirect
  */
+#[Group('redirect')]
+#[RunTestsInSeparateProcesses]
 class RedirectJavascriptTest extends WebDriverTestBase {
 
   /**
@@ -27,13 +32,6 @@ class RedirectJavascriptTest extends WebDriverTestBase {
    * @var \Drupal\redirect\RedirectRepository
    */
   protected $repository;
-
-  /**
-   * The Sql content entity storage.
-   *
-   * @var \Drupal\Core\Entity\Sql\SqlContentEntityStorage
-   */
-  protected $storage;
 
   /**
    * {@inheritdoc}
@@ -66,13 +64,20 @@ class RedirectJavascriptTest extends WebDriverTestBase {
 
     $this->repository = \Drupal::service('redirect.repository');
 
-    $this->storage = $this->container->get('entity_type.manager')->getStorage('redirect');
   }
 
   /**
    * Test the redirect UI.
    */
   public function testRedirectUI() {
+
+    $node = $this->drupalCreateNode([
+      'type' => 'article',
+      'langcode' => LanguageInterface::LANGCODE_NOT_SPECIFIED,
+    ]);
+    $node->save();
+    $redirect_path = '/' . $node->toUrl()->getInternalPath();
+
     $this->drupalLogin($this->adminUser);
 
     // Test populating the redirect form with predefined values.
@@ -81,24 +86,24 @@ class RedirectJavascriptTest extends WebDriverTestBase {
         'query' => [
           'source' => 'non-existing',
           'source_query' => ['key' => 'val', 'key1' => 'val1'],
-          'redirect' => 'node',
+          'redirect' => $redirect_path,
           'redirect_options' => ['query' => ['key' => 'val', 'key1' => 'val1']],
         ],
       ]
     );
     $this->assertSession()->fieldValueEquals('redirect_source[0][path]', 'non-existing?key=val&key1=val1');
-    $this->assertSession()->fieldValueEquals('redirect_redirect[0][uri]', '/node?key=val&key1=val1');
+    $this->assertSession()->fieldValueEquals('redirect_redirect[0][uri]', $redirect_path . '?key=val&key1=val1');
 
     $this->drupalGet('admin/config/search/redirect/add');
     $page = $this->getSession()->getPage();
     $page->fillField('redirect_source[0][path]', 'non-existing');
-    $page->fillField('redirect_redirect[0][uri]', '/node');
+    $page->fillField('redirect_redirect[0][uri]', $redirect_path);
     $this->submitForm([], 'Save');
 
     // Try to find the redirect we just created.
     $redirect = $this->repository->findMatchingRedirect('non-existing');
     $this->assertEquals(Url::fromUri('base:non-existing')->toString(), $redirect->getSourceUrl());
-    $this->assertEquals(Url::fromUri('base:node')->toString(), $redirect->getRedirectUrl()->toString());
+    $this->assertEquals($node->toUrl()->toString(), $redirect->getRedirectUrl()->toString());
 
     // After adding the redirect we should end up in the list. Check if the
     // redirect is listed.
@@ -109,7 +114,7 @@ class RedirectJavascriptTest extends WebDriverTestBase {
     // Test the edit form and update action.
     $this->clickLink('Edit');
     $this->assertSession()->fieldValueEquals('redirect_source[0][path]', 'non-existing');
-    $this->assertSession()->fieldValueEquals('redirect_redirect[0][uri]', '/node');
+    $this->assertSession()->fieldValueEquals('redirect_redirect[0][uri]', $redirect_path);
     $this->assertSession()->fieldValueEquals('status_code', $redirect->getStatusCode());
 
     // Append a query string to see if we handle query data properly.
@@ -126,7 +131,7 @@ class RedirectJavascriptTest extends WebDriverTestBase {
     // The path field should not contain the query string and therefore we
     // should be able to load the redirect using only the url part without
     // query.
-    $this->storage->resetCache();
+    $this->container->get('entity_type.manager')->getStorage('redirect')->resetCache();
     $redirects = $this->repository->findBySourcePath('non-existing');
     $redirect = array_shift($redirects);
     $this->assertEquals(Url::fromUri('base:non-existing', ['query' => ['key' => 'value']])->toString(), $redirect->getSourceUrl());
@@ -135,11 +140,11 @@ class RedirectJavascriptTest extends WebDriverTestBase {
     // The hint about a valid path.
     $this->drupalGet('admin/config/search/redirect/add');
     $this->submitForm([
-      'redirect_source[0][path]' => 'node',
+      'redirect_source[0][path]' => ltrim($redirect_path, '/'),
       'redirect_redirect[0][uri]' => '<front>',
     ], 'Save');
     $this->assertSession()->responseContains(
-      'The source path <em class="placeholder">node</em> appears to be a valid path. It is preferred to <a href="' . Url::fromRoute('entity.path_alias.add_form')->toString() . '">create URL aliases</a> for existing paths rather than redirects.',
+      'The source path <em class="placeholder">' . ltrim($redirect_path, '/') . '</em> appears to be a valid path. It is preferred to <a href="' . Url::fromRoute('entity.path_alias.add_form')->toString() . '">create URL aliases</a> for existing paths rather than redirects.',
     );
 
     // Change the path and ensure the warning still occurs.
@@ -158,7 +163,7 @@ class RedirectJavascriptTest extends WebDriverTestBase {
     $this->drupalGet('admin/config/search/redirect/add');
     $page = $this->getSession()->getPage();
     $page->fillField('redirect_source[0][path]', 'non-existing?key=value');
-    $page->fillField('redirect_redirect[0][uri]', '/node');
+    $page->fillField('redirect_redirect[0][uri]', $redirect_path);
     $this->submitForm([], 'Save');
     $this->assertSession()->responseContains(
       'The source path <em class="placeholder">non-existing?key=value</em> is already being redirected. Do you want to <a href="' . $redirect->toUrl('edit-form')->toString() . '">edit the existing redirect</a>?'
@@ -167,8 +172,8 @@ class RedirectJavascriptTest extends WebDriverTestBase {
     // Redirecting to itself.
     $this->drupalGet('admin/config/search/redirect/add');
     $page = $this->getSession()->getPage();
-    $page->fillField('redirect_source[0][path]', 'node');
-    $page->fillField('redirect_redirect[0][uri]', '/node');
+    $page->fillField('redirect_source[0][path]', ltrim($redirect_path, '/'));
+    $page->fillField('redirect_redirect[0][uri]', $redirect_path);
     $this->submitForm([], 'Save');
     $this->assertSession()->responseContains('You are attempting to redirect the page to itself. This will result in an infinite loop.');
 
@@ -176,7 +181,7 @@ class RedirectJavascriptTest extends WebDriverTestBase {
     $this->drupalGet('admin/config/search/redirect/add');
     $page = $this->getSession()->getPage();
     $page->fillField('redirect_source[0][path]', '<front>');
-    $page->fillField('redirect_redirect[0][uri]', '/node');
+    $page->fillField('redirect_redirect[0][uri]', $redirect_path);
     $this->submitForm([], 'Save');
     $this->assertSession()->responseContains('It is not allowed to create a redirect from the front page.');
 
@@ -184,7 +189,7 @@ class RedirectJavascriptTest extends WebDriverTestBase {
     $this->drupalGet('admin/config/search/redirect/add');
     $page = $this->getSession()->getPage();
     $page->fillField('redirect_source[0][path]', 'page-to-redirect#content');
-    $page->fillField('redirect_redirect[0][uri]', '/node');
+    $page->fillField('redirect_redirect[0][uri]', $redirect_path);
     $this->submitForm([], 'Save');
     $this->assertSession()->responseContains('The anchor fragments are not allowed.');
 
@@ -192,7 +197,7 @@ class RedirectJavascriptTest extends WebDriverTestBase {
     $this->drupalGet('admin/config/search/redirect/add');
     $page = $this->getSession()->getPage();
     $page->fillField('redirect_source[0][path]', '/page-to-redirect');
-    $page->fillField('redirect_redirect[0][uri]', '/node');
+    $page->fillField('redirect_redirect[0][uri]', $redirect_path);
     // Wait on ajax is unpredictable, wait for one second.
     $this->submitForm([], 'Save');
     $this->assertSession()->responseContains('The url to redirect from should not start with a forward slash (/).');
@@ -202,7 +207,7 @@ class RedirectJavascriptTest extends WebDriverTestBase {
     $this->drupalGet('admin/config/search/redirect/add');
     $page = $this->getSession()->getPage();
     $page->fillField('redirect_source[0][path]', 'test27');
-    $page->fillField('redirect_redirect[0][uri]', '/node');
+    $page->fillField('redirect_redirect[0][uri]', $redirect_path);
     $this->submitForm([], 'Save');
 
     // Filter with non existing value.
@@ -262,7 +267,7 @@ class RedirectJavascriptTest extends WebDriverTestBase {
       $this->assertSession()->assertWaitOnAjaxRequest();
     }
     $this->assertSession()->responseContains(
-      'Are you sure you want to delete the URL redirect from ' . Url::fromUri('base:non-existing', ['query' => ['key' => 'value']])->toString() . ' to ' . Url::fromUri('base:node')->toString() . '?'
+      'Are you sure you want to delete the URL redirect from ' . Url::fromUri('base:non-existing', ['query' => ['key' => 'value']])->toString() . ' to ' . $node->toUrl()->toString() . '?'
     );
     if (version_compare(\Drupal::VERSION, '11.1', '>=')) {
       $this->assertSession()->elementExists('css', '.ui-dialog-buttonset')->findButton('Delete')->press();

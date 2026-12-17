@@ -37,7 +37,7 @@ class UniqueHashValidator extends ConstraintValidator implements ContainerInject
   /**
    * {@inheritdoc}
    */
-  public function validate($redirect, Constraint $constraint) {
+  public function validate(mixed $redirect, Constraint $constraint): void {
     if (!$redirect instanceof Redirect) {
       throw new \InvalidArgumentException(
         'The "RedirectUniqueHash" constraint can only be used on redirect entities.',

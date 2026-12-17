@@ -5,6 +5,7 @@
  * Update hooks for the Redirect module.
  */
 
+use Drupal\Component\Serialization\Yaml;
 use Drupal\Core\Config\FileStorage;
 use Drupal\Core\Config\InstallStorage;
 use Drupal\Core\Database\Database;
@@ -14,7 +15,6 @@ use Drupal\redirect\Entity\Redirect;
 use Drupal\system\Entity\Action;
 use Drupal\user\Entity\Role;
 use Drupal\views\Entity\View;
-use Symfony\Component\Yaml\Yaml;
 
 /**
  * Rehash redirects to account for case insensitivity.
@@ -146,8 +146,8 @@ function redirect_update_8103() {
   // Only create if the redirect view doesn't exist and views is enabled.
   if (!View::load('redirect') && \Drupal::moduleHandler()->moduleExists('views')) {
     $config_path = \Drupal::service('extension.list.module')->getPath('redirect') . '/config/install/views.view.redirect.yml';
-    $data = Yaml::parse(file_get_contents($config_path));
-    \Drupal::configFactory()->getEditable('views.view.redirect')->setData($data)->save(TRUE);
+    $data = Yaml::decode(file_get_contents($config_path));
+    \Drupal::configFactory()->getEditable('views.view.redirect')->setData($data)->save();
     $message = 'The new redirect view has been created.';
   }
   else {
@@ -170,7 +170,6 @@ function redirect_update_8104() {
     $entity_type_manager
       ->getStorage('action')
       ->create($storage->read('system.action.redirect_delete_action'))
-      ->trustData()
       ->save();
   }
 }

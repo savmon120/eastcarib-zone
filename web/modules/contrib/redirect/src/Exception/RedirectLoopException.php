@@ -32,7 +32,10 @@ class RedirectLoopException extends \RuntimeException {
    *   The redirect ID that is involved in a loop.
    */
   public function __construct($path, $rid) {
-    $message = new FormattableMarkup('Redirect loop identified at %path for redirect %rid', ['%path' => $path, '%rid' => $rid]);
+    $message = new FormattableMarkup('Redirect loop identified at %path for redirect %rid', [
+      '%path' => $path,
+      '%rid' => $rid,
+    ]);
     $this->path = $path;
     $this->rid = $rid;
     parent::__construct($message);

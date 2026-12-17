@@ -35,7 +35,7 @@ class RedirectSourceFormatter extends FormatterBase {
     foreach ($items as $delta => $item) {
       assert($item instanceof RedirectSourceItem);
       $elements[$delta] = [
-        '#markup' => urldecode($item->getUrl()->toString()),
+        '#plain_text' => urldecode($item->getUrl()->toString()),
       ];
     }
 

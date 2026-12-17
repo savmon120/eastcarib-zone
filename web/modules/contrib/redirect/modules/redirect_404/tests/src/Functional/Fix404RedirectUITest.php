@@ -4,20 +4,33 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect_404\Functional;
 
+use Drupal\Core\Language\LanguageInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Url;
+use Drupal\redirect\Entity\Redirect;
 
 /**
  * UI tests for redirect_404 module.
  *
  * @group redirect_404
  */
+#[Group('redirect_404')]
+#[RunTestsInSeparateProcesses]
 class Fix404RedirectUITest extends Redirect404TestBase {
 
   /**
    * Tests the fix 404 pages workflow.
    */
   public function testFix404Pages() {
+    $node = $this->drupalCreateNode([
+      'type' => 'article',
+      'langcode' => LanguageInterface::LANGCODE_NOT_SPECIFIED,
+    ]);
+    $node->save();
+    $source_path = '/' . $node->toUrl()->getInternalPath();
+
     // Visit a non existing page to have the 404 redirect_error entry.
     $this->drupalGet('non-existing0');
 
@@ -35,17 +48,17 @@ class Fix404RedirectUITest extends Redirect404TestBase {
       'source' => 'non-existing0',
     ];
     $parsed_url = UrlHelper::parse($this->getUrl());
-    $this->assertEquals($parsed_url['path'], Url::fromRoute('redirect.add')->setAbsolute()->toString());
+    $this->assertEquals($parsed_url['path'], Url::fromRoute('entity.redirect.add_form')->setAbsolute()->toString());
     $this->assertEquals($parsed_url['query'], $expected_query);
     $this->assertSession()->fieldValueEquals('redirect_source[0][path]', 'non-existing0');
     // Save the redirect.
-    $edit = ['redirect_redirect[0][uri]' => '/node'];
+    $edit = ['redirect_redirect[0][uri]' => $source_path];
     $this->submitForm($edit, 'Save');
     $this->assertSession()->addressEquals('admin/config/search/redirect/404');
     $this->assertSession()->pageTextContains('There are no 404 errors to fix.');
     // Check if the redirect works as expected.
     $this->drupalGet('non-existing0');
-    $this->assertSession()->addressEquals('node');
+    $this->assertSession()->addressEquals($source_path);
 
     // Test removing a redirect assignment, visit again the non existing page.
     $this->drupalGet('admin/config/search/redirect');
@@ -106,7 +119,7 @@ class Fix404RedirectUITest extends Redirect404TestBase {
       'destination' => $destination,
     ];
     $parsed_url = UrlHelper::parse($this->getUrl());
-    $this->assertEquals($parsed_url['path'], Url::fromRoute('redirect.add')->setAbsolute()->toString());
+    $this->assertEquals($parsed_url['path'], Url::fromRoute('entity.redirect.add_form')->setAbsolute()->toString());
     $this->assertEquals($parsed_url['query'], $expected_query);
     $this->assertSession()->fieldValueEquals('redirect_source[0][path]', 'non-existing2');
     $this->submitForm($edit, 'Save');
@@ -119,6 +132,29 @@ class Fix404RedirectUITest extends Redirect404TestBase {
     // Check if the redirect works as expected.
     $this->drupalGet('admin/config/search/redirect');
     $this->assertSession()->pageTextContains('non-existing2');
+  }
+
+  /**
+   * Tests fixing a 404 for a path with an encoded plus sign.
+   */
+  public function testFix404EncodedPath() {
+    $node = $this->drupalCreateNode([
+      'type' => 'article',
+      'langcode' => LanguageInterface::LANGCODE_NOT_SPECIFIED,
+    ]);
+    $this->drupalGet($this->baseUrl . '/a%2Bb');
+
+    $this->drupalGet('admin/config/search/redirect/404');
+    $this->assertSession()->pageTextContains('a+b');
+    $this->clickLink('Add redirect');
+    $this->assertSession()->fieldValueEquals('redirect_source[0][path]', 'a+b');
+
+    $this->submitForm(['redirect_redirect[0][uri]' => '/node/' . $node->id()], 'Save');
+    $redirects = Redirect::loadMultiple();
+    $this->assertCount(1, $redirects);
+    $redirect = reset($redirects);
+    $this->assertInstanceOf(Redirect::class, $redirect);
+    $this->assertEquals('a+b', $redirect->getSource()['path']);
   }
 
   /**

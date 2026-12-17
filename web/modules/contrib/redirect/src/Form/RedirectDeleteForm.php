@@ -17,7 +17,10 @@ class RedirectDeleteForm extends ContentEntityConfirmFormBase {
    */
   public function getQuestion() {
     assert($this->entity instanceof Redirect);
-    return $this->t('Are you sure you want to delete the URL redirect from %source to %redirect?', ['%source' => $this->entity->getSourceUrl(), '%redirect' => $this->entity->getRedirectUrl()->toString()]);
+    return $this->t('Are you sure you want to delete the URL redirect from %source to %redirect?', [
+      '%source' => $this->entity->getSourceUrl(),
+      '%redirect' => $this->entity->getRedirectUrl()->toString(),
+    ]);
   }
 
   /**

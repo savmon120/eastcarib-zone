@@ -51,13 +51,18 @@ include:
 variables:
   OPT_IN_TEST_PREVIOUS_MINOR: 1
   OPT_IN_TEST_PREVIOUS_MAJOR: 1
+  OPT_IN_TEST_NEXT_MINOR: 1
+  OPT_IN_TEST_NEXT_MAJOR: 1
+  OPT_IN_TEST_MAX_PHP: 1
   _PHPUNIT_CONCURRENT: 1
+  _RUNTESTS_EXTRA: '--suppress-deprecations'
 
-# Test on the supported branch rather than the tagged version as
-# \Drupal\Tests\redirect\Functional\GlobalRedirectTest does not pass on 11.3.2.
-composer:
-  variables:
-    DRUPAL_CORE: $CORE_SUPPORTED
+# If next major or minor are run, then they should fail.
+phpunit (next major):
+  allow_failure: false
+phpunit (next minor):
+  allow_failure: false
+
 cspell:
   allow_failure: false
 eslint:
@@ -69,9 +74,17 @@ phpcs:
   allow_failure: false
 phpstan:
   allow_failure: false
-phpstan (previous major):
-  rules:
-    # We are only interested in PHPStan on the current version.
-    - when: never
 stylelint:
   allow_failure: false
+
+# We are only interested in PHPStan on the current version.
+phpstan (previous major):
+  rules:
+    - when: never
+phpstan (next minor):
+  rules:
+    - when: never
+phpstan (next major):
+  rules:
+    - when: never
+

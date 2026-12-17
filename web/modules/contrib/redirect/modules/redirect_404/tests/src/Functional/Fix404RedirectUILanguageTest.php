@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect_404\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Language\LanguageInterface;
 use Drupal\Core\Url;
@@ -18,6 +20,8 @@ use Drupal\Tests\redirect\Functional\AssertRedirectTrait;
  *
  * @group redirect_404
  */
+#[Group('redirect_404')]
+#[RunTestsInSeparateProcesses]
 class Fix404RedirectUILanguageTest extends Redirect404TestBase {
 
   use AssertRedirectTrait;
@@ -97,17 +101,17 @@ class Fix404RedirectUILanguageTest extends Redirect404TestBase {
       'source' => 'testing',
     ];
     $parsed_url = UrlHelper::parse($this->getUrl());
-    $this->assertEquals($parsed_url['path'], Url::fromRoute('redirect.add')->setAbsolute()->toString());
+    $this->assertEquals($parsed_url['path'], Url::fromRoute('entity.redirect.add_form')->setAbsolute()->toString());
     $this->assertEquals($parsed_url['query'], $expected_query);
     $this->assertSession()->fieldValueEquals('redirect_source[0][path]', 'testing');
     $this->assertSession()->optionExists('edit-language-0-value', 'fr');
     // Save the redirect.
-    $edit = ['redirect_redirect[0][uri]' => '/node'];
+    $edit = ['redirect_redirect[0][uri]' => '<front>'];
     $this->submitForm($edit, 'Save');
     $this->assertSession()->addressEquals('admin/config/search/redirect/404');
     $this->assertSession()->pageTextContains('There are no 404 errors to fix.');
     // Check if the redirect works as expected.
-    $this->assertRedirect('fr/testing', 'fr/node', 301);
+    $this->assertRedirect('fr/testing', 'fr', 301);
 
     // Test removing a redirect assignment, visit again the non existing page.
     $this->drupalGet('admin/config/search/redirect');
@@ -138,7 +142,7 @@ class Fix404RedirectUILanguageTest extends Redirect404TestBase {
     $this->drupalGet('admin/config/search/redirect');
     $this->assertLanguageInTableBody('Spanish');
     // Check if the redirect works as expected.
-    $this->assertRedirect('es/testing', 'es/node', 301);
+    $this->assertRedirect('es/testing', 'es', 301);
 
     // Visit multiple non existing pages to test the Redirect 404 View.
     $this->drupalGet('testing1');
@@ -186,7 +190,7 @@ class Fix404RedirectUILanguageTest extends Redirect404TestBase {
       'source' => 'testing1',
     ];
     $parsed_url = UrlHelper::parse($this->getUrl());
-    $this->assertEquals($parsed_url['path'], Url::fromRoute('redirect.add')->setAbsolute()->toString());
+    $this->assertEquals($parsed_url['path'], Url::fromRoute('entity.redirect.add_form')->setAbsolute()->toString());
     $this->assertEquals($parsed_url['query'], $expected_query);
     $this->assertSession()->fieldValueEquals('redirect_source[0][path]', 'testing1');
     $this->assertSession()->optionExists('edit-language-0-value', 'en');

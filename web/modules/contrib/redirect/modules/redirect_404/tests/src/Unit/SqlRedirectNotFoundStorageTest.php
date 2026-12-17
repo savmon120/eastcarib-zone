@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect_404\Unit;
 
+use PHPUnit\Framework\Attributes\Group;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Language\LanguageInterface;
@@ -15,6 +16,7 @@ use Drupal\Tests\UnitTestCase;
  *
  * @group redirect_404
  */
+#[Group('redirect_404')]
 class SqlRedirectNotFoundStorageTest extends UnitTestCase {
 
   /**
@@ -44,7 +46,7 @@ class SqlRedirectNotFoundStorageTest extends UnitTestCase {
   protected function setUp(): void {
     parent::setUp();
     $this->database = $this->createMock(Connection::class);
-    $this->time = $this->createMock(TimeInterface::class);
+    $this->time = $this->createStub(TimeInterface::class);
   }
 
   /**
@@ -79,9 +81,9 @@ class SqlRedirectNotFoundStorageTest extends UnitTestCase {
       ]
     );
     $storage = new SqlRedirectNotFoundStorage($this->database, $this->configFactory, $this->time);
-    $storage->purgeOldRequests();
     $this->database->expects($this->never())
       ->method('select');
+    $storage->purgeOldRequests();
   }
 
 }

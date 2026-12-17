@@ -4,3 +4,7 @@ services:
     arguments: ['@config.factory', '@redirect.checker', '@path.matcher']
     tags:
       - { name: event_subscriber }
+
+  Drupal\redirect_domain\Hook\RedirectDomainHooks:
+    class: Drupal\redirect_domain\Hook\RedirectDomainHooks
+    autowire: true

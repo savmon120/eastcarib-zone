@@ -105,6 +105,7 @@ class RedirectRepository {
     // that don't have any redirects on common prefixes such as /node or
     // /admin.
     if ($this->prefixList && !$this->prefixList->hasRedirectsWithPrefix($source_path)) {
+      $this->foundRedirects = [];
       return NULL;
     }
 
@@ -140,6 +141,7 @@ class RedirectRepository {
       // The redirect could be found by the direct db query in ::findByHash(),
       // but other modules (e.g. Trash) might prevent it from being loaded.
       if (!$redirect instanceof Redirect) {
+        $this->foundRedirects = [];
         return NULL;
       }
       $this->foundRedirects[] = $rid;
@@ -211,18 +213,23 @@ class RedirectRepository {
    *
    * @param string[] $destination_uri
    *   List of destination URIs, for example ['internal:/node/123'].
+   * @param int|null $limit
+   *   (optional) The maximum number of redirects to return, ordered by ID.
+   *   Defaults to NULL, which returns all of them.
    *
    * @return \Drupal\redirect\Entity\Redirect[]
    *   Array of redirect entities.
    */
-  public function findByDestinationUri(array $destination_uri) {
+  public function findByDestinationUri(array $destination_uri, ?int $limit = NULL) {
     $storage = $this->manager->getStorage('redirect');
-    $ids = $storage->getQuery()
+    $query = $storage->getQuery()
       ->accessCheck(TRUE)
       ->condition('redirect_redirect.uri', $destination_uri, 'IN')
-      ->condition('enabled', 1)
-      ->execute();
-    return $storage->loadMultiple($ids);
+      ->condition('enabled', 1);
+    if ($limit !== NULL) {
+      $query->sort('rid')->range(0, $limit);
+    }
+    return $storage->loadMultiple($query->execute());
   }
 
   /**
@@ -249,6 +256,52 @@ class RedirectRepository {
    */
   public function loadMultiple(?array $redirect_ids = NULL) {
     return $this->manager->getStorage('redirect')->loadMultiple($redirect_ids);
+  }
+
+  /**
+   * Delete any redirects associated with a path or any of its sub-paths.
+   *
+   * Given a source like 'node/1' this function will delete any redirects that
+   * have that specific source or any sources that match 'node/1/%'.
+   *
+   * @param string $path
+   *   An string with an internal Drupal path.
+   * @param string|null $langcode
+   *   (optional) If specified, limits deletion to redirects for the given
+   *   language and redirects that are not language specific. Defaults to all
+   *   languages.
+   * @param bool $match_subpaths_and_redirect
+   *   (optional) Whether redirects with a destination to the given path and
+   *   sub-paths should also be deleted.
+   *
+   * @ingroup redirect_api
+   */
+  public function deleteByPath(string $path, ?string $langcode = NULL, bool $match_subpaths_and_redirect = TRUE): void {
+    $path = ltrim($path, '/');
+    $query = $this->connection->select('redirect');
+    $query->addField('redirect', 'rid');
+    $query_or = $this->connection->condition('OR');
+    $query_or->condition('redirect_source__path', $this->connection->escapeLike($path), 'LIKE');
+    if ($match_subpaths_and_redirect) {
+      $query_or->condition('redirect_source__path', $this->connection->escapeLike($path . '/') . '%', 'LIKE');
+      $query_or->condition('redirect_redirect__uri', $this->connection->escapeLike($path), 'LIKE');
+      $query_or->condition('redirect_redirect__uri', $this->connection->escapeLike($path . '/') . '%', 'LIKE');
+    }
+
+    if ($langcode) {
+      // Redirects that are not language specific are found for requests in any
+      // language, see ::findMatchingRedirect().
+      $query->condition('language', array_unique([$langcode, Language::LANGCODE_NOT_SPECIFIED]), 'IN');
+    }
+
+    $query->condition($query_or);
+    $rids = $query->execute()->fetchCol();
+
+    if ($rids) {
+      foreach ($this->loadMultiple($rids) as $redirect) {
+        $redirect->delete();
+      }
+    }
   }
 
 }

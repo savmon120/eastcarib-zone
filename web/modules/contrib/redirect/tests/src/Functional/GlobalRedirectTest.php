@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect\Functional;
 
+use Drupal\Core\Language\LanguageInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\Language\Language;
 use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\taxonomy\Entity\Term;
@@ -16,6 +19,8 @@ use Drupal\Tests\Traits\Core\PathAliasTestTrait;
  *
  * @group redirect
  */
+#[Group('redirect')]
+#[RunTestsInSeparateProcesses]
 class GlobalRedirectTest extends BrowserTestBase {
 
   use PathAliasTestTrait;
@@ -163,11 +168,17 @@ class GlobalRedirectTest extends BrowserTestBase {
     $this->assertRedirect('test-node/', 'test-node');
 
     // Test front page redirects.
-    $this->config('system.site')->set('page.front', '/node')->save();
-    $this->assertRedirect('node', '/');
+    $node = $this->drupalCreateNode([
+      'type' => 'article',
+      'langcode' => LanguageInterface::LANGCODE_NOT_SPECIFIED,
+    ]);
+    $node->save();
+    $front_path = '/' . $node->toUrl()->getInternalPath();
+    $this->config('system.site')->set('page.front', $front_path)->save();
+    $this->assertRedirect($front_path, '/');
 
     // Test front page redirects with an alias.
-    $this->createPathAlias('/node', '/node-alias');
+    $this->createPathAlias($front_path, '/node-alias');
     $this->assertRedirect('node-alias', '/');
 
     // Test a POST request. It should stay on the same path and not try to
@@ -179,7 +190,7 @@ class GlobalRedirectTest extends BrowserTestBase {
       ->getClient()
       ->post($this->getAbsoluteUrl('Test-node'), [
         // Do not follow redirects. This way, we can assert that the server did
-        // not even _try_ to redirect us
+        // not even _try_ to redirect us.
         'allow_redirects' => FALSE,
         'headers' => [
           'Accept' => 'application/json',
@@ -198,7 +209,6 @@ class GlobalRedirectTest extends BrowserTestBase {
     // @todo Here it seems that the access check runs prior to our redirecting
     //   check why so and enable the test.
     //   $this->assertRedirect('admin/config/system/site-information', 'site-info');
-
     // Test original query string is preserved with alias normalization.
     $this->assertRedirect('Test-node?&foo&.bar=baz', 'test-node?&foo&.bar=baz');
 
