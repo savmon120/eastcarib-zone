@@ -46,6 +46,10 @@ class ComposerStaticInitb9fc7698f477bb9c0ee431d4cfcc1739
         array (
             'enshrined\\svgSanitize\\' => 22,
         ),
+        'c' =>
+        array (
+            'cweagans\\Composer\\' => 18,
+        ),
         'T' =>
         array (
             'Twig\\Extra\\Html\\' => 16,
@@ -182,6 +186,11 @@ class ComposerStaticInitb9fc7698f477bb9c0ee431d4cfcc1739
         'enshrined\\svgSanitize\\' =>
         array (
             0 => __DIR__ . '/..' . '/enshrined/svg-sanitize/src',
+        ),
+        'cweagans\\Composer\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/cweagans/composer-patches/src',
+            1 => __DIR__ . '/..' . '/cweagans/composer-configurable-plugin/src',
         ),
         'Twig\\Extra\\Html\\' =>
         array (

@@ -135,6 +135,13 @@ function _nabf_user_has_any_role(AccountInterface $account, array $roles): bool 
  * accessible to the current user, they will be filtered out here.
  */
 function node_access_by_field_role_views_post_execute(ViewExecutable $view) {
+  // The roster page has its own role-based View access configuration. Do not
+  // apply per-node access filtering there, since roster fields are display data
+  // and can otherwise hide every row from roles allowed to view the page.
+  if ($view->id() === 'roster' && $view->current_display === 'page_1') {
+    return;
+  }
+
   // Only apply to views based on nodes.
   if ($view->storage->get('base_table') !== 'node_field_data') {
     return;

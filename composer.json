@@ -16,6 +16,7 @@
     ],
     "require": {
         "composer/installers": "^2.3",
+        "cweagans/composer-patches": "^2.0",
         "drupal/bootstrap_paragraphs": "^5.0",
         "drupal/components": "^3.2",
         "drupal/config_ignore": "^3.4",
@@ -53,6 +54,7 @@
     "config": {
         "allow-plugins": {
             "composer/installers": true,
+            "cweagans/composer-patches": true,
             "drupal/core-composer-scaffold": true,
             "drupal/core-recipe-unpack": true,
             "drupal/core-project-message": true,
@@ -65,6 +67,9 @@
         "sort-packages": true
     },
     "extra": {
+        "composer-patches": {
+            "patches-file": "patches.json"
+        },
         "drupal-scaffold": {
             "locations": {
                 "web-root": "web/"
