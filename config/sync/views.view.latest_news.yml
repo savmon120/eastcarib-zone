@@ -12,6 +12,7 @@ dependencies:
     - node
     - options
     - text
+    - text_with_summary
     - user
 id: latest_news
 label: 'Latest News'
@@ -534,6 +535,8 @@ display:
             min_placeholder: ''
             max_placeholder: ''
             placeholder: ''
+            min_label: Min
+            max_label: Max
           is_grouped: false
           group_info:
             label: ''
@@ -579,6 +582,8 @@ display:
             min_placeholder: ''
             max_placeholder: ''
             placeholder: ''
+            min_label: Min
+            max_label: Max
           is_grouped: false
           group_info:
             label: ''
