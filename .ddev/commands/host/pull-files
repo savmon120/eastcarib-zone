@@ -1,0 +1,20 @@
+#!/bin/bash
+
+set -e
+
+read -p "Sync production uploaded files to LOCAL? This may overwrite local files. [y/N] " confirm
+[[ "$confirm" == "y" ]] || exit 1
+
+echo "Syncing files from production..."
+
+rsync -avz \
+  -e 'ssh -o BatchMode=yes' \
+  --exclude='css/' \
+  --exclude='js/' \
+  --exclude='php/' \
+  --exclude='styles/' \
+  --exclude='translations/' \
+  sunnywings@eastcaribzone.sunnywingsvirtual.com:~/eastcaribzone.sunnywingsvirtual.com/web/sites/default/files/ \
+  web/sites/default/files/
+
+echo "Done"
