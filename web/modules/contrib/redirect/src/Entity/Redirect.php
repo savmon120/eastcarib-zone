@@ -11,6 +11,7 @@ use Drupal\Core\Entity\EntityPublishedInterface;
 use Drupal\Core\Entity\EntityPublishedTrait;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Entity\Routing\AdminHtmlRouteProvider;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\link\LinkItemInterface;
@@ -34,6 +35,9 @@ use Drupal\redirect\RedirectViewsData;
  *       "delete" = "Drupal\redirect\Form\RedirectDeleteForm",
  *       "edit" = "Drupal\redirect\Form\RedirectForm"
  *     },
+ *     "route_provider" = {
+ *       "html" = "Drupal\Core\Entity\Routing\AdminHtmlRouteProvider",
+ *     },
  *     "views_data" = "Drupal\redirect\RedirectViewsData",
  *     "storage_schema" = "\Drupal\redirect\RedirectStorageSchema"
  *   },
@@ -50,6 +54,7 @@ use Drupal\redirect\RedirectViewsData;
  *   },
  *   links = {
  *     "canonical" = "/admin/config/search/redirect/edit/{redirect}",
+ *     "add-form" = "/admin/config/search/redirect/add",
  *     "delete-form" = "/admin/config/search/redirect/delete/{redirect}",
  *     "edit-form" = "/admin/config/search/redirect/edit/{redirect}",
  *   },
@@ -76,11 +81,15 @@ use Drupal\redirect\RedirectViewsData;
       'delete' => RedirectDeleteForm::class,
       'edit' => RedirectForm::class,
     ],
+    'route_provider' => [
+      'html' => AdminHtmlRouteProvider::class,
+    ],
     'views_data' => RedirectViewsData::class,
     'storage_schema' => RedirectStorageSchema::class,
   ],
   links: [
     'canonical' => '/admin/config/search/redirect/edit/{redirect}',
+    'add-form' => '/admin/config/search/redirect/add',
     'delete-form' => '/admin/config/search/redirect/delete/{redirect}',
     'edit-form' => '/admin/config/search/redirect/edit/{redirect}',
   ],
@@ -119,8 +128,29 @@ class Redirect extends ContentEntityBase implements EntityPublishedInterface {
     if (!empty($source_query)) {
       $hash['source_query'] = $source_query;
     }
-    redirect_sort_recursive($hash, 'ksort');
+    static::sortRecursive($hash, 'ksort');
     return Crypt::hashBase64(serialize($hash));
+  }
+
+  /**
+   * Sort an array recursively.
+   *
+   * @param array $array
+   *   The array to sort, by reference.
+   * @param string $callback
+   *   The sorting callback to use (e.g. 'sort', 'ksort', 'asort').
+   *
+   * @return bool
+   *   TRUE on success or FALSE on failure.
+   */
+  public static function sortRecursive(array &$array, string $callback = 'sort') {
+    $result = $callback($array);
+    foreach ($array as $key => $value) {
+      if (is_array($value)) {
+        $result &= static::sortRecursive($array[$key], $callback);
+      }
+    }
+    return $result;
   }
 
   /**
@@ -390,7 +420,11 @@ class Redirect extends ContentEntityBase implements EntityPublishedInterface {
 
     $fields['redirect_source'] = BaseFieldDefinition::create('redirect_source')
       ->setLabel(t('From'))
-      ->setDescription(t("Enter an internal Drupal path or path alias to redirect (e.g. %example1 or %example2). Fragment anchors (e.g. %anchor) are <strong>not</strong> allowed.", ['%example1' => 'node/123', '%example2' => 'taxonomy/term/123', '%anchor' => '#anchor']))
+      ->setDescription(t("Enter an internal Drupal path or path alias to redirect (e.g. %example1 or %example2). Fragment anchors (e.g. %anchor) are <strong>not</strong> allowed.", [
+        '%example1' => 'node/123',
+        '%example2' => 'taxonomy/term/123',
+        '%anchor' => '#anchor',
+      ]))
       ->setRequired(TRUE)
       ->setTranslatable(FALSE)
       ->setDisplayOptions('form', [

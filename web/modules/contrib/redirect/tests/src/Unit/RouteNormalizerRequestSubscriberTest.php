@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect\Unit;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Path\CurrentPathStack;
+use Drupal\Core\StackMiddleware\AjaxPageState;
 use Drupal\path_alias\AliasManager;
 use Drupal\Tests\UnitTestCase;
 use Drupal\redirect\EventSubscriber\RouteNormalizerRequestSubscriber;
@@ -21,6 +25,7 @@ use Drupal\Core\DependencyInjection\ContainerBuilder;
  *
  * @coversDefaultClass \Drupal\redirect\EventSubscriber\RouteNormalizerRequestSubscriber
  */
+#[Group('redirect')]
 class RouteNormalizerRequestSubscriberTest extends UnitTestCase {
 
   /**
@@ -29,10 +34,8 @@ class RouteNormalizerRequestSubscriberTest extends UnitTestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    $kill_switch = $this->createMock('\Drupal\Core\PageCache\ResponsePolicy\KillSwitch');
-    $kill_switch->expects($this->any())
-      ->method('trigger')
-      ->withAnyParameters()
+    $kill_switch = $this->createStub('\Drupal\Core\PageCache\ResponsePolicy\KillSwitch');
+    $kill_switch->method('trigger')
       ->willReturn(NULL);
     $container = new ContainerBuilder();
     $container->set('page_cache_kill_switch', $kill_switch);
@@ -85,6 +88,7 @@ class RouteNormalizerRequestSubscriberTest extends UnitTestCase {
    * @covers ::onKernelRequestRedirect
    * @dataProvider getTestUrls
    */
+  #[DataProvider('getTestUrls')]
   public function testOnKernelRequestRedirect($request_uri, $request_query, $expected, $expect_normalization) {
     $event = $this->getGetRequestEventStub($request_uri, http_build_query($request_query));
     $subscriber = $this->getSubscriber($request_uri);
@@ -103,10 +107,51 @@ class RouteNormalizerRequestSubscriberTest extends UnitTestCase {
   public static function getTestUrls() {
     return [
       ['https://example.com/route-to-normalize', [], 'https://example.com/route-to-normalize', FALSE],
-      ['https://example.com/route-to-normalize', ['key' => 'value'], 'https://example.com/route-to-normalize?key=value', FALSE],
+      [
+        'https://example.com/route-to-normalize',
+        ['key' => 'value'],
+        'https://example.com/route-to-normalize?key=value',
+        FALSE,
+      ],
       ['https://example.com/index.php/', ['q' => 'node/1'], 'https://example.com/?q=node%2F1', TRUE],
-      ['https://example.com/index.php/', ['q' => 'node/1', 'p' => 'a+b'], 'https://example.com/?q=node%2F1&p=a%2Bb', TRUE],
+      [
+        'https://example.com/index.php/',
+        ['q' => 'node/1', 'p' => 'a+b'],
+        'https://example.com/?q=node%2F1&p=a%2Bb',
+        TRUE,
+      ],
     ];
+  }
+
+  /**
+   * @covers ::onKernelRequestRedirect
+   */
+  public function testAjaxPageStateOnKernelRequestRedirect() {
+    $compressed_libraries = UrlHelper::compressQueryParameter('foo/bar,bar/zip');
+    $request_uri = 'https://example.com/index.php/';
+    $request_query = ['ajax_page_state' => ['libraries' => $compressed_libraries]];
+    $expected = 'https://example.com/?ajax_page_state%5Blibraries%5D=' . $compressed_libraries;
+
+    $event = $this->getGetRequestEventStub($request_uri, http_build_query($request_query));
+
+    $request = $event->getRequest();
+
+    // Run AjaxPageState middleware on the request as this is an expected way
+    // that the request parameters are modified.
+    $middleware = new AjaxPageState($this->createStub(HttpKernelInterface::class));
+    $middleware->handle($request);
+
+    // Call overrideGlobals - this is not explicitly expected to be called by
+    // anything, but it can be, and if it has been called then query params
+    // should remain the same.
+    $request->overrideGlobals();
+
+    $subscriber = $this->getSubscriber($request_uri);
+    $subscriber->onKernelRequestRedirect($event);
+
+    $response = $event->getResponse();
+    $this->assertInstanceOf(RedirectResponse::class, $response);
+    $this->assertEquals($expected, $response->getTargetUrl());
   }
 
   /**
@@ -124,13 +169,15 @@ class RouteNormalizerRequestSubscriberTest extends UnitTestCase {
    */
   protected function getSubscriber($request_uri, $enabled = TRUE, $call_expected = TRUE) {
 
+    $cache_call_expected = $call_expected && $enabled && version_compare(\Drupal::VERSION, '11.2.99', '<');
+
     $alias_manager = $this->createMock(AliasManager::class);
-    $alias_manager->expects($this->any())
+    $alias_manager->expects($cache_call_expected ? $this->once() : $this->never())
       ->method('setCacheKey')
       ->with('/current-path');
 
     $current_path = $this->createMock(CurrentPathStack::class);
-    $current_path->expects($this->any())
+    $current_path->expects($cache_call_expected ? $this->once() : $this->never())
       ->method('getPath')
       ->willReturn('/current-path');
 
@@ -232,13 +279,16 @@ class RouteNormalizerRequestSubscriberTest extends UnitTestCase {
    *   The GET request event object.
    */
   protected function getGetRequestEventStub($path_info, $query_string, $request_type = HttpKernelInterface::MAIN_REQUEST, $set_request_attribute = FALSE) {
-    $request = Request::create($path_info . '?' . $query_string, 'GET', [], [], [], ['SCRIPT_NAME' => 'index.php', 'SCRIPT_FILENAME' => 'index.php']);
+    $request = Request::create($path_info . '?' . $query_string, 'GET', [], [], [], [
+      'SCRIPT_NAME' => 'index.php',
+      'SCRIPT_FILENAME' => 'index.php',
+    ]);
 
     if ($set_request_attribute === TRUE) {
       $request->attributes->add(['_disable_route_normalizer' => TRUE]);
     }
 
-    $http_kernel = $this->createMock('\Symfony\Component\HttpKernel\HttpKernelInterface');
+    $http_kernel = $this->createStub('\Symfony\Component\HttpKernel\HttpKernelInterface');
     return new RequestEvent($http_kernel, $request, $request_type);
   }
 

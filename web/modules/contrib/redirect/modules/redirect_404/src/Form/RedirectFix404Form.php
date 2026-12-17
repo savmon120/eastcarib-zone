@@ -154,7 +154,9 @@ class RedirectFix404Form extends FormBase {
       if ($this->entityTypeManager->getAccessControlHandler('redirect')->createAccess()) {
         $operations['add'] = [
           'title' => $this->t('Add redirect'),
-          'url' => Url::fromRoute('redirect.add', [], ['query' => ['source' => $path, 'language' => $result->langcode] + $destination]),
+          'url' => Url::fromRoute('entity.redirect.add_form', [], [
+            'query' => ['source' => $path, 'language' => $result->langcode] + $destination,
+          ]),
         ];
       }
       $row['operations'] = [

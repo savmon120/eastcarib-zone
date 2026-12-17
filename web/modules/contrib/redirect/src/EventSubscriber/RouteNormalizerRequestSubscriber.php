@@ -123,8 +123,10 @@ class RouteNormalizerRequestSubscriber implements EventSubscriberInterface {
         $redirect_uri = strtok($redirect_uri, '?');
       }
 
-      // Append back the request query string from $_SERVER.
-      $query_string = $request->server->get('QUERY_STRING');
+      // Append back the request query string from the request. Don't use
+      // $request->server->get('QUERY_STRING') since that can potentially
+      // include modified query parameters.
+      $query_string = parse_url($request->getRequestUri(), PHP_URL_QUERY);
       if ($query_string) {
         $redirect_uri .= '?' . $query_string;
       }

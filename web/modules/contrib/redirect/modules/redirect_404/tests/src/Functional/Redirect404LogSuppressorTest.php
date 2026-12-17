@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect_404\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\Database\Database;
 
 /**
@@ -11,6 +13,8 @@ use Drupal\Core\Database\Database;
  *
  * @group redirect_404
  */
+#[Group('redirect_404')]
+#[RunTestsInSeparateProcesses]
 class Redirect404LogSuppressorTest extends Redirect404TestBase {
 
   /**

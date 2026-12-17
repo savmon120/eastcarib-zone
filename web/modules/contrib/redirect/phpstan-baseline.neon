@@ -13,12 +13,6 @@ parameters:
 			path: redirect.install
 
 		-
-			rawMessage: Access to an undefined property Drupal\path_alias\PathAliasInterface::$original.
-			identifier: property.notFound
-			count: 1
-			path: redirect.module
-
-		-
 			rawMessage: '\Drupal calls should be avoided in classes, use dependency injection instead'
 			identifier: globalDrupalDependencyInjection.useDependencyInjection
 			count: 1

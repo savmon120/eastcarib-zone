@@ -6,6 +6,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
+use Drupal\views\Attribute\ViewsField;
 use Drupal\views\Plugin\views\field\FieldPluginBase;
 use Drupal\views\ResultRow;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -17,6 +18,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *
  * @ViewsField("redirect_404_operations")
  */
+#[ViewsField('redirect_404_operations')]
 class Redirect404Operations extends FieldPluginBase {
 
   /**
@@ -99,7 +101,7 @@ class Redirect404Operations extends FieldPluginBase {
     ];
     $links['add'] = [
       'title' => $this->t('Add redirect'),
-      'url' => Url::fromRoute('redirect.add', [], $query),
+      'url' => Url::fromRoute('entity.redirect.add_form', [], $query),
     ];
 
     if ($this->currentUser->hasPermission('administer redirect settings') || $this->currentUser->hasPermission('ignore 404 requests')) {

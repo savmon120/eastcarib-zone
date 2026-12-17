@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Tests\BrowserTestBase;
 
 /**
@@ -11,6 +13,8 @@ use Drupal\Tests\BrowserTestBase;
  *
  * @group redirect
  */
+#[Group('redirect')]
+#[RunTestsInSeparateProcesses]
 class RedirectRelativeUrlTest extends BrowserTestBase {
 
   use AssertRedirectTrait;
@@ -30,19 +34,11 @@ class RedirectRelativeUrlTest extends BrowserTestBase {
   protected $defaultTheme = 'stark';
 
   /**
-   * The redirect storage.
-   *
-   * @var \Drupal\Core\Entity\Sql\SqlContentEntityStorage
-   */
-  protected $storage;
-
-  /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
     $this->drupalCreateContentType(['type' => 'article', 'name' => 'Article']);
-    $this->storage = \Drupal::entityTypeManager()->getStorage('redirect');
   }
 
   /**
@@ -52,7 +48,7 @@ class RedirectRelativeUrlTest extends BrowserTestBase {
     $node = $this->drupalCreateNode(['type' => 'article']);
 
     /** @var \Drupal\redirect\Entity\Redirect $redirect */
-    $redirect = $this->storage->create();
+    $redirect = \Drupal::entityTypeManager()->getStorage('redirect')->create();
     $redirect->setSource('test-internal-redirect');
     $redirect->setRedirect('node/' . $node->id());
     $redirect->setStatusCode(301);
@@ -71,7 +67,7 @@ class RedirectRelativeUrlTest extends BrowserTestBase {
    */
   public function testFrontPageRedirectUsesRelativeUrl(): void {
     /** @var \Drupal\redirect\Entity\Redirect $redirect */
-    $redirect = $this->storage->create();
+    $redirect = \Drupal::entityTypeManager()->getStorage('redirect')->create();
     $redirect->setSource('test-front-redirect');
     $redirect->setRedirect('<front>');
     $redirect->setStatusCode(301);
@@ -96,7 +92,7 @@ class RedirectRelativeUrlTest extends BrowserTestBase {
       ->save();
 
     /** @var \Drupal\redirect\Entity\Redirect $redirect */
-    $redirect = $this->storage->create();
+    $redirect = \Drupal::entityTypeManager()->getStorage('redirect')->create();
     $redirect->setSource('test-query-redirect');
     $redirect->setRedirect('node/' . $node->id());
     $redirect->setStatusCode(301);
@@ -120,7 +116,7 @@ class RedirectRelativeUrlTest extends BrowserTestBase {
    */
   public function testExternalRedirectUsesAbsoluteUrl(): void {
     /** @var \Drupal\redirect\Entity\Redirect $redirect */
-    $redirect = $this->storage->create();
+    $redirect = \Drupal::entityTypeManager()->getStorage('redirect')->create();
     $redirect->setSource('test-external-redirect');
     $redirect->redirect_redirect->set(0, ['uri' => 'https://www.example.org']);
     $redirect->setStatusCode(301);

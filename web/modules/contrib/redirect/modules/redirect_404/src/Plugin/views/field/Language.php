@@ -4,6 +4,7 @@ namespace Drupal\redirect_404\Plugin\views\field;
 
 use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\views\Attribute\ViewsField;
 use Drupal\views\Plugin\views\field\LanguageField;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -14,6 +15,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *
  * @ViewsField("redirect_404_langcode")
  */
+#[ViewsField('redirect_404_langcode')]
 class Language extends LanguageField {
 
   /**

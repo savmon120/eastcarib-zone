@@ -56,7 +56,12 @@ class RedirectSettingsForm extends ConfigFormBase {
       '#type' => 'checkbox',
       '#title' => $this->t('Retain query string through redirect.'),
       '#default_value' => $config->get('passthrough_querystring'),
-      '#description' => $this->t('For example, given a redirect from %source to %redirect, if a user visits %sourcequery they would be redirected to %redirectquery. The query strings in the redirection will always take precedence over the current query string.', ['%source' => 'source-path', '%redirect' => 'node?a=apples', '%sourcequery' => 'source-path?a=alligators&b=bananas', '%redirectquery' => 'node?a=apples&b=bananas']),
+      '#description' => $this->t('For example, given a redirect from %source to %redirect, if a user visits %sourcequery they would be redirected to %redirectquery. The query strings in the redirection will always take precedence over the current query string.', [
+        '%source' => 'source-path',
+        '%redirect' => 'node?a=apples',
+        '%sourcequery' => 'source-path?a=alligators&b=bananas',
+        '%redirectquery' => 'node?a=apples&b=bananas',
+      ]),
     ];
     $form['redirect_warning'] = [
       '#type' => 'checkbox',
@@ -68,7 +73,7 @@ class RedirectSettingsForm extends ConfigFormBase {
       '#type' => 'select',
       '#title' => $this->t('Default redirect status'),
       '#description' => $this->t('You can find more information about HTTP redirect status codes at <a href="@status-codes">@status-codes</a>.', ['@status-codes' => 'http://en.wikipedia.org/wiki/List_of_HTTP_status_codes#3xx_Redirection']),
-      '#options' => redirect_status_code_options(),
+      '#options' => RedirectForm::statusCodeOptions(),
       '#default_value' => $config->get('default_status_code'),
     ];
     $form['globals'] = [
