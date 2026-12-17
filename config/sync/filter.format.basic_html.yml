@@ -43,7 +43,7 @@ filters:
     status: true
     weight: -10
     settings:
-      allowed_html: '<a hreflang href> <blockquote cite> <br> <cite> <dd> <dl> <drupal-media title data-entity-type data-entity-uuid alt data-view-mode data-caption data-align> <dt> <em> <h2 id> <h3 id> <h4 id> <h5 id> <h6 id> <img src alt data-entity-type data-entity-uuid data-align data-caption width height loading> <li> <ol type start> <p> <strong> <ul type>'
+      allowed_html: '<br> <p> <h2 id> <h3 id> <h4 id> <h5 id> <h6 id> <cite> <dl> <dt> <dd> <a hreflang href> <blockquote cite> <img src alt data-entity-type data-entity-uuid data-align data-caption width height loading> <drupal-media title data-entity-type data-entity-uuid alt data-view-mode data-caption data-align> <strong> <em> <ul type> <ol type start> <li>'
       filter_html_help: false
       filter_html_nofollow: false
   filter_html_image_secure:

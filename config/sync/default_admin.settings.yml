@@ -1,8 +1,8 @@
 _core:
   default_config_hash: IAd3ucimFswyrrqhRCm6uGyRjiT56kkK_RW9frbVm0w
 favicon:
-  mimetype: image/jpeg
-  path: 'public://48x48_0.jpg'
+  mimetype: image/png
+  path: sites/default/files/2026-12/ecz-favicon.png
   use_default: false
 features:
   comment_user_picture: true

@@ -7,8 +7,8 @@ dependencies:
     - image.style.thumbnail
     - media.type.image
   module:
+    - image
     - path
-    - svg_image
 _core:
   default_config_hash: q-WkhfaL-FVib3qYWYqmbvblviQQrbFUf3R4CcW4e1c
 id: media.image.default

@@ -8,8 +8,8 @@ dependencies:
     - image.style.medium_8_7
     - media.type.image
   module:
+    - image
     - layout_builder
-    - svg_image
 third_party_settings:
   layout_builder:
     enabled: false

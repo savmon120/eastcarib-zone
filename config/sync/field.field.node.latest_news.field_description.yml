@@ -6,7 +6,7 @@ dependencies:
     - field.storage.node.field_description
     - node.type.latest_news
   module:
-    - text_with_summary
+    - text
 id: node.latest_news.field_description
 field_name: field_description
 entity_type: node
