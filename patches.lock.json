@@ -1,0 +1,17 @@
+{
+    "_hash": "cb26cbc19348e43310e9a7835c25826c9b05d7bad5842152eeb6aaae9ec5d52b",
+    "patches": {
+        "drupal/node_access_by_field_role": [
+            {
+                "package": "drupal/node_access_by_field_role",
+                "description": "Respect the roster View's role access instead of filtering roster rows by unrelated list fields",
+                "url": "patches/node_access_by_field_role-roster-view-access.patch",
+                "sha256": "8c7ff62ca13450e7a1e0f0ff911287250bda86038b7865952482c6cafa9892d1",
+                "depth": 1,
+                "extra": {
+                    "provenance": "patches-file:patches.json"
+                }
+            }
+        ]
+    }
+}

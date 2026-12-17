@@ -1,0 +1,10 @@
+{
+  "patches": {
+    "drupal/node_access_by_field_role": [
+      {
+        "description": "Respect the roster View's role access instead of filtering roster rows by unrelated list fields",
+        "url": "patches/node_access_by_field_role-roster-view-access.patch"
+      }
+    ]
+  }
+}
