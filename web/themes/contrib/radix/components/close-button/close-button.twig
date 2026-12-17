@@ -18,13 +18,16 @@
 #}
 {% set close_button_attributes = close_button_attributes ?: create_attribute() %}
 {% set size = size ? [size] : [] %}
-{% set disabled = disabled ? ['disabled'] : [] %}
 
 {%
   set close_button_classes = [
     'btn',
     'btn-close',
-  ]|merge(close_button_utility_classes ?: [])|merge(size)|merge(disabled)
+  ]|merge(close_button_utility_classes ?: [])|merge(size)|merge(disabled ? ['disabled'] : [])
 %}
 
-<button type="button" {{ close_button_attributes.addClass(close_button_classes) }} {{ disabled }} aria-label="{{ 'Close'|trans }}"></button>
+{% if disabled %}
+  {% set close_button_attributes = close_button_attributes.setAttribute('disabled', 'disabled') %}
+{% endif %}
+
+<button type="button" {{ close_button_attributes.addClass(close_button_classes) }} aria-label="{{ 'Close'|trans }}"></button>

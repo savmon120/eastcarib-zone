@@ -6,19 +6,19 @@ props:
   type: object
   properties:
     doc_lang:
-      type: string
+      type: ['string', 'null']
       title: Document Language
       description: Defines the language used in the HTML document. Default language is English (en).
       default: en
     body_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Body Classes
       default: []
       description: An array of utility classes applied to the body of the HTML document.
     body_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Utility Classes

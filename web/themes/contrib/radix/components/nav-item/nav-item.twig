@@ -12,5 +12,7 @@
 {% set nav_item_attributes = nav_item_attributes ?: create_attribute() %}
 
 <li {{ nav_item_attributes.addClass('nav-item') }}>
-  {{ link|add_class('nav-link', is_active ? 'active' : '') }}
+  {% if link %}
+    {{ link|add_class('nav-link', is_active ? 'active' : '') }}
+  {% endif %}
 </li>

@@ -6,7 +6,7 @@ props:
   type: object
   properties:
     title:
-      type: string
+      type: ['string', 'null']
       description: The title text for the details element.
     required:
       type: [boolean, 'null']
@@ -24,11 +24,11 @@ props:
       type: ['array', 'string', 'null']
       description: Any errors for this details element, may not be set.
     description:
-      type: string
+      type: ['string', 'null']
       description: The description of the details element.
     children:
-      type: string
+      type: ['string', 'null']
       description: The rendered child elements of the details element.
     value:
-      type: string
+      type: ['string', 'null']
       description: The value of the details element.

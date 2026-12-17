@@ -6,7 +6,7 @@ props:
   type: object
   properties:
     navbar_brand_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Navbar Brand Utility Classes

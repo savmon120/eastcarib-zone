@@ -16,13 +16,13 @@
     <div class="progress__label">{{ label }}</div>
   {% endif %}
 
-  {% include 'radix:progress' with {
+  {{ include('radix:progress', {
     animated: true,
     striped: true,
     label: percent,
     aria_label: label,
-    valuenow: percent
-  } %}
+    valuenow: percent,
+  }) }}
 
   {% if message %}
     <div class="progress__description">{{ message }}</div>

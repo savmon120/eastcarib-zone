@@ -13,10 +13,10 @@
 #}
 {%
   set radios_classes = [
-    'form-radios'
+    'form-radios',
   ]|merge(radios_utility_classes ?: [])
 %}
 
-<div{{attributes.addClass(radios_classes)}}>
+<div{{ attributes.addClass(radios_classes) }}>
   {{ children }}
 </div>

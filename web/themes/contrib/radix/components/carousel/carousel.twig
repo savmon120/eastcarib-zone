@@ -60,13 +60,13 @@
 %}
 {%
   set carousel_item_classes = [
-    'carousel-item'
+    'carousel-item',
   ]|merge(carousel_item_utility_classes ?: [])
 %}
 
 {%
   set carousel_caption_classes = [
-    'carousel-caption'
+    'carousel-caption',
   ]|merge(carousel_caption_utility_classes ?: [])
 %}
 
@@ -104,12 +104,12 @@
                 .setAttribute('aria-label', 'Slide ' ~ loop.index)
                 .setAttribute('aria-current', loop.first ? 'true' : 'false')
             %}
-            {%
-              include 'radix:button' with {
+            {{
+              include('radix:button', {
                 id: '',
                 button_attributes: carousel_indicator_attributes,
-              }
-            %}
+              },
+            ) }}
           {% endfor %}
         </div>
       {% endblock %}
@@ -132,43 +132,42 @@
 
           <div {{ carousel_item_attributes }}>
             {% if item.media|render %}
-              {%
-                include 'radix:media' with {
+              {{
+                include('radix:media', {
                   content: item.media,
                   attributes: media_attributes,
-                }
-              %}
+                },
+              ) }}
             {% elseif item.image_src %}
-              {%
-                include 'radix:image' with {
+              {{
+                include('radix:image', {
                   src: item.image_src,
                   alt: item.image_alt,
-                  image_utility_classes: ['w-100']
-                } only
-              %}
+                  image_utility_classes: ['w-100'],
+                }, false) }}
             {% endif %}
 
             {% if show_carousel_caption %}
               {% block carousel_caption %}
                 <div class="{{ carousel_caption_classes|join(' ') }}">
                   {% if item.caption_title %}
-                    {%
-                      include 'radix:heading' with {
+                    {{
+                      include('radix:heading', {
                         heading_html_tag: caption_title_tag,
                         content: item.caption_title,
                         heading_attributes: title_attributes,
-                        heading_utility_classes: ['caption-title']
-                      }
-                    %}
+                        heading_utility_classes: ['caption-title'],
+                      },
+                    ) }}
                   {% endif %}
 
                   {% if item.caption_content %}
-                    <{{caption_content_tag}} class="caption-content">
+                    <{{ caption_content_tag }} class="caption-content">
                       {{ item.caption_content }}
-                    </{{caption_content_tag}}>
+                    </{{ caption_content_tag }}>
                   {% endif %}
                 </div>
-              {% endblock  %}
+              {% endblock %}
             {% endif %}
           </div>
         {% endfor %}

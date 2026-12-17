@@ -6,25 +6,25 @@ props:
   type: object
   properties:
     label_display:
-      type: string
+      type: ['string', 'null']
       title: Label display
       description: Display the label of the field.
     field_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Field Utility Classes
       default: []
       description: An array of utility classes. Use to add extra Bootstrap utility classes or custom CSS classes over to this component.
     field_title_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Field Title Utility Classes
       default: []
       description: An array of utility classes. Use to add extra Bootstrap utility classes or custom CSS classes over to this component.
     field_item_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Field Item Utility Classes

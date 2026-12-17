@@ -37,15 +37,15 @@
  */
 #}
 {% if links is not empty %}
-  {%
-    include 'radix:dropdown' with {
+  {{
+    include('radix:dropdown', {
       dropdown_button_content: button.text,
       dropdown_button_url: button.url,
       dropdown_button_attributes: button.attributes.addClass(split ? 'btn-outline-dark'),
       dropdown_size: 'btn-sm',
       split_button: split,
       outline: true,
-      items: links|slice(1)
-    }
-  %}
+      items: links|slice(1),
+    },
+  ) }}
 {% endif %}

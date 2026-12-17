@@ -6,7 +6,7 @@ props:
   type: object
   properties:
     heading_html_tag:
-      type: string
+      type: ['string', 'null']
       title: HTML tag
       description: HTML header tag (h1, h2, h3, h4, h5, h6)
       default: h1
@@ -18,8 +18,9 @@ props:
         - h4
         - h5
         - h6
+        - null
     display:
-      type: string
+      type: ['string', 'null']
       title: Display Heading
       description: When you need a heading to stand out, consider using a display heading, a larger, slightly more opinionated heading style.
       default: ''
@@ -31,35 +32,36 @@ props:
         - display-4
         - display-5
         - display-6
+        - null
     heading_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Classes
       default: []
       description: An array of classes to add to the heading, merges display and heading utility classes.
     heading_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Utility Classes
       default: []
       description: An array of utility classes. Use to add extra Bootstrap utility classes or custom CSS classes over to this component.
     heading_link_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Link Utility Classes
       default: []
       description: An array of utility classes. Use to add extra Bootstrap utility classes or custom CSS classes over to the heading link.
     title_link:
-      type: ['string', 'boolean']
+      type: ['string', 'boolean', 'null']
       title: Title Link
       description: Link URL for the title.
     heading_attributes:
       type: Drupal\Core\Template\Attribute
     content:
-      type: string
+      type: ['string', 'null']
       title: Content
       description: Content text for the heading.
 slots:

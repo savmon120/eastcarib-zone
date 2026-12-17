@@ -11,10 +11,10 @@
  * @see template_preprocess_input()
  */
 #}
-{%
-  include 'radix:input' with {
+{{
+  include('radix:input', {
     attributes: attributes.removeClass('button'),
     remove_form_control: true,
-    input_utility_classes: ['btn', 'btn-primary']
-  }
-%}
+    input_utility_classes: ['btn', 'btn-primary'],
+  },
+) }}

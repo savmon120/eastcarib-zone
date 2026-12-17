@@ -12,21 +12,21 @@
 %}
 
 <div {{ page_attributes.addClass(page_classes) }}>
-	{% block page_navigation %}
-		{% include 'radix:page-navigation' %}
-	{% endblock %}
+  {% block page_navigation %}
+    {{ include('radix:page-navigation') }}
+  {% endblock %}
 
   {% block page_content %}
     {% set page_main_utility_classes = page_main_utility_classes ?: ['py-5'] %}
     {% set page_header_container_utility_classes = page_header_container_utility_classes ?: ['mb-3'] %}
 
-    {% include 'radix:page-content' with {
+    {{ include('radix:page-content', {
       page_main_utility_classes,
       page_header_container_utility_classes,
-    }%}
+    }) }}
   {% endblock %}
 
-	{% block page_footer %}
-		{% include 'radix:page-footer' %}
-	{% endblock %}
+  {% block page_footer %}
+    {{ include('radix:page-footer') }}
+  {% endblock %}
 </div>

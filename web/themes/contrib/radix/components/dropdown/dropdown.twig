@@ -48,14 +48,14 @@
 %}
 {%
   set dropdown_button_classes = [
-    split_button ? '' :'dropdown-toggle'
+    split_button ? '' : 'dropdown-toggle',
   ]|merge(dropdown_button_utility_classes ?: [])
 %}
 
 <div {{ dropdown_attributes.addClass(dropdown_classes) }}>
   {% block dropdown_toggler %}
-    {%
-      include 'radix:button' with {
+    {{
+      include('radix:button', {
         content: dropdown_button_content|default('Dropdown button'),
         button_attributes: dropdown_button_attributes,
         button_html_tag: dropdown_button_html_tag,
@@ -63,14 +63,14 @@
         size: dropdown_size,
         color: dropdown_color|default('primary'),
         button_utility_classes: dropdown_button_classes,
-      }
-    %}
+      },
+    ) }}
 
     {% if split_button and items is not empty %}
       {%
         set dropdown_split_button_attributes = create_attribute()
           .setAttribute('type', 'button')
-          .setAttribute('data-bs-toggle','dropdown')
+          .setAttribute('data-bs-toggle', 'dropdown')
           .setAttribute('aria-expanded', 'false')
       %}
 
@@ -80,7 +80,7 @@
           size: dropdown_size,
           button_utility_classes: [
             'dropdown-toggle',
-            'dropdown-toggle-split'
+            'dropdown-toggle-split',
           ]|merge(dropdown_button_classes),
           color: dropdown_color|default('primary'),
           outline: outline|default(false),
@@ -106,7 +106,7 @@
             {% endif %}
           </li>
         {% endfor %}
-      {% endblock  %}
+      {% endblock %}
     </ul>
   {% endif %}
 </div>

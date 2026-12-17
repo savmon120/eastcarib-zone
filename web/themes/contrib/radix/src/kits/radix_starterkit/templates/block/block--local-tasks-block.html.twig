@@ -4,11 +4,11 @@
  * Theme override for tabs.
  */
 #}
-{%
-  include 'radix:block' with {
+{{
+  include('radix:block', {
     block_utility_classes: [
       'my-3',
       'block--local-tasks',
     ],
-  }
-%}
+  },
+) }}

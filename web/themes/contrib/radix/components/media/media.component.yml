@@ -6,21 +6,21 @@ props:
   type: object
   properties:
     media_type:
-      type: string
+      type: ['string', 'null']
       title: Media Type
       description: 'The bundle classification of the media object. It is automatically generated and cleaned for class addition.'
     is_published:
-      type: boolean
+      type: ['boolean', 'null']
       title: Published Status
       description: 'A flag indicating whether the media is published or unpublished. It is used to add a class "media--unpublished" when unpublished.'
     media_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Utility Classes
       description: 'A string of utility classes to add to the media item, such as "media--highlighted" or "media--sticky".'
     view_mode:
-      type: string
+      type: ['string', 'null']
       title: View Mode
       description: 'The view mode classification that is cleansed for class addition.'
     media_attributes:

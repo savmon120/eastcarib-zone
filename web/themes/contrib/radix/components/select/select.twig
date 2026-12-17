@@ -23,7 +23,7 @@
   ]
 %}
 
-<select {{select_attributes.addClass(classes)}}>
+<select {{ select_attributes.addClass(classes) }}>
   {% for option in options %}
     {# Handle option groups #}
     {% if option.type == 'optgroup' %}

@@ -65,29 +65,29 @@
 
 {%
   set offcanvas_header_classes = [
-    'offcanvas-header'
+    'offcanvas-header',
   ]|merge(offcanvas_header_utility_classes ?: [])
 %}
 
 {%
   set offcanvas_body_classes = [
-    'offcanvas-body'
+    'offcanvas-body',
   ]|merge(offcanvas_body_utility_classes ?: [])
 %}
 
 {%
   set offcanvas_title_classes = [
-    'offcanvas-title'
+    'offcanvas-title',
   ]|merge(offcanvas_title_utility_classes ?: [])
 %}
 
 {% block offcanvas_toggler %}
-  {%
-    include 'radix:button' with {
+  {{
+    include('radix:button', {
       content: offcanvas_button_content,
       button_attributes: offcanvas_button_attributes,
-    }
-  %}
+    },
+  ) }}
 {% endblock %}
 
 <div {{ offcanvas_attributes.addClass(offcanvas_classes) }}>
@@ -95,23 +95,23 @@
     {% if close_button or offcanvas_title %}
       <div {{ offcanvas_header_attributes.addClass(offcanvas_header_classes) }}>
         {% if offcanvas_title %}
-          {%
-            include 'radix:heading' with {
+          {{
+            include('radix:heading', {
               heading_html_tag: offcanvas_title_tag,
               content: offcanvas_title,
               heading_attributes: offcanvas_title_attributes,
-              heading_utility_classes: offcanvas_title_classes
-            }
-          %}
+              heading_utility_classes: offcanvas_title_classes,
+            },
+          ) }}
         {% endif %}
 
         {% if close_button %}
-          {%
-            include 'radix:close-button' with {
+          {{
+            include('radix:close-button', {
               close_button_attributes: create_attribute()
-                .setAttribute('data-bs-dismiss', 'offcanvas')
-            }
-          %}
+                .setAttribute('data-bs-dismiss', 'offcanvas'),
+            },
+          ) }}
         {% endif %}
       </div>
     {% endif %}

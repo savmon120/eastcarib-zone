@@ -7,8 +7,8 @@
  * - breadcrumb: Breadcrumb trail items.
  */
 #}
-{%
-  include 'radix:breadcrumb' with {
+{{
+  include('radix:breadcrumb', {
     breadcrumb,
-  }
-%}
+  },
+) }}

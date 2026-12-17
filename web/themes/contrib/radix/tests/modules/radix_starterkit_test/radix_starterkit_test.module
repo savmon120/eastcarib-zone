@@ -1,0 +1,26 @@
+<?php
+
+/**
+ * @file
+ * Uses the templates of the Radix starterkit for tests.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_theme_registry_alter().
+ *
+ * Registers the templates of the starterkit like a sub-theme of Radix
+ * generated from it would, so they can be rendered with the base theme alone.
+ *
+ * @phpstan-param array<array<mixed>> $theme_registry
+ */
+function radix_starterkit_test_theme_registry_alter(array &$theme_registry): void {
+  $path = \Drupal::service('extension.list.theme')->getPath('radix') . '/src/kits/radix_starterkit/templates';
+  foreach (drupal_find_theme_templates($theme_registry, '.html.twig', $path) as $hook => $info) {
+    // Suggestions like "menu__main" inherit the variables and preprocess
+    // functions of their base hook.
+    $base = $theme_registry[$hook] ?? $theme_registry[$info['base hook'] ?? ''] ?? [];
+    $theme_registry[$hook] = $info + $base;
+  }
+}

@@ -10,9 +10,9 @@
  * @see template_preprocess_input()
  */
 #}
-{%
-  include 'radix:input' with {
+{{
+  include('radix:input', {
     input_utility_classes: ['form-check-input'],
-    remove_form_control: true
-  }
-%}
+    remove_form_control: true,
+  },
+) }}

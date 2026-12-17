@@ -49,7 +49,7 @@ libraries-override:
       theme:
         dist/css/theme/dialog.css: false
 
-# Information added by Drupal.org packaging script on 2026-09-17
-version: '6.0.9'
+# Information added by Drupal.org packaging script on 2026-12-17
+version: '6.0.11'
 project: 'radix'
-datestamp: 1789652915
+datestamp: 1797509340

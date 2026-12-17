@@ -6,7 +6,7 @@ props:
   type: object
   properties:
     navbar_container_type:
-      type: ['string', 'boolean']
+      type: ['string', 'boolean', 'null']
       title: Container
       description: container type
       default: ''
@@ -18,8 +18,9 @@ props:
         - xl
         - xxl
         - fluid
+        - null
     navbar_container_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       title: Container Utility Classes
       description: Container utility classes
       items:
@@ -30,7 +31,7 @@ props:
       additionalProperties:
         type: string
     navbar_theme:
-      type: string
+      type: ['string', 'null']
       title: Navbar Theme
       description: Whether the navbar is light or dark
       default: ''
@@ -38,8 +39,9 @@ props:
         - ''
         - light
         - dark
+        - null
     placement:
-      type: string
+      type: ['string', 'null']
       title: Placement
       description: Placement
       default: ''
@@ -48,8 +50,9 @@ props:
         - fixed-top
         - fixed-bottom
         - sticky-top
+        - null
     navbar_expand:
-      type: [boolean, string]
+      type: ['boolean', 'string', 'null']
       title: Expand
       description: Expanded navbar
       default: ''
@@ -61,8 +64,9 @@ props:
         - xl
         - xxl
         - false
+        - null
     navbar_id:
-      type: string
+      type: ['string', 'null']
       title: Navbar ID
       description: A unique ID for the collapsible content, used to scope the toggle button so multiple navbars can coexist on the same page.
     attributes:

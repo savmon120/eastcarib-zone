@@ -72,7 +72,7 @@
 
 {% set form_element_attributes = attributes ?: create_attribute() %}
 
-<div{{form_element_attributes.addClass(form_element_classes)}}>
+<div{{ form_element_attributes.addClass(form_element_classes) }}>
   {% if label_display in ['before', 'invisible'] %}
     {{ label }}
   {% endif %}
@@ -86,7 +86,7 @@
     {% endif %}
 
     {% if description_display == 'before' and description.content %}
-      <div{{description.attributes.addClass(description_classes)}}>
+      <div{{ description.attributes.addClass(description_classes) }}>
         {{ description.content }}
       </div>
     {% endif %}
@@ -112,7 +112,7 @@
   {% endif %}
 
   {% if description_display in ['after', 'invisible'] and description.content %}
-    <div{{description.attributes.addClass(description_classes)}}>
+    <div{{ description.attributes.addClass(description_classes) }}>
       {{ description.content }}
     </div>
   {% endif %}

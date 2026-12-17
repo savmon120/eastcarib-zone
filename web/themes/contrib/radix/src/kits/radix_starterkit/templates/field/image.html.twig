@@ -10,9 +10,9 @@
  * @see template_preprocess_image()
  */
 #}
-{%
-  include 'radix:image' with {
+{{
+  include('radix:image', {
     image_attributes: attributes,
     responsive: true,
-  }
-%}
+  },
+) }}

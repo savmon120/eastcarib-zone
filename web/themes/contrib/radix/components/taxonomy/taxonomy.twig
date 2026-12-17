@@ -53,14 +53,14 @@
 
   {% block taxonomy_title %}
     {% if name and not page %}
-      {%
-        include 'radix:heading' with {
+      {{
+        include('radix:heading', {
           content: name|default(''),
           heading_html_tag: heading_html_tag|default('h2'),
           title_link: title_link|default(url),
           heading_attributes: title_attributes,
-        }
-      %}
+        },
+      ) }}
     {% endif %}
   {% endblock %}
 

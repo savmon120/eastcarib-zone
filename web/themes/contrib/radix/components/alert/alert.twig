@@ -34,11 +34,11 @@
   {% endblock %}
 
   {% if dismissible %}
-    {%
-      include 'radix:close-button' with {
+    {{
+      include('radix:close-button', {
         close_button_attributes: create_attribute()
-          .setAttribute('data-bs-dismiss', 'alert')
-      }
-    %}
+          .setAttribute('data-bs-dismiss', 'alert'),
+      },
+    ) }}
   {% endif %}
 </div>

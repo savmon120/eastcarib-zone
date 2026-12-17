@@ -20,11 +20,11 @@
  * @see template_preprocess_fieldset()
  */
 #}
-{% include "radix:fieldset" with {
+{{ include('radix:fieldset', {
   fieldset_utility_classes: [
     'mb-3',
   ],
   legend_utility_classes: [
     'mb-3',
   ],
-} %}
+}) }}

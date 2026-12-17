@@ -30,9 +30,9 @@
  * @see template_preprocess_pager()
  */
 #}
-{%
-  include 'radix:pagination' with {
-    items: items,
-    alignment: 'center'
-  }
-%}
+{{
+  include('radix:pagination', {
+    items,
+    alignment: 'center',
+  },
+) }}

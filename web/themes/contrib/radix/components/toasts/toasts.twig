@@ -78,12 +78,12 @@
         {% endif %}
 
         {% if toast.with_close %}
-          {% include
-            'radix:close-button' with {
+          {{ include(
+            'radix:close-button', {
               close_button_attributes: create_attribute()
                 .setAttribute('data-bs-dismiss', 'toast'),
-            }
-          %}
+            },
+          ) }}
         {% endif %}
       </div>
     {% endif %}
@@ -98,8 +98,8 @@
           {# Additional Buttons if needed #}
           <div {{ additional_buttons_attributes.addClass(additional_buttons_classes) }}>
             {% for button in toast.additional_buttons %}
-              {%
-                include 'radix:button' with {
+              {{
+                include('radix:button', {
                   content: button.text,
                   attributes: button.attributes|default(create_attribute()),
                   color: button.color|default('primary'),
@@ -107,8 +107,8 @@
                   button_utility_classes: button.button_utility_classes|default([]),
                   button_html_tag: button.button_html_tag|default('button'),
                   url: button.url|default(''),
-                }
-              %}
+                },
+              ) }}
             {% endfor %}
           </div>
         </div>

@@ -19,35 +19,22 @@
  * @see template_preprocess_item_list()
  */
 #}
-{% set list_group_attributes = attributes %}
-{% set list_group_item_attributes = item.attributes %}
-{%
-  set item_list_classes = [
-    'item-group',
-    context.list_style ? 'item-list--' ~ context.list_style,
-  ]
-%}
-
-{%
-  set item_list_item_classes = [
-    'list-group-item',
-  ]
-%}
-
+{% if context.list_style %}
+  {%- set attributes = attributes.addClass('item-list__' ~ context.list_style) %}
+{% endif %}
 {% if items or empty %}
   {%- if title is not empty -%}
-    {%
-      include 'radix:heading' with {
+    {{
+      include('radix:heading', {
         heading_html_tag: 'h3',
         content: title,
-      }
-    %}
+      }, false) }}
   {%- endif -%}
 
   {%- if items -%}
     <{{ list_type }}{{ attributes }}>
     {%- for item in items -%}
-      <li{{ item.attributes.addClass(listClasses) }}>{{ item.value }}</li>
+      <li{{ item.attributes }}>{{ item.value }}</li>
     {%- endfor -%}
     </{{ list_type }}>
   {%- else -%}

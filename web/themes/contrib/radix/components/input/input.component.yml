@@ -6,20 +6,20 @@ props:
   type: object
   properties:
     type:
-      type: string
+      type: ['string', 'null']
       title: HTML Input Type
       description: Specifies the type `<input>` element to display.
       default: text
     value:
-      type: string
+      type: ['string', 'null']
       title: Input Value
       description: Specifies the value for `<input>` element.
     remove_form_control:
-      type: boolean
+      type: ['boolean', 'null']
       default: false
       description: Allows to remove the form-control class. Use mainly for checkboxes and radio buttons.
     input_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Utility Classes

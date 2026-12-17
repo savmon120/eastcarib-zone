@@ -10,8 +10,8 @@
  * @see template_preprocess_form()
  */
 #}
-{%
-  include "radix:form" with {
+{{
+  include('radix:form', {
     is_inline: true,
-  }
-%}
+  },
+) }}

@@ -6,11 +6,11 @@ props:
   type: object
   properties:
     size:
-      type: string
+      type: ['string', 'null']
       title: Size
       description: Bootstrap button size class
     disabled:
-      type: boolean
+      type: ['boolean', 'null']
       title: Disabled
       description: Disabled button
       default: false

@@ -20,10 +20,10 @@
 {% import _self as menus %}
 {%
   set alignment_classes = {
-    'right': 'justify-content-end',
-    'center': 'justify-content-center',
-    'vertical': 'flex-column',
-    'left': ''
+    right: 'justify-content-end',
+    center: 'justify-content-center',
+    vertical: 'flex-column',
+    left: '',
   }
 %}
 
@@ -38,7 +38,7 @@
     'nav',
     style,
     alignment,
-    fill
+    fill,
   ]|merge(nav_utility_classes ?: [])
 %}
 {% set heading_classes = heading_utility_classes ?: [] %}
@@ -88,13 +88,13 @@
       set nav_item_classes = [
         'nav-item',
         item.in_active_trail ? 'active' : '',
-        (is_dropdown and item.is_expanded and item.below) ? 'dropdown' : ''
+        (is_dropdown and item.is_expanded and item.below) ? 'dropdown' : '',
       ]|merge(nav_item_utility_classes ?: [])
     %}
     {%
       set nav_link_classes = [
         'nav-link',
-        item.in_active_trail ? 'active' : ''
+        item.in_active_trail ? 'active' : '',
       ]|merge(nav_link_utility_classes ?: [])
     %}
     {% if item.url.options.attributes.class is iterable %}
@@ -104,16 +104,15 @@
     {% endif %}
     <li{{ item.attributes.addClass(nav_item_classes) }}>
       {% if is_dropdown and item.is_expanded and item.below %}
-        {{ link(item.title, item.url, { 'class': nav_link_classes|merge(['dropdown-toggle']), 'data-bs-toggle': 'dropdown', 'data-bs-auto-close': 'outside', 'aria-expanded': 'false' }) }}
-        {%
-          include 'radix:dropdown-menu' with {
+        {{ link(item.title, item.url, {class: nav_link_classes|merge(['dropdown-toggle']), 'data-bs-toggle': 'dropdown', 'data-bs-auto-close': 'outside', 'aria-expanded': 'false'}) }}
+        {{
+          include('radix:dropdown-menu', {
             items: item.below,
-            dropdown_direction: dropdown_direction,
-          } only
-        %}
+            dropdown_direction,
+          }, false) }}
       {% else %}
         {% if item.url %}
-          {{ link(item.title, item.url, { 'class': nav_link_classes }) }}
+          {{ link(item.title, item.url, {class: nav_link_classes}) }}
         {% elseif item.link %}
           {{ item.link }}
         {% endif %}

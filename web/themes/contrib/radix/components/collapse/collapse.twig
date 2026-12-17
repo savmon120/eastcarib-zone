@@ -46,12 +46,12 @@
   {% endif %}
 
   {% block collapse_trigger %}
-    {%
-      include 'radix:button' with {
+    {{
+      include('radix:button', {
         content: title,
-        button_html_tag: button_html_tag,
-      }
-    %}
+        button_html_tag,
+        button_attributes,
+      }, false) }}
   {% endblock %}
 
   <div id="collapse-{{ id }}" {{ collapse_content_attributes.addClass(collapse_content_classes) }}>

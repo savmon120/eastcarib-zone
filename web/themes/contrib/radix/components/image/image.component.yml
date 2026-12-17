@@ -33,6 +33,7 @@ props:
         - auto
         - lazy
         - eager
+        - null
       default: auto
     align:
       type: ['string', 'null']
@@ -43,21 +44,22 @@ props:
         - start
         - center
         - end
+        - null
       default: ''
     responsive:
-      type: boolean
+      type: ['boolean', 'null']
       title: Responsive Image
       description: '(Optional) When set to true, image becomes responsive with .img-fluid class. This applies `max-width: 100%` and `height: auto`, ensuring the image scales with its parent width.'
     thumbnails:
-      type: boolean
+      type: ['boolean', 'null']
       title: Image Thumbnails
       description: '(Optional) Provides an option to use .img-thumbnail to give an image a rounded 1px border appearance.'
     rounded:
-      type: boolean
+      type: ['boolean', 'null']
       title: Rounded Image
       description: '(Optional) When true, the image will have rounded corners using the `.rounded` class.'
     image_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       title: Utility Classes
       items:
         type: ['string', 'null']

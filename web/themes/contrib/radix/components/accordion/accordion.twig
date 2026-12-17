@@ -32,7 +32,7 @@
 #}
 {% set title = title|default('') %}
 {% set title_tag = title_tag|default('h2') %}
-{% set title_link = title_link|default({}) %}
+{% set title_link = title_link|default('') %}
 {% set title_attributes = title_attributes ?: create_attribute() %}
 {% set id = id|default('accordion-' ~ random(1000)) %}
 {% set flush = flush ?? false %}
@@ -41,13 +41,13 @@
 
 {%
   set accordion_classes = [
-    'accordion'
+    'accordion',
   ]|merge(accordion_utility_classes ?: [])
 %}
 
 {%
   set accordion_item_classes = [
-    'accordion-item'
+    'accordion-item',
   ]|merge(accordion_item_utility_classes ?: [])
 %}
 
@@ -62,13 +62,13 @@
 {% if items is not empty %}
   <div {{ accordion_attributes.addClass(accordion_classes) }}>
     {% if title is not empty %}
-      {%
-        include 'radix:heading' with {
+      {{
+        include('radix:heading', {
           heading_html_tag: 'h2',
           content: title,
           heading_attributes: title_attributes,
-        }
-      %}
+        },
+      ) }}
     {% endif %}
 
     {% for item in items %}
@@ -89,7 +89,7 @@
         <div {{ accordion_item_attributes.addClass(accordion_item_classes) }}>
           {% set item_title_tag = item.title_tag|default('h3') %}
 
-          <{{item_title_tag}} class="accordion-header" id="heading-{{ id }}-{{ loop.index }}">
+          <{{ item_title_tag }} class="accordion-header" id="heading-{{ id }}-{{ loop.index }}">
             {%
               set button_attributes = create_attribute()
                 .addClass(button_classes)
@@ -101,14 +101,14 @@
                 .setAttribute('aria-expanded', open_item ? 'true' : 'false')
             %}
 
-            {%
-              include 'radix:button' with {
+            {{
+              include('radix:button', {
                 content: item.title,
                 button_attributes,
                 id: '',
-              }
-            %}
-          </{{item_title_tag}}>
+              },
+            ) }}
+          </{{ item_title_tag }}>
 
           <div id="collapse-{{ id }}-{{ loop.index }}" class="accordion-collapse collapse{{ open_item ? ' show' }}" aria-labelledby="heading-{{ id }}-{{ loop.index }}" role="region" {% if not item.stay_open %} data-bs-parent="#{{ id }}" {% endif %}>
             <div class="accordion-body">

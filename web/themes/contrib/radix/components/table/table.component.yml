@@ -9,10 +9,11 @@ props:
       type: [string, 'null']
       title: Caption
     colgroups:
-      type: array
+      type: ['array', 'null']
       title: Column Group
     header:
-      type: [array, 'null']
+      # Sortable tables key the header by column, which validates as an object.
+      type: [array, object, 'null']
       title: Header
     footer:
       type: [array, string, 'null']

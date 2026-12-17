@@ -12,10 +12,10 @@
  * - string classes: The classes of the captioned HTML tag.
  */
 #}
-{%
-  include 'radix:figure' with {
+{{
+  include('radix:figure', {
     image: node,
-    caption: caption,
+    caption,
     figure_utility_classes: classes|split(' '),
-  }
-%}
+  },
+) }}

@@ -6,15 +6,16 @@ props:
   type: object
   properties:
     spinner_html_tag:
-      type: string
+      type: ['string', 'null']
       title: HTML tag
       description: Having the spinner as div or span
       default: div
       enum:
         - div
         - span
+        - null
     type:
-      type: string
+      type: ['string', 'null']
       title: Type
       description: Use the border spinners for a lightweight loading indicator. If you do not fancy a border spinner, switch to the grow spinner. While it does not technically spin, it does repeatedly grow!
       default: border
@@ -22,8 +23,9 @@ props:
         - ''
         - border
         - grow
+        - null
     color:
-      type: string
+      type: ['string', 'null']
       title: Color
       description: Built with current Color, so you can easily change its appearance with text color utilities.
       default: ''
@@ -37,21 +39,23 @@ props:
         - info
         - dark
         - light
+        - null
     size:
-      type: string
+      type: ['string', 'null']
       title: Size
       description: Make a smaller spinner that can quickly be used within other components.
       default: ''
       enum:
         - ''
         - sm
+        - null
     hidden_status:
-      type: boolean
+      type: ['boolean', 'null']
       title: Hidden status
       description: Hidden spinner status message.
       default: true
     spinner_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Utility Classes

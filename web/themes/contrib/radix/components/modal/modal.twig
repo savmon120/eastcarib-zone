@@ -36,10 +36,10 @@
 {% set modal_attributes = modal_attributes ?: create_attribute() %}
 {% set modal_dialog_attributes = modal_dialog_attributes ?: create_attribute() %}
 {% set body = body ?? true %}
-{% set size =  size|default('') %}
+{% set size = size|default('') %}
 {% set id = id|default('modal-' ~ random(1000)) %}
 {% set title_id = title_id|default('title-' ~ id) %}
-{% set fullscreen_responsive =  fullscreen_responsive|default('') %}
+{% set fullscreen_responsive = fullscreen_responsive|default('') %}
 {% set static_backdrop = static_backdrop ?? false %}
 {% set vertically_centered = vertically_centered ?? false %}
 {% set scrollable = scrollable ?? false %}
@@ -50,7 +50,7 @@
 {%
   set modal_classes = [
     'modal',
-    animation ? 'fade' : ''
+    animation ? 'fade' : '',
   ]|merge(modal_utility_classes ?: [])
 %}
 
@@ -124,9 +124,9 @@
             {% endif %}
 
             {% if close_button %}
-              {% include 'radix:close-button' with {
-                close_button_attributes: close_button_attributes ?: create_attribute().setAttribute('data-bs-dismiss', 'modal')
-              } %}
+              {{ include('radix:close-button', {
+                close_button_attributes: close_button_attributes ?: create_attribute().setAttribute('data-bs-dismiss', 'modal'),
+              }) }}
             {% endif %}
           {% endblock %}
         </div>

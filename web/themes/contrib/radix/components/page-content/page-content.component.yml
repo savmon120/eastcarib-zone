@@ -6,7 +6,7 @@ props:
   type: object
   properties:
     page_header_container_type:
-      type: ['string', 'boolean']
+      type: ['string', 'boolean', 'null']
       title: Container
       description: container type
       default: ''
@@ -19,13 +19,14 @@ props:
         - xl
         - xxl
         - fluid
+        - null
     page_header_container_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       description: 'Additional utility classes added to the header section of the main content area.'
     page_content_container_type:
-      type: ['string', 'boolean']
+      type: ['string', 'boolean', 'null']
       title: Container
       description: container type
       default: ''
@@ -38,8 +39,9 @@ props:
         - xl
         - xxl
         - fluid
+        - null
     page_content_container_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       description: 'Additional utility classes added to the main content area of the page.'
@@ -47,7 +49,7 @@ props:
       type: Drupal\Core\Template\Attribute
       description: 'HTML attributes for the main content area of the page.'
     page_main_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       description: 'Additional utility classes added to the main content area of the page.'

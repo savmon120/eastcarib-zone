@@ -20,8 +20,8 @@
   }
 %}
   {% block block_content %}
-    {%
-      include 'radix:navbar-brand' with {
+    {{
+      include('radix:navbar-brand', {
         text: site_name,
         site_slogan,
         image: site_logo,
@@ -33,7 +33,7 @@
           'd-inline-flex',
           'align-items-center',
         ],
-      }
-    %}
+      },
+    ) }}
   {% endblock %}
 {% endembed %}

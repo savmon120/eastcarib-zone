@@ -6,7 +6,7 @@ props:
   type: object
   properties:
     alignment:
-      type: string
+      type: ['string', 'null']
       name: Alignment
       description: "Specifies the alignment of the navigation. Available options: 'left', 'right', 'center', 'vertical'."
       enum:
@@ -15,59 +15,63 @@ props:
         - right
         - center
         - vertical
+        - null
     style:
-      type: string
+      type: ['string', 'null']
       name: Style
       description: "Specifies the style of the navigation. Available options: 'tabs', 'pills'."
       enum:
         - ''
         - tabs
         - pills
+        - null
     fill:
-      type: string
+      type: ['string', 'null']
       name: Fill
       description: "Specifies whether the navigation items should fill or justify the available navigation space. Available options: 'fill', 'justify'."
       enum:
         - ''
         - fill
         - justify
+        - null
     is_dropdown:
-      type: boolean
+      type: ['boolean', 'null']
       name: Is Dropdown
       description: "When true (default), expanded items with children render as Bootstrap dropdowns. When false, children render inline as a nested vertical list (useful for sidebars and secondary navigation). Children only appear when the item is expanded; enable 'Expand all menu items' on the menu block to always show them."
       default: true
     dropdown_direction:
-      type: string
+      type: ['string', 'null']
       name: Dropdown Direction
       description: "Direction in which nested submenus open when is_dropdown is true. Leave empty to open below (default); use 'dropend' to open to the right or 'dropstart' to open to the left."
       enum:
         - ''
         - dropend
         - dropstart
+        - null
     nav_utility_classes:
-      type: ['array', 'null']
+      type: ['array', 'string', 'null']
       name: Utility Classes
       items:
         type: string
       description: "Additional utility classes that can be added to the nav component. These classes should be defined in your theme's CSS."
     nav_item_utility_classes:
-      type: ['array', 'null']
+      type: ['array', 'string', 'null']
       name: Item Utility Classes
       items:
         type: string
       description: "Additional utility classes that can be added to the nav item component. These classes should be defined in your theme's CSS."
     nav_link_utility_classes:
-      type: ['array', 'null']
+      type: ['array', 'string', 'null']
       name: Link Utility Classes
       items:
         type: string
       description: "Additional utility classes that can be added to the nav link component. These classes should be defined in your theme's CSS."
     heading_level:
-      type: string
+      type: ['string', 'null']
       name: Heading level
       description: 'Tag used by the links heading.'
     heading_utility_classes:
-      type: ['array', 'null']
+      type: ['array', 'string', 'null']
       name: Heading Utility Classes
       items:
         type: string

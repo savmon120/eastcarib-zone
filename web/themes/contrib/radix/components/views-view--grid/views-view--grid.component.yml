@@ -6,7 +6,7 @@ props:
   type: object
   properties:
     content:
-      type: string
+      type: ['string', 'null']
       title: Content
     attributes:
       type: Drupal\Core\Template\Attribute

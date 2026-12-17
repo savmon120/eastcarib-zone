@@ -85,7 +85,6 @@
 {% set fieldset_prefix_attributes = fieldset_prefix_attributes ?: create_attribute() %}
 {% set fieldset_suffix_attributes = fieldset_suffix_attributes ?: create_attribute() %}
 
-
 <fieldset {{ attributes.addClass(fieldset_classes) }}>
   {% if title_display != 'none' %}
     <legend {{ legend.attributes.addClass(legend_classes) }}>
@@ -95,7 +94,7 @@
 
   <div {{ fieldset_content_attributes.addClass(fieldset_content_classes) }}>
     {% if description_display == 'before' and description.content %}
-      <small {{description.attributes.addClass('description','form-text','text-muted')}}>{{ description.content }}</small>
+      <small {{ description.attributes.addClass('description', 'form-text', 'text-muted') }}>{{ description.content }}</small>
     {% endif %}
 
     {% if errors %}
@@ -121,7 +120,7 @@
     {% endblock %}
 
     {% if description_display in ['after', 'invisible'] and description.content %}
-      <small {{description.attributes.addClass(fieldset_description_classes)}}>{{ description.content }}</small>
+      <small {{ description.attributes.addClass(fieldset_description_classes) }}>{{ description.content }}</small>
     {% endif %}
   </div>
 </fieldset>

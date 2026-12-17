@@ -6,36 +6,37 @@ props:
   type: object
   properties:
     vertical:
-      type: boolean
+      type: ['boolean', 'null']
       title: Vertical
       description: Whether to render the button group vertically.
       default: false
     size:
-      type: string
+      type: ['string', 'null']
       title: Size
       description: The size of the button group.
       enum:
         - sm
         - md
         - lg
+        - null
       default: 'md'
     aria_label:
-      type: string
+      type: ['string', 'null']
       title: Aria Label
       description: The aria-label attribute of the button group.
       default: ''
     toolbar:
-      type: boolean
+      type: ['boolean', 'null']
       title: Toolbar
       description: Whether to render the button group as a toolbar.
       default: false
     toolbar_aria_label:
-      type: string
+      type: ['string', 'null']
       title: Toolbar Aria Label
       description: The aria-label attribute of the toolbar.
       default: ''
     items:
-      type: array
+      type: ['array', 'null']
       title: Items
       description: An array of buttons or inputs.
       default: []

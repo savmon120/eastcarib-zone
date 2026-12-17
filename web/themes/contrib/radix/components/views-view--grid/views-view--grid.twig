@@ -32,24 +32,24 @@
   ]|merge(view_view__grid_utility_classes ?: [])
  %}
 
-{% set row_classes = options.row_class_default ? ['views-row', options.alignment == 'horizontal'? 'clearfix'] : [] %}
-{% set col_classes = options.col_class_default ? ['views-col', options.alignment == 'vertical'? 'clearfix'] : [] %}
+{% set row_classes = options.row_class_default ? ['views-row', options.alignment == 'horizontal' ? 'clearfix'] : [] %}
+{% set col_classes = options.col_class_default ? ['views-col', options.alignment == 'vertical' ? 'clearfix'] : [] %}
 
 {% if title %}
-  {%
-    include 'radix:heading' with {
+  {{
+    include('radix:heading', {
       heading_html_tag: 'h3',
-      content: title
-    }
-  %}
+      content: title,
+    },
+  ) }}
 {% endif %}
 
-<div{{attributes.addClass(classes)}}>
+<div{{ attributes.addClass(classes) }}>
   {% if options.alignment == 'horizontal' %}
     {% for row in items %}
-      <div{{row.attributes.addClass(row_classes)}}>
+      <div{{ row.attributes.addClass(row_classes) }}>
         {% for column in row.content %}
-          <div{{column.attributes.addClass(col_classes)}}>
+          <div{{ column.attributes.addClass(col_classes) }}>
             {{- column.content -}}
           </div>
         {% endfor %}
@@ -57,9 +57,9 @@
     {% endfor %}
   {% else %}
     {% for column in items %}
-      <div{{column.attributes.addClass(col_classes)}}>
+      <div{{ column.attributes.addClass(col_classes) }}>
         {% for row in column.content %}
-          <div{{row.attributes.addClass(row_classes)}}>
+          <div{{ row.attributes.addClass(row_classes) }}>
             {{- row.content -}}
           </div>
         {% endfor %}

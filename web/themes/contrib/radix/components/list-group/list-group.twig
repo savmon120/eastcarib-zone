@@ -44,14 +44,14 @@
 {% set list_group_attributes = list_group_attributes ?: create_attribute() %}
 {% set list_group_item_attributes = list_group_item_attributes ?: create_attribute() %}
 
-<{{list_group_html_tag}} {{ list_group_attributes.addClass(list_group_classes)}}>
+<{{ list_group_html_tag }} {{ list_group_attributes.addClass(list_group_classes) }}>
   {% block list_group_content %}
     {% if list_group_items is not empty %}
       {% for item in list_group_items %}
         <{{ list_group_item_html_tag }} {{ list_group_item_attributes.addClass(list_group_item_classes) }}>
           {{ item.value }}
-        </{{list_group_item_html_tag}}>
+        </{{ list_group_item_html_tag }}>
       {% endfor %}
     {% endif %}
   {% endblock %}
-</{{list_group_html_tag}}>
+</{{ list_group_html_tag }}>
