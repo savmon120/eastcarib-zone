@@ -6,43 +6,44 @@ props:
   type: object
   properties:
     title:
-      type: string
+      type: ['string', 'null']
       description: 'Title for this group of rows.'
       title: Title
     header:
-      type: array
+      # Views keys the header columns by field ID, which validates as an object.
+      type: ['array', 'object', 'null']
       title: Header
       description: 'An array for table header columns.'
     caption:
-      type: string
+      type: ['string', 'null']
       description: 'Caption for this table.'
       title: Caption
     rows:
-      type: array
+      type: ['array', 'null']
       description: 'Table row data.'
       title: Rows
     responsive:
-      type: boolean
+      type: ['boolean', 'null']
       description: 'Flag whether the table is responsive.'
       title: Responsive
     sticky:
-      type: boolean
+      type: ['boolean', 'null']
       description: 'Flag whether the table header is sticky.'
       title: Sticky
     bordered:
-      type: boolean
+      type: ['boolean', 'null']
       description: 'Flag whether the table header is styled bordered.'
       title: Bordered
     accessibility_description:
-      type: string
+      type: ['string', 'null']
       description: 'Extended description of the table details for accessibility.'
       title: Accessibility Description
     accessibility_summary:
-      type: string
+      type: ['string', 'null']
       description: 'Summary of the table details for accessibility.'
       title: Accessibility Summary
     caption_needed:
-      type: boolean
+      type: ['boolean', 'null']
       description: 'Flag to determine if the caption tag is required.'
       title: Caption Needed
     attributes:
@@ -50,9 +51,10 @@ props:
       description: 'HTML attributes for the table element.'
       title: Attributes
     header_style:
-      type: string
+      type: ['string', 'null']
       enum:
         - light
         - dark
+        - null
       description: 'Bootstrap header style, light or dark'
       title: Header Style

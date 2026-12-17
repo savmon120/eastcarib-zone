@@ -44,8 +44,8 @@
  * @see template_preprocess_form_element()
  */
 #}
-{%
-  include "radix:form-element" with {
+{{
+  include('radix:form-element', {
     errors,
     prefix,
     suffix,
@@ -54,5 +54,5 @@
     label,
     label_display,
     description_display,
-  }
-%}
+  },
+) }}

@@ -29,7 +29,7 @@
 {% set spinner_html_tag = spinner_html_tag ? spinner_html_tag : 'div' %}
 {% set type = type ?? 'border' %}
 {% set type_classes = type ? ['spinner-' ~ type] : ['spinner-border'] %}
-{% set size_classes = size ? ['spinner-' ~ type ~ '-' ~ size] : []  %}
+{% set size_classes = size ? ['spinner-' ~ type ~ '-' ~ size] : [] %}
 {% set color_classes = color ? ['text-' ~ color] : [] %}
 {% set hidden_status = hidden_status ?? true %}
 
@@ -56,13 +56,13 @@
 {% endif %}
 
 <div class="spinner d-flex align-items-center">
-  <{{spinner_html_tag}} {{spinner_attributes.addClass(spinner_classes)}}>
+  <{{ spinner_html_tag }} {{ spinner_attributes.addClass(spinner_classes) }}>
     {% if content and hidden_status %}
-      <span {{spinner_status_attributes.addClass(spinner_status_classes)}}>{{ content }}</span>
+      <span {{ spinner_status_attributes.addClass(spinner_status_classes) }}>{{ content }}</span>
     {% endif %}
-  </{{spinner_html_tag}}>
+  </{{ spinner_html_tag }}>
 
   {% if content and not hidden_status %}
-    <span {{spinner_status_attributes.addClass(spinner_status_classes)}}>{{ content }}</span>
+    <span {{ spinner_status_attributes.addClass(spinner_status_classes) }}>{{ content }}</span>
   {% endif %}
 </div>

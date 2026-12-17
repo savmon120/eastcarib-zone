@@ -10,10 +10,10 @@
  * @see template_preprocess_views_mini_pager()
  */
 #}
-{%
-  include 'radix:pagination' with {
-    items: items,
+{{
+  include('radix:pagination', {
+    items,
     alignment: 'center',
     pagination_utility_classes: ['mt-3'],
-  }
-%}
+  },
+) }}

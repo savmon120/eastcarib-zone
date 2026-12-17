@@ -25,29 +25,28 @@
       <li class="dropdown{% if item.below %} {{ dropdown_direction }}{% endif %}">
         {% if item.below %}
           <a href="{{ item.url }}" class="{{ nav_link_classes|merge(['dropdown-toggle'])|join(' ') }}" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">{{ item.title }}</a>
-          {%
-            include 'radix:dropdown-menu' with {
+          {{
+            include('radix:dropdown-menu', {
               items: item.below,
-              dropdown_direction: dropdown_direction,
+              dropdown_direction,
               dropdown_menu_utility_classes: dropdown_menu_utility_classes ?: [],
-            } only
-          %}
+            }, false) }}
         {% else %}
           {% set route_name = item.url.routed ? item.url.routeName : '' %}
           {% if route_name == '<nolink>' and item.title == '-' %}
             <hr class="dropdown-divider">
           {% elseif route_name == '<button>' %}
-            {%
-              include 'radix:button' with {
+            {{
+              include('radix:button', {
                 button_html_tag: 'button',
                 color: 'primary',
                 content: item.title,
                 button_utility_classes: nav_link_classes,
-                url: item.url
-              }
-            %}
+                url: item.url,
+              },
+            ) }}
           {% else %}
-            {{ link(item.title, item.url, { 'class': nav_link_classes }) }}
+            {{ link(item.title, item.url, {class: nav_link_classes}) }}
           {% endif %}
         {% endif %}
       </li>

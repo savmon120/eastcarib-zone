@@ -9,7 +9,7 @@ props:
       type: Drupal\Core\Template\Attribute
       description: 'HTML attributes specifically for the footer.'
     footer_utility_classes:
-      type: ['array', 'null']
+      type: ['array', 'string', 'null']
       items:
         type: string
       description: 'Additional utility classes to add to the footer.'

@@ -6,39 +6,39 @@ props:
   type: object
   properties:
     with_wrapper:
-      type: boolean
+      type: ['boolean', 'null']
       title: With Wrapper
       description: True if the toast has an additional wrapper element.
       default: false
     wrapper_classes:
-      type: string
+      type: ['string', 'null']
       title: Wrapper Classes
       description: Additional classes to add to the toast wrapper.
       default: ''
     wrapper_aria_live:
-      type: string
+      type: ['string', 'null']
       title: Wrapper ARIA Live
       description: ARIA live attribute for the toast wrapper.
       default: 'polite'
     with_container:
-      type: boolean
+      type: ['boolean', 'null']
       title: With Container
       description: True if the toast should be contained within a div element.
       default: true
     container_classes:
-      type: string
+      type: ['string', 'null']
       title: Container Classes
       description: Additional classes to add to the toast container.
       default: ''
     additional_buttons_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Accordion Utility Classes
       default: []
       description: An array of utility classes. Use to add extra Bootstrap utility classes or custom CSS classes over to this component.
     toasts:
-      type: array
+      type: ['array', 'null']
       title: Toasts
       description: An array of toast objects each containing its own set of properties.
       items:

@@ -6,7 +6,7 @@ props:
   type: object
   properties:
     offcanvas_title_tag:
-      type: string
+      type: ['string', 'null']
       default: h5
       enum:
         - h1
@@ -15,74 +15,77 @@ props:
         - h4
         - h5
         - h6
+        - null
       description: 'The tag for the offcanvas title.'
     offcanvas_title:
-      type: string
+      type: ['string', 'null']
       default: ''
       description: 'The offcanvas title.'
     offcanvas_title_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       default: []
       description: 'Utility classes for the offcanvas title.'
     offcanvas_content:
-      type: string
+      type: ['string', 'null']
       default: ''
       description: 'The offcanvas content.'
     offcanvas_button_content:
-      type: string
+      type: ['string', 'null']
       default: ''
       description: 'The offcanvas button content.'
     show_by_default:
-      type: boolean
+      type: ['boolean', 'null']
       default: false
       description: 'Whether the offcanvas is shown by default.'
     offcanvas_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       default: []
       description: 'Utility classes for the offcanvas.'
     offcanvas_header_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       default: []
       description: 'Utility classes for the offcanvas header.'
     offcanvas_body_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       default: []
       description: 'Utility classes for the offcanvas body.'
     backdrop:
-      type: 'string'
+      type: ['string', 'null']
       default: 'true'
       enum:
         - 'true'
         - 'false'
         - 'static'
+        - null
       description: 'Whether the offcanvas has a backdrop.'
     body_scrolling:
-      type: boolean
+      type: ['boolean', 'null']
       default: false
       description: 'Whether the body is scrolling when the offcanvas is open.'
     offcanvas_id:
-      type: string
+      type: ['string', 'null']
       default: ''
       description: 'The offcanvas id.'
     placement:
-      type: string
+      type: ['string', 'null']
       default: 'start'
       enum:
         - 'start'
         - 'end'
         - 'top'
         - 'bottom'
+        - null
       description: 'The offcanvas placement.'
     close_button:
-      type: boolean
+      type: ['boolean', 'null']
       default: true
       description: 'Whether the offcanvas has a close button.'
     offcanvas_attributes:

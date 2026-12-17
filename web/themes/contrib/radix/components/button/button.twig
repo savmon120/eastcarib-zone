@@ -25,7 +25,7 @@
 {% set id = id ?? '' %}
 {% set size = size ? [size] : [] %}
 {% set disabled_classes = disabled ? ['disabled'] : [] %}
-{% set button_color  = (color != '') ? [((outline == true) ? 'btn-outline-' : 'btn-') ~ color] : [] %}
+{% set button_color = (color != '') ? [((outline == true) ? 'btn-outline-' : 'btn-') ~ color] : [] %}
 
 {%
   set button_classes = [
@@ -36,8 +36,8 @@
 {% if button_html_tag == 'a' %}
   {% set button_attributes = button_attributes.setAttribute('href', url ?? '') %}
   {% if disabled == true %}
-    {% set button_attributes = button_attributes.setAttribute('aria-disabled', 'true' ) %}
-    {% set button_attributes = button_attributes.setAttribute('tabindex', '-1' ) %}
+    {% set button_attributes = button_attributes.setAttribute('aria-disabled', 'true') %}
+    {% set button_attributes = button_attributes.setAttribute('tabindex', '-1') %}
   {% endif %}
 {% endif %}
 
@@ -45,8 +45,8 @@
   {% set button_attributes = button_attributes.setAttribute('id', id) %}
 {% endif %}
 
-<{{button_html_tag}} {{ button_attributes.addClass(button_classes) }}>
+<{{ button_html_tag }} {{ button_attributes.addClass(button_classes) }}>
   {% block content %}
     {{ content }}
   {% endblock %}
-</{{button_html_tag}}>
+</{{ button_html_tag }}>

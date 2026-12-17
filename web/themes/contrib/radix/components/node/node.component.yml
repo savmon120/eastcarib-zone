@@ -23,50 +23,50 @@ props:
       title: 'Title suffix'
       description: 'An array of additional output that may be displayed after the main title tag.'
     display_submitted:
-      type: boolean
+      type: ['boolean', 'null']
       description: 'A flag to control the visibility of the author and date information.'
     author_picture:
-      type: string
+      type: ['string', 'null']
       description: 'The URL or the path for the author picture.'
     author_name:
-      type: string
+      type: ['string', 'null']
       description: 'The name of the author.'
     date:
-      type: string
+      type: ['string', 'null']
       description: 'The submission date.'
     metadata:
-      type: string
+      type: ['string', 'null']
       description: 'Metadata associated with the node.'
     label:
-      type: string
+      type: ['string', 'null']
       description: 'The label of the node.'
     url:
       type: ['string', 'null']
       description: 'The URL to the node.'
     node_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Classes
       description: 'An array of classes to be added to the node container.'
     node_content_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Content Classes
       description: 'An array of classes to be added to the node content area.'
     node_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Node Utility Classes
     author_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Author Utility Classes
     node_content_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Node Content Utility Classes

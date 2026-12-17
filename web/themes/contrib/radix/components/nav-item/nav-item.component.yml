@@ -6,25 +6,27 @@ props:
   type: object
   properties:
     is_active:
-      type: boolean
+      type: ['boolean', 'null']
       title: Active Route
       description: 'A flag indicating if this navigation link is for the active route.'
     container:
-      type: string
+      type: ['string', 'null']
       title: Container
       description: 'Type of the container for the navigation item.'
       enum:
         - fixed
         - fluid
+        - null
     color:
-      type: string
+      type: ['string', 'null']
       title: Color
       description: 'Defines the color of the navigation item.'
       enum:
         - light
         - dark
+        - null
     placement:
-      type: string
+      type: ['string', 'null']
       title: Placement
       description: 'Placement of the navigation item.'
       default: ''
@@ -33,8 +35,9 @@ props:
         - fixed-top
         - fixed-bottom
         - sticky-top
+        - null
     navbar_expand:
-      type: [boolean, string]
+      type: ['boolean', 'string', 'null']
       title: Expand
       description: 'Defines when the navbar should expand.'
       enum:
@@ -43,6 +46,7 @@ props:
         - md
         - lg
         - xl
+        - null
     nav_item_attributes:
       type: Drupal\Core\Template\Attribute
       title: Attributes

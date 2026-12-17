@@ -6,15 +6,16 @@ props:
   type: object
   properties:
     size:
-      type: string
+      type: ['string', 'null']
       title: Size
       description: 'Determines the size of the pagination. `"sm"` for smaller pagination, `"lg"` for larger pagination. Leave empty for default size.'
       enum:
         - ''
         - sm
         - lg
+        - null
     alignment:
-      type: string
+      type: ['string', 'null']
       title: Alignment
       description: 'Determines the alignment of the pagination component. Can be one of `"start"` (default alignment), `"end"` (right aligned), `"center"` (center aligned), or `"vertical"` (vertically stacked).'
       enum:
@@ -23,16 +24,17 @@ props:
         - end
         - center
         - vertical
+        - null
     show_first:
-      type: boolean
+      type: ['boolean', 'null']
       title: Show first
       description: 'Determines whether the first page link should be displayed.'
     show_last:
-      type: boolean
+      type: ['boolean', 'null']
       title: Show last
       description: 'Determines whether the last page link should be displayed.'
     show_ellipsis:
-      type: boolean
+      type: ['boolean', 'null']
       title: Show ellipsis
       description: 'Determines whether the ellipsis should be displayed.'
 pagination_utility_classes:

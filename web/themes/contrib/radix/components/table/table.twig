@@ -27,13 +27,13 @@
   {% block table_colgroup %}
     {% for colgroup in colgroups %}
       {% if colgroup.cols %}
-        <colgroup{{colgroup.attributes}}>
+        <colgroup{{ colgroup.attributes }}>
           {% for col in colgroup.cols %}
-            <col{{col.attributes}}>
+            <col{{ col.attributes }}>
           {% endfor %}
         </colgroup>
       {% else %}
-        <colgroup{{colgroup.attributes}}>
+        <colgroup{{ colgroup.attributes }}>
       {% endif %}
     {% endfor %}
   {% endblock %}
@@ -48,9 +48,9 @@
                 cell.active_table_sort ? 'is-active',
               ]
             %}
-            <{{cell.tag}}{{cell.attributes.addClass(cell_classes)}}>
+            <{{ cell.tag }}{{ cell.attributes.addClass(cell_classes) }}>
               {{- cell.content -}}
-            </{{cell.tag}}>
+            </{{ cell.tag }}>
           {% endfor %}
         </tr>
       </thead>
@@ -67,16 +67,16 @@
               not no_striping ? cycle(['odd', 'even'], loop.index0),
             ]|merge(row.extra_classes ? row.extra_classes : [])
           %}
-          <tr{{row.attributes.addClass(row_classes)}}>
+          <tr{{ row.attributes.addClass(row_classes) }}>
             {% for cell in row.cells %}
               {%
                 set cell_classes = [
                   cell.classes ? cell.classes : [],
                 ]|merge(cell.extra_classes ? cell.extra_classes : [])
               %}
-              <{{cell.tag}}{{cell.attributes.addClass(cell_classes)}}>
+              <{{ cell.tag }}{{ cell.attributes.addClass(cell_classes) }}>
                 {{- cell.content -}}
-              </{{cell.tag}}>
+              </{{ cell.tag }}>
             {% endfor %}
           </tr>
         {% endfor %}
@@ -94,11 +94,11 @@
     {% if footer %}
       <tfoot>
         {% for row in footer %}
-          <tr{{row.attributes}}>
+          <tr{{ row.attributes }}>
             {% for cell in row.cells %}
-              <{{cell.tag}}{{cell.attributes}}>
+              <{{ cell.tag }}{{ cell.attributes }}>
                 {{- cell.content -}}
-              </{{cell.tag}}>
+              </{{ cell.tag }}>
             {% endfor %}
           </tr>
         {% endfor %}

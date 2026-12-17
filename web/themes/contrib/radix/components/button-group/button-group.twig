@@ -56,10 +56,10 @@
     <div {{ button_group_attribute }}>
       {% if items_group is not empty and items_group is iterable %}
         {% for item in items_group %}
-          {% if item.type == "input" %}
-            {% include 'radix:input' with item only %}
+          {% if item.type == 'input' %}
+            {{ include('radix:input', item, false) }}
           {% else %}
-            {% include 'radix:button' with item only %}
+            {{ include('radix:button', item, false) }}
           {% endif %}
         {% endfor %}
       {% endif %}

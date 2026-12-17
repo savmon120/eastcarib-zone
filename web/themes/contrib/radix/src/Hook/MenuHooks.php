@@ -20,26 +20,24 @@ class MenuHooks {
     if ($hook == 'menu__toolbar') {
       return;
     }
-    $variables['#cache']['contexts'][] = 'url.path';
 
-    $request = \Drupal::request();
-    $current_uri = $request->getRequestUri();
-    $current_path = $request->getBaseUrl() . $request->getPathInfo();
+    $current_uri = \Drupal::request()->getRequestUri();
 
     foreach ($variables['items'] as $key => $item) {
       if (!isset($item['url']) || !is_object($item['url'])) {
         continue;
       }
-      $url = $item['url']->toString();
 
-      // Links that only differ by query string can only be matched on it.
-      if (str_contains($url, '?')) {
+      // Core marks active links by route only, so links that differ just by
+      // query string need the current URI. Only these menus vary by URL.
+      if (!$item['url']->isExternal() && $item['url']->getOption('query')) {
+        $variables['#cache']['contexts'][] = 'url.path';
         $variables['#cache']['contexts'][] = 'url.query_args';
+        if ($item['url']->toString() === $current_uri) {
+          $variables['items'][$key]['in_active_trail'] = TRUE;
+        }
       }
 
-      if ($url === $current_path || $url === $current_uri) {
-        $variables['items'][$key]['in_active_trail'] = TRUE;
-      }
       if ($item['url']->isRouted() && $item['url']->getRouteName() === '<nolink>') {
         $variables['items'][$key]['attributes']->addClass('navbar-text');
       }

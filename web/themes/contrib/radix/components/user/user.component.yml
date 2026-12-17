@@ -10,9 +10,9 @@ props:
       type: Drupal\Core\Template\Attribute
     view_mode:
       description: 'The view mode for user display, for example "full", "teaser".'
-      type: string
+      type: ['string', 'null']
     user_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       description: 'Additional utility classes that can be added for design or styling.'

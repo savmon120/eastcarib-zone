@@ -6,21 +6,21 @@ props:
   type: object
   properties:
     progress_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Progress Utility Classes
       default: []
       description: An array of utility classes. Use to add extra Bootstrap utility classes or custom CSS classes over to this component.
     progress_bar_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Progress Bar Utility Classes
       default: []
       description: An array of utility classes. Use to add extra Bootstrap utility classes or custom CSS classes over to this component.
     color:
-      type: string
+      type: ['string', 'null']
       title: Progress Bar Color
       description: The color of the progress bar.
       default: ''
@@ -33,13 +33,14 @@ props:
         - info
         - light
         - dark
+        - null
     label:
       type: ['string', 'integer', 'null']
       title: Aria Label
       description: Aria label for the progress bar.
       default: ''
     stacked:
-      type: boolean
+      type: ['boolean', 'null']
       title: Stacked
       description: True if the progress bar should be stacked.
       default: false
@@ -49,27 +50,27 @@ props:
       description: The current value of the progress bar.
       default: 0
     valuemins:
-      type: integer
+      type: ['integer', 'null']
       title: Value Mins
       description: The minimum value of the progress bar.
       default: 0
     valuemax:
-      type: integer
+      type: ['integer', 'null']
       title: Value Max
       description: The maximum value of the progress bar.
       default: 100
     height:
-      type: integer
+      type: ['integer', 'null']
       title: Height
       description: The height of the progress bar.
       default: 16
     striped:
-      type: boolean
+      type: ['boolean', 'null']
       title: Striped
       description: True if the progress bar should be striped.
       default: true
     animated:
-      type: boolean
+      type: ['boolean', 'null']
       title: Animated
       description: True if the progress bar should be animated.
       default: true

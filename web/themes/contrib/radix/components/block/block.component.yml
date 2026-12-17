@@ -6,18 +6,18 @@ props:
   type: object
   properties:
     id:
-      type: string
+      type: ['string', 'null']
       title: ID
     bundle:
-      type: string
+      type: ['string', 'null']
       title: Bundle
     layout:
-      type: string
+      type: ['string', 'null']
       title: Layout
       description: Determines the layout of the block.
       default: 'default'
     plugin_id:
-      type: string
+      type: ['string', 'null']
       title: Plugin ID
       description: The ID of the block implementation.
     label:
@@ -31,7 +31,7 @@ props:
       type: ['array', 'null', 'string', 'object']
       title: title suffix
     configuration:
-      type: object
+      type: ['object', 'null']
       title: Configuration
       description: A list of the block's configuration values.
       properties:
@@ -56,29 +56,29 @@ props:
       title: Content Attributes
       description: Same as attributes, but applied to the main content tag.
     block_html_tag:
-      type: string
+      type: ['string', 'null']
       title: HTML Tag
       description: The HTML tag for the block.
     block_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Classes
       description: 'An array of classes to be added to the block.'
     block_content_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Content Classes
       description: 'An array of classes to be added to the block content area.'
     block_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Utility Classes
       description: 'An array of utility classes to be added to the block.'
     block_content_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Content Utility Classes

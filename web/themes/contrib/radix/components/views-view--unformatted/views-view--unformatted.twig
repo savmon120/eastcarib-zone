@@ -17,12 +17,12 @@
 #}
 {% block views_unformatted_title %}
   {% if title %}
-    {%
-      include 'radix:heading' with {
+    {{
+      include('radix:heading', {
         heading_html_tag: 'h3',
-        content: title
-      }
-    %}
+        content: title,
+      },
+    ) }}
   {% endif %}
 {% endblock %}
 
@@ -34,7 +34,7 @@
       ]|merge(row_utility_classes ?: [])
     %}
 
-    <div{{row.attributes.addClass(row_classes)}}>
+    <div{{ row.attributes.addClass(row_classes) }}>
       {{- row.content -}}
     </div>
   {% endfor %}

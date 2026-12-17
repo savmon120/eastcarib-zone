@@ -10,25 +10,25 @@ props:
     content_attributes:
       type: Drupal\Core\Template\Attribute
     classes:
-      type: array
+      type: ['array', 'null']
       title: Comment CSS Classes
     new_indicator_timestamp:
-      type: integer
+      type: ['integer', 'null']
       title: New Indicator Timestamp
     user_picture:
-      type: string
+      type: ['string', 'null']
       title: User picture URL
     user_picture_alt:
-      type: string
+      type: ['string', 'null']
       title: User Picture Alt Text
     submitted:
-      type: string
+      type: ['string', 'null']
       title: Submitted Comment Information
     permalink:
-      type: string
+      type: ['string', 'null']
       title: Permalink
     title:
-      type: string
+      type: ['string', 'null']
       title: Comment Title
     title_prefix:
       type: ['array', 'null', 'string', 'object']
@@ -39,7 +39,7 @@ props:
     title_attributes:
       type: Drupal\Core\Template\Attribute
     parent:
-      type: string
+      type: ['string', 'null']
       title: Parent Comment
 slots:
   content:

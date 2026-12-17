@@ -17,8 +17,8 @@ props:
       title: title suffix
       description: The suffix for the title of the field comment section.
     comments:
-      type: string
+      type: ['string', 'null']
       description: The comments for the field.
     comment_form:
-      type: string
+      type: ['string', 'null']
       description: The comment form for the field.

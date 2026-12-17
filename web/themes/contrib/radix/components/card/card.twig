@@ -28,37 +28,37 @@
 #}
 {%
   set card_title_classes = [
-    'card-title'
+    'card-title',
   ]|merge(card_title_utility_classes ?: [])
 %}
 {%
   set card_subtitle_classes = [
-    'card-subtitle'
+    'card-subtitle',
   ]|merge(card_subtitle_utility_classes ?: [])
 %}
 {%
   set card_header_classes = [
-    'card-header'
+    'card-header',
   ]|merge(card_header_utility_classes ?: [])
 %}
 {%
   set card_footer_classes = [
-    'card-footer'
+    'card-footer',
   ]|merge(card_footer_utility_classes ?: [])
 %}
 {%
   set card_body_classes = [
-    'card-body'
+    'card-body',
   ]|merge(card_body_utility_classes ?: [])
 %}
 {%
   set card_text_classes = [
-    'card-text'
+    'card-text',
   ]|merge(card_text_utility_classes ?: [])
 %}
 {%
   set card_link_classes = [
-    'card-link'
+    'card-link',
   ]|merge(card_link_utility_classes ?: [])
 %}
 
@@ -101,16 +101,15 @@
     {% if card_media|render %}
       {{ card_media }}
     {% elseif card_image_src %}
-      {%
-        include 'radix:image' with {
+      {{
+        include('radix:image', {
           src: card_image_src,
           alt: card_image_alt,
-          image_utility_classes: card_image_classes|merge(['card-img'])
-        } only
-      %}
+          image_utility_classes: card_image_classes|merge(['card-img']),
+        }, false) }}
     {% endif %}
     {% set card_body_classes = [
-      'card-img-overlay'
+      'card-img-overlay',
     ]|merge(card_body_utility_classes ?: []) %}
   {% endif %}
 
@@ -119,68 +118,66 @@
       {% if card_media|render %}
         {{ card_media }}
       {% elseif card_image_src %}
-        {%
-          include 'radix:image' with {
+        {{
+          include('radix:image', {
             src: card_image_src,
             alt: card_image_alt,
-            image_utility_classes: card_image_classes
-          } only
-        %}
+            image_utility_classes: card_image_classes,
+          }, false) }}
       {% endif %}
     {% endif %}
   {% endblock %}
 
-  <{{card_body_tag}} {{ card_body_attributes.addClass(card_body_classes) }}>
+  <{{ card_body_tag }} {{ card_body_attributes.addClass(card_body_classes) }}>
     {% block slot_card_body %}
       {{ card_title_prefix }}
       {% if card_title %}
-        {%
-          include 'radix:heading' with {
+        {{
+          include('radix:heading', {
             heading_html_tag: card_title_tag,
             content: card_title,
             heading_attributes: card_title_attributes,
-            heading_utility_classes: card_title_classes
-          }
-        %}
+            heading_utility_classes: card_title_classes,
+          },
+        ) }}
       {% endif %}
       {{ card_title_suffix }}
 
       {% if card_subtitle %}
-        <{{card_subtitle_tag}} {{ card_subtitle_attributes.addClass(card_subtitle_classes) }}>{{ card_subtitle }}</{{card_subtitle_tag}}>
+        <{{ card_subtitle_tag }} {{ card_subtitle_attributes.addClass(card_subtitle_classes) }}>{{ card_subtitle }}</{{ card_subtitle_tag }}>
       {% endif %}
 
       {% if card_body %}
-        <{{card_text_tag}} {{ card_text_attributes.addClass(card_text_classes) }}>
+        <{{ card_text_tag }} {{ card_text_attributes.addClass(card_text_classes) }}>
           {{ card_body }}
-        </{{card_text_tag}}>
+        </{{ card_text_tag }}>
       {% endif %}
 
       {% if card_link_url %}
-        {%
-          include 'radix:button' with {
+        {{
+          include('radix:button', {
             button_utility_classes: card_link_classes,
             content: card_link_text,
             url: card_link_url,
             button_html_tag: button_html_tag ? button_html_tag : (card_link_url ? 'a' : 'button'),
-          }
-        %}
+          },
+        ) }}
       {% endif %}
     {% endblock %}
     {% block slot_card_links %}{% endblock %}
-  </{{card_body_tag}}>
+  </{{ card_body_tag }}>
 
   {% block slot_card_image_bottom %}
     {% if card_image_cap == 'bottom' and not card_image_overlays %}
       {% if card_media %}
         {{ card_media }}
       {% elseif card_image_src %}
-        {%
-          include 'radix:image' with {
+        {{
+          include('radix:image', {
             src: card_image_src,
             alt: card_image_alt,
-            image_utility_classes: card_image_classes|merge(['card-img-bottom'])
-          } only
-        %}
+            image_utility_classes: card_image_classes|merge(['card-img-bottom']),
+          }, false) }}
       {% endif %}
     {% endif %}
   {% endblock %}

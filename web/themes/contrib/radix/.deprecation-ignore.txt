@@ -1,0 +1,12 @@
+# Deprecations triggered by Radix itself on newer Drupal core. Remove each
+# entry once its issue is fixed. Core's own ignore file is appended in CI.
+# See https://www.drupal.org/node/3285162 for the format.
+
+# https://www.drupal.org/project/radix/issues/3631198
+%Twig Filter "spaceless" is deprecated in .*/components/fieldset/fieldset\.twig%
+
+# https://www.drupal.org/project/radix/issues/3631199
+%'page' is deprecated in drupal:11\.3\.0 and is removed in drupal:13\.0\.0\. Use 'view_mode' instead\.%
+
+# https://www.drupal.org/project/radix/issues/3631200
+%^Using [a-z_-]+\.theme is deprecated in drupal:11\.5\.0%

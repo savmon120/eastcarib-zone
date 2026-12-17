@@ -9,13 +9,13 @@ props:
       type: Drupal\Core\Template\Attribute
       description: HTML attributes for the containing element.
     type:
-      type: string
+      type: ['string', 'null']
       description: The type of the element.
     name:
-      type: ['string', 'integer']
+      type: ['string', 'integer', 'null']
       description: The name of the element.
     label:
-      type: string
+      type: ['string', 'null']
       description: The label element.
     title_display:
       type: ['array', 'string', 'null']

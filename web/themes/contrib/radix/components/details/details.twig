@@ -17,7 +17,7 @@
   ]
 %}
 
-<details{{attributes.addClass(classes)}}>
+<details{{ attributes.addClass(classes) }}>
   {% if title %}
     {%
       set summary_classes = [
@@ -25,12 +25,12 @@
         required ? 'form-required' : '',
       ]
     %}
-    <summary{{summary_attributes.addClass(summary_classes)}}>
+    <summary{{ summary_attributes.addClass(summary_classes) }}>
       {{ title }}
     </summary>
   {% endif %}
 
-  <div{{content_attributes.addClass(content_wrapper_classes)}}>
+  <div{{ content_attributes.addClass(content_wrapper_classes) }}>
 
     {% if errors %}
       <div class="invalid-feedback">

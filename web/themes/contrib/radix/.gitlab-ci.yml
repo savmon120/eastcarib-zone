@@ -25,7 +25,13 @@ include:
 ################
 variables:
 #   SKIP_ESLINT: '1'
-#   OPT_IN_TEST_NEXT_MAJOR: '1'
+  # Test the previous core minor, which still adds the "object" type to every
+  # prop, and the upcoming core versions, to catch changes in core early.
+  OPT_IN_TEST_PREVIOUS_MINOR: '1'
+  OPT_IN_TEST_NEXT_MINOR: '1'
+  OPT_IN_TEST_NEXT_MAJOR: '1'
+  # Deprecations of Radix that still need to be fixed, see the file.
+  DRUPAL_DEPRECATION_FILTER_CONFIG: '{"projectIgnoreFile":"$CI_PROJECT_DIR/.deprecation-ignore.txt"}'
   _CSPELL_WORDS: 'readmore'
   _PHPSTAN_LEVEL: '6'
   _ALL_VALIDATE_ALLOW_FAILURE: '0'

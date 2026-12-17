@@ -1,0 +1,10 @@
+name: 'Radix starterkit test'
+type: module
+description: 'Uses the templates of the Radix starterkit, to test them with the Radix base theme.'
+package: Testing
+core_version_requirement: ^10.3 || ^11 || ^12
+
+# Information added by Drupal.org packaging script on 2026-12-17
+version: '6.0.11'
+project: 'radix'
+datestamp: 1797509340

@@ -26,10 +26,10 @@
  * @see template_preprocess_block()
  */
 #}
-{%
-  include 'radix:block' with {
+{{
+  include('radix:block', {
     block_utility_classes: [
       'block--system-main',
     ],
-  }
-%}
+  },
+) }}

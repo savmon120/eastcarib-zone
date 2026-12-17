@@ -11,10 +11,10 @@ props:
       type: Drupal\Core\Template\Attribute
     value:
       description: 'The content of the textarea.'
-      type: string
+      type: ['string', 'null']
       title: 'Textarea Content'
     table_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       description: 'Additional classes for custom design and styling requirements.'

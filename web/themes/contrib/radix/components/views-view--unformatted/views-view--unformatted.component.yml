@@ -6,5 +6,5 @@ props:
   type: object
   properties:
     content:
-      type: string
+      type: ['string', 'null']
       title: Content

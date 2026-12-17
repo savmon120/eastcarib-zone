@@ -6,7 +6,8 @@ props:
   type: object
   properties:
     items:
-      type: array
+      # Core keys menu items by menu link ID, which validates as an object.
+      type: ['array', 'object', 'null']
       title: Menu Items
       items:
         type: object
@@ -56,16 +57,17 @@ props:
     attributes:
       type: Drupal\Core\Template\Attribute
     dropdown_menu_utility_classes:
-      type: ['array', 'null']
+      type: ['array', 'string', 'null']
       name: Utility Classes
       items:
         type: string
       description: "Additional utility classes that can be added to the nav component. These classes should be defined in your theme's CSS."
     dropdown_direction:
-      type: string
+      type: ['string', 'null']
       enum:
         - ''
         - dropstart
         - dropend
+        - null
       title: Dropdown Direction
       description: 'Direction of the dropdown menus. Leave empty to open below (default).'

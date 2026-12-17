@@ -42,9 +42,9 @@
 {% endif %}
 
 {% if content %}
-  <{{badge_html_tag}} {{ badge_attributes.addClass(badge_classes)}}>
+  <{{ badge_html_tag }} {{ badge_attributes.addClass(badge_classes) }}>
     {% block badge_content %}
       {{ content }}
     {% endblock %}
-  </{{badge_html_tag}}>
+  </{{ badge_html_tag }}>
 {% endif %}

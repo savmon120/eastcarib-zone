@@ -32,14 +32,14 @@
 {{ title_prefix }}
 
 {% if title|render|striptags|trim %}
-  {%
-    include 'radix:heading' with {
+  {{
+    include('radix:heading', {
       heading_html_tag: 'h1',
+      heading_attributes: title_attributes,
       content: title,
       display: display|default(''),
       heading_utility_classes: page_title_classes,
-    } only
-  %}
+    }, false) }}
 {% endif %}
 
 {{ title_suffix }}

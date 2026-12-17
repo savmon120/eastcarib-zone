@@ -31,7 +31,7 @@
 %}
 
 <!DOCTYPE html>
-<html {{html_attributes}}>
+<html {{ html_attributes }}>
   <head>
     {% block head_start %}
       {{ head_start }}
@@ -44,7 +44,7 @@
       {{ head_end }}
     {% endblock %}
   </head>
-  <body {{attributes.addClass(body_classes)}}>
+  <body {{ attributes.addClass(body_classes) }}>
     {% block body_start %}
       {{ body_start }}
     {% endblock %}

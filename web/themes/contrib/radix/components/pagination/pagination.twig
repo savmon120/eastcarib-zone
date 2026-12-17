@@ -20,10 +20,10 @@
 
 {%
   set alignment_classes = {
-    'end': 'justify-content-end',
-    'center': 'justify-content-center',
-    'vertical': 'flex-column',
-    'start': ''
+    end: 'justify-content-end',
+    center: 'justify-content-center',
+    vertical: 'flex-column',
+    start: '',
   }
 %}
 
@@ -33,7 +33,7 @@
 {% set show_ellipsis = show_ellipsis ?? true %}
 
 {% if items %}
-  <nav {{ pagination_attributes.addClass(pagination_classes)}} role="navigation" aria-label="{{ 'Pagination'|t }}">
+  <nav {{ pagination_attributes.addClass(pagination_classes) }} role="navigation" aria-label="{{ 'Pagination'|t }}">
     <ul
       class="pagination pager__items js-pager__items d-flex flex-wrap {{ size ? 'pagination-' ~ size }} {{ alignment }}">
       {# Print first item if we are not on the first page. #}

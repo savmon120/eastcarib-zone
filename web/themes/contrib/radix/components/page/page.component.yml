@@ -9,7 +9,7 @@ props:
       type: Drupal\Core\Template\Attribute
       description: 'HTML attributes for the page component.'
     page_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       description: 'Additional utility classes added to the page component.'

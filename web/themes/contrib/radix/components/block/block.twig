@@ -39,8 +39,8 @@
     'block-' ~ configuration.provider|clean_class,
     'block-' ~ plugin_id|clean_class,
     layout ? 'layout--' ~ layout|clean_class,
-    bundle ? 'block--' ~ bundle|clean_class : "",
-    id ? 'block--' ~ id|replace({"_": "-"})|clean_class : "",
+    bundle ? 'block--' ~ bundle|clean_class : '',
+    id ? 'block--' ~ id|replace({_: '-'})|clean_class : '',
   ]|merge(block_utility_classes ?: [])
 %}
 
@@ -51,32 +51,32 @@
 %}
 
 {% if block_html_tag %}
-<{{block_html_tag}} {{ block_attributes|without('id').addClass(block_classes) }}>
+<{{ block_html_tag }} {{ block_attributes|without('id').addClass(block_classes) }}>
 {% endif %}
 
   {{ title_prefix }}
   {% block block_label %}
     {% if label %}
-      {%
-        include 'radix:heading' with {
+      {{
+        include('radix:heading', {
           heading_attributes: title_attributes,
           content: label,
           heading_html_tag: heading_html_tag|default('h2'),
           heading_utility_classes: heading_utility_classes|default(['block__title']),
-        }
-      %}
+        },
+      ) }}
     {% endif %}
   {% endblock %}
   {{ title_suffix }}
 
   {% block block_content %}
     {% if content %}
-      <div{{content_attributes.addClass(block_content_classes)}}>
+      <div{{ content_attributes.addClass(block_content_classes) }}>
         {{ content }}
       </div>
     {% endif %}
   {% endblock %}
 
 {% if block_html_tag %}
-</{{block_html_tag}}>
+</{{ block_html_tag }}>
 {% endif %}

@@ -8,21 +8,21 @@ props:
     figure_attributes:
       type: Drupal\Core\Template\Attribute
     figure_utility_classes:
-      type: array
+      type: ['array', 'string', 'null']
       items:
         type: string
       title: Utility classes
       description: Additional classes for the figure component
     align:
-      type: string
+      type: ['string', 'null']
       title: Alignment
       description: Alignment of the figure component (left|right|center)
-      enum: [left, right, center]
+      enum: [left, right, center, null]
     image:
-      type: string
+      type: ['string', 'null']
       title: Image
       description: The image of the figure component
     caption:
-      type: string
+      type: ['string', 'null']
       title: Caption
       description: The caption of the figure component

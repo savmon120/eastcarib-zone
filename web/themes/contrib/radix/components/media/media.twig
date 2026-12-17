@@ -23,7 +23,7 @@
 
 {% set media_attributes = attributes ?: create_attribute() %}
 
-<div {{media_attributes.addClass(classes)}}>
+<div {{ media_attributes.addClass(classes) }}>
   {{ title_suffix.contextual_links }}
   {% block media_content %}
     {% if content %}

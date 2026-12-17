@@ -32,7 +32,7 @@
 {% endif %}
 
 {% if content %}
-  <{{heading_html_tag}} {{ heading_attributes.addClass(heading_classes) }}>
+  <{{ heading_html_tag }} {{ heading_attributes.addClass(heading_classes) }}>
     {% block heading_content %}
       {% if title_link %}
         <a {{ heading_link_attributes.addClass(heading_link_classes) }}>
@@ -42,5 +42,5 @@
         {{ content }}
       {% endif %}
     {% endblock %}
-  </{{heading_html_tag}}>
+  </{{ heading_html_tag }}>
 {% endif %}
