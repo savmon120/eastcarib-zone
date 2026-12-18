@@ -1,0 +1,40 @@
+uuid: d7d1d134-fec1-4b74-bafa-017e82de02ab
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.media.airport_image
+    - field.field.media.image.field_media_image
+    - media.type.image
+    - responsive_image.styles.airport_image
+  module:
+    - layout_builder
+    - responsive_image
+third_party_settings:
+  layout_builder:
+    enabled: false
+    allow_custom: false
+_core:
+  default_config_hash: AHN57x0NVQTL1hl8cNaq7oPSKUCs685-UCutulyL440
+id: media.image.airport_image
+targetEntityType: media
+bundle: image
+mode: airport_image
+content:
+  field_media_image:
+    type: responsive_image
+    label: hidden
+    settings:
+      responsive_image_style: airport_image
+      image_link: ''
+      image_loading:
+        attribute: eager
+    third_party_settings: {  }
+    weight: 1
+    region: content
+hidden:
+  created: true
+  langcode: true
+  name: true
+  thumbnail: true
+  uid: true

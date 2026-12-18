@@ -20,7 +20,7 @@ content:
     type: entity_reference_entity_view
     label: hidden
     settings:
-      view_mode: responsive_3x2
+      view_mode: airport_image
       link: false
     third_party_settings: {  }
     weight: 1

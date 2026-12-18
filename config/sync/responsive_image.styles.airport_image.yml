@@ -1,0 +1,23 @@
+uuid: 18738856-27c4-4fb6-9637-46de83151a02
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - image.style.large_3_2_2x
+    - image.style.medium_3_2_2x
+    - image.style.medium_3_2_600x400
+id: airport_image
+label: 'Airport image'
+image_style_mappings:
+  -
+    image_mapping_type: sizes
+    image_mapping:
+      sizes: '(min-width: 1400px) 650px, (min-width: 992px) 50vw, 100vw'
+      sizes_image_styles:
+        - medium_3_2_600x400
+        - medium_3_2_2x
+        - large_3_2_2x
+    breakpoint_id: responsive_image.viewport_sizing
+    multiplier: 1x
+breakpoint_group: responsive_image
+fallback_image_style: medium_3_2_2x

@@ -1,0 +1,11 @@
+uuid: d5694ed4-61cb-4bad-bbfd-509d2482e837
+langcode: en-gb
+status: true
+dependencies:
+  module:
+    - media
+id: media.airport_image
+label: 'Airport image'
+description: null
+targetEntityType: media
+cache: true

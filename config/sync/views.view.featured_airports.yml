@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.storage.node.field_airport_image
     - field.storage.node.field_airport_name
+    - image.style.medium_3_2_600x400
     - node.type.featured_airport
   module:
     - media
@@ -126,7 +127,7 @@ display:
           type: media_thumbnail
           settings:
             image_link: ''
-            image_style: ''
+            image_style: medium_3_2_600x400
             image_loading:
               attribute: lazy
           group_column: target_id
