@@ -8,6 +8,7 @@ dependencies:
     - field.field.node.latest_news.field_description
     - field.field.node.latest_news.field_news_image
     - field.field.node.latest_news.layout_builder__layout
+    - image.style.max_1300x1300
     - node.type.latest_news
   module:
     - media
@@ -30,7 +31,7 @@ content:
     label: hidden
     settings:
       image_link: ''
-      image_style: ''
+      image_style: max_1300x1300
       image_loading:
         attribute: lazy
     third_party_settings: {  }

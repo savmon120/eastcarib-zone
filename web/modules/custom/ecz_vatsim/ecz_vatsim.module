@@ -115,3 +115,22 @@ function ecz_vatsim_node_access(NodeInterface $node, $op, AccountInterface $acco
 
     return AccessResult::neutral();
 }
+
+/**
+ * Implements hook_form_FORM_ID_alter() for media_library_add_form_upload.
+ *
+ * Core's media library upload ignores the image field's maximum dimensions, so
+ * apply them here: larger uploads are then scaled down, as on the media form.
+ */
+function ecz_vatsim_form_media_library_add_form_upload_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state) {
+  $state = $form_state->get('media_library_state');
+  if (!$state || !isset($form['container']['upload'])) {
+    return;
+  }
+  $media_type = \Drupal::entityTypeManager()->getStorage('media_type')->load($state->getSelectedTypeId());
+  $field = $media_type?->getSource()->getSourceFieldDefinition($media_type);
+  $max = $field?->getType() === 'image' ? $field->getSetting('max_resolution') : '';
+  if ($max) {
+    $form['container']['upload']['#upload_validators']['FileImageDimensions'] = ['maxDimensions' => $max];
+  }
+}
