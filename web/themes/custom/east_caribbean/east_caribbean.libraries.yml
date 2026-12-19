@@ -18,6 +18,7 @@ live_operations:
 stats:
   js:
     js/stats.js: {}
+    js/live-controllers.js: {}
   dependencies:
     - core/drupal
 
