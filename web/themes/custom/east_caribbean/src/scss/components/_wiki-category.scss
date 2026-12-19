@@ -2,6 +2,16 @@
     margin: 3rem auto;
     width: 70%;
 
+    @media (max-width: 991.98px) {
+        margin: 1.5rem auto;
+        width: 100%;
+
+        // Keep dates on one line, so the titles get the rest.
+        td.views-field-changed {
+            white-space: nowrap;
+        }
+    }
+
     .table-responsive {
         width: 100%;
         box-shadow: none;

@@ -7,6 +7,11 @@
         margin: 0 auto;
         padding: 40px;
         display: flex;
+
+        @media (max-width: 575.98px) {
+            padding: 24px 0;
+        }
+
         flex-wrap: wrap;
         gap: 20px;
 
@@ -21,6 +26,11 @@
         border: 1px solid var(--bs-border-color);
         border-radius: 10px;
         width: 260px;
+
+        @media (max-width: 575.98px) {
+            width: 100%;
+        }
+
         min-height: 320px;
         display: flex;
         flex-direction: column;
@@ -98,13 +108,14 @@
     .views-field-field-body {
         font-size: 0.95rem;
         padding: 0 0.5em 0 1.5em;
-        height: 125px;
+        min-height: 125px;
+        margin-bottom: 8px;
         color: var(--bs-body-color);
         transition: color 0.3s ease;
 
         @media (min-width: 2000px) {
             font-size: 1.05rem;
-            height: 150px;
+            min-height: 150px;
         }
 
         .field-content {
@@ -143,10 +154,6 @@
     .split-columns {
         column-count: 2;
         column-gap: 15px;
-
-        @media (max-width: 400px) {
-            column-count: 1;
-        }
     }
 
     .views-field-field-media-image {

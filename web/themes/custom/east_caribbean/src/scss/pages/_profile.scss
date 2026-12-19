@@ -14,15 +14,22 @@ body.node-122 {
         width: 100% !important;
     }
 
-    .block-system-main-block > .block__content > .contextual-region > .node__content > .layout--onecol {
+    // The banner runs edge to edge; the panels below set their own margins.
+    .block-system-main-block > .block__content > .node {
+        padding: 0 !important;
+    }
+
+    .block-system-main-block > .block__content > .node > .node__content > .layout--onecol {
         position: relative;
         height: 200px;
         background-color: #0a1b2a;
         overflow: hidden;
-        width: 100vw !important;
-        margin-left: 50% !important;
-        transform: translateX(-50%) translateY(-9%) !important;
+        width: 100%;
         max-width: none !important;
+
+        @media (max-width: 575.98px) {
+            height: 150px;
+        }
 
         .layout__region, .block, .block__content, .field--name-field-body {
             height: 100%;
@@ -99,6 +106,10 @@ body.node-122 {
         z-index: 10;
         gap: 24px;
         padding: 0 20px;
+
+        @media (max-width: 575.98px) {
+            padding: 0 12px;
+        }
 
         @media (min-width: 992px) {
             display: grid !important;
@@ -267,7 +278,7 @@ body.node-122 {
 
 html[data-theme="dark"] body.node-122 {
 
-    .block-system-main-block > .block__content > .contextual-region > .node__content > .layout--onecol {
+    .block-system-main-block > .block__content > .node > .node__content > .layout--onecol {
         &::after {
             background: linear-gradient(rgba($dark-bg, 0.4), rgba($dark-bg, 1));
         }

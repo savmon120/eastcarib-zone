@@ -1,0 +1,28 @@
+{#
+/**
+ * @file
+ * PDF Reader embed, plus a button to open the file. Phones and tablets show the
+ * button, as their browsers can't reliably display an embedded PDF.
+ * Styles: base/_paragraphs.scss.
+ */
+#}
+<div class="pdf-reader">
+  {% if download_link and top %}
+    <div class="download-pdf link-pdf">
+      <a href="{{ download_link }}" download>{{ 'Click here to download'|t }}</a>
+    </div>
+  {% endif %}
+  <p class="pdf-reader__open">
+    <a class="btn btn-primary" href="{{ file_url }}" target="_blank" rel="noopener">{{ 'Open PDF'|t }}</a>
+  </p>
+  <div class="pdf-reader-embed pdf-reader-{{ service }}">
+    <object id="pdf_reader" data="{{ file_url }}" type="application/pdf" width="{{ width }}" height="{{ height }}">
+      <a href="{{ file_url }}">{{ 'Open PDF'|t }}</a>
+    </object>
+  </div>
+  {% if download_link and bottom %}
+    <div class="download-pdf link-pdf">
+      <a href="{{ download_link }}" download>{{ 'Click here to download'|t }}</a>
+    </div>
+  {% endif %}
+</div>
