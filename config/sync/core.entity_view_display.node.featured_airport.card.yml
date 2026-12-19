@@ -1,0 +1,51 @@
+uuid: c7da4b4e-fe23-45e3-8f4d-25b6e79f2377
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.card
+    - field.field.node.featured_airport.field_airport_image
+    - field.field.node.featured_airport.field_airport_name
+    - field.field.node.featured_airport.field_fir
+    - field.field.node.featured_airport.field_page_content
+    - image.style.medium_3_2_600x400
+    - node.type.featured_airport
+  module:
+    - entity_reference_revisions
+    - layout_builder
+    - media
+    - user
+third_party_settings:
+  layout_builder:
+    enabled: false
+    allow_custom: false
+id: node.featured_airport.card
+targetEntityType: node
+bundle: featured_airport
+mode: card
+content:
+  field_airport_image:
+    type: media_thumbnail
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: medium_3_2_600x400
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_page_content:
+    type: entity_reference_revisions_entity_view
+    label: hidden
+    settings:
+      view_mode: default
+      link: ''
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  field_airport_name: true
+  field_fir: true
+  langcode: true
+  links: true

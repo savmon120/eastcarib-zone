@@ -12,6 +12,7 @@ dependencies:
     - field.field.node.event.field_event_image
     - field.field.node.event.field_event_link
     - field.field.node.event.field_location_fir
+    - image.style.max_1300x1300
     - node.type.event
   module:
     - datetime
@@ -58,7 +59,7 @@ content:
     label: hidden
     settings:
       image_link: ''
-      image_style: ''
+      image_style: max_1300x1300
       image_loading:
         attribute: lazy
       svg_attributes:
