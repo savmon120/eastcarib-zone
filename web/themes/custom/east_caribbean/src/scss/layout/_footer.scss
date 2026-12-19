@@ -154,6 +154,33 @@ footer.page__footer {
       }
     }
   }
+
+  // Phones and tablets: logo, links and icons stacked down the middle.
+  @media (max-width: 991.98px) {
+    > .container > .d-flex {
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+  }
+
+  // The links wrap here, so spacing separates them instead of bullets.
+  @media (max-width: 639.98px) {
+    .block--system-menu .block__content > ul.nav {
+      flex-wrap: wrap;
+      gap: 0 24px;
+
+      li.nav-item {
+        &:not(:last-child)::after {
+          content: none;
+        }
+
+        .nav-link {
+          padding: 8px 0 !important;
+        }
+      }
+    }
+  }
 }
 
 /* ------------------------------------------
