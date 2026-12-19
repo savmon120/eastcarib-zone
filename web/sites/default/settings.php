@@ -880,32 +880,18 @@ if (getenv('IS_DDEV_PROJECT') == 'true' && file_exists(__DIR__ . '/settings.ddev
   include __DIR__ . '/settings.ddev.php';
 }
 
-// Include for production settings if the file exists. This is useful for separating production settings from development settings.
-if (file_exists(__DIR__ . '/settings.prod.php')) {
+// Use local settings only in DDEV; all non-DDEV environments use production settings.
+if (getenv('IS_DDEV_PROJECT') === 'true') {
+  if (file_exists(__DIR__ . '/settings.local.php')) {
+    include __DIR__ . '/settings.local.php';
+  }
+} elseif (file_exists(__DIR__ . '/settings.prod.php')) {
   include __DIR__ . '/settings.prod.php';
-}
-
-//Setting to include settings.local.php if it exists for local development overrides.
-if (file_exists($app_root . '/' . $site_path . '/settings.local.php')) {
-  include $app_root . '/' . $site_path . '/settings.local.php';
 }
 
 $settings['enable_html5_validation'] = FALSE;
 
 /**
- * Load local development override configuration, if available.
- *
- * Create a settings.local.php file to override variables on secondary (staging,
- * development, etc.) installations of this site.
- *
- * Typical uses of settings.local.php include:
- * - Disabling caching.
- * - Disabling JavaScript/CSS compression.
- * - Rerouting outgoing emails.
- *
- * Keep this code block at the end of this file to take full effect.
+ * Local settings are loaded above only for DDEV. Non-DDEV environments load
+ * settings.prod.php so local credentials cannot override production settings.
  */
-#
-# if (file_exists($app_root . '/' . $site_path . '/settings.local.php')) {
-#   include $app_root . '/' . $site_path . '/settings.local.php';
-# }
