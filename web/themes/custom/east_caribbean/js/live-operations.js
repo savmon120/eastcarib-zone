@@ -16,6 +16,41 @@
             const feedUrl = '/api/vatsim/live';
             const refreshRate = 60 * 1000;
 
+            // Small screens show the first few flights of each list, with a button for
+            // the rest. The CSS does the hiding (components/_live-flights.scss).
+            const collapsedRows = 5;
+
+            function updateFlightToggle(list, total, label) {
+                const section = list.closest('.flight-section');
+                if (!section) {
+                    return;
+                }
+                let button = section.querySelector('.flight-toggle');
+                if (!button) {
+                    button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'flight-toggle';
+                    button.setAttribute('aria-controls', list.id);
+                    button.setAttribute('aria-expanded', 'false');
+                    button.addEventListener('click', () => {
+                        const expanded = section.classList.toggle('is-expanded');
+                        button.setAttribute('aria-expanded', String(expanded));
+                        button.textContent = expanded ? button.dataset.less : button.dataset.more;
+                        if (!expanded && section.getBoundingClientRect().top < 0) {
+                            section.scrollIntoView({ block: 'start' });
+                        }
+                    });
+                    section.appendChild(button);
+                }
+                button.dataset.more = Drupal.t('Show all @count @label', { '@count': total, '@label': label });
+                button.dataset.less = Drupal.t('Show fewer');
+                button.hidden = total <= collapsedRows;
+                button.textContent = section.classList.contains('is-expanded') ? button.dataset.less : button.dataset.more;
+            }
+
+            // Names, callsigns and flight plans are typed in by VATSIM users.
+            const esc = (value) => Drupal.checkPlain(String(value ?? ''));
+
             async function fetchVatsimData() {
                 try {
                     const response = await fetch(feedUrl);
@@ -31,10 +66,10 @@
                                 const li = document.createElement('li');
                                 li.innerHTML = `
                                     <div class="ops-controller-info">
-                                        <span class="ops-station">${controller.callsign}</span>
-                                        <span class="ops-name">${controller.name}</span>
+                                        <span class="ops-station">${esc(controller.callsign)}</span>
+                                        <span class="ops-name">${esc(controller.name)}</span>
                                     </div>
-                                    <span class="ops-freq">${controller.frequency}</span>
+                                    <span class="ops-freq">${esc(controller.frequency)}</span>
                                 `;
                                 liveList.appendChild(li);
                             });
@@ -49,15 +84,16 @@
                             data.inbounds.forEach(pilot => {
                                 const li = document.createElement('li');
                                 li.innerHTML = `
-                                    <span class="f-callsign">${pilot.callsign}</span>
-                                    <span class="f-pilot hide-mobile">${pilot.name}</span>
-                                    <span class="f-acft hide-mobile">${pilot.aircraft}</span>
-                                    <span class="f-dep">${pilot.departure}</span>
-                                    <span class="f-arr">${pilot.arrival}</span>
+                                    <span class="f-callsign">${esc(pilot.callsign)}</span>
+                                    <span class="f-pilot hide-mobile">${esc(pilot.name)}</span>
+                                    <span class="f-acft hide-mobile">${esc(pilot.aircraft)}</span>
+                                    <span class="f-dep">${esc(pilot.departure)}</span>
+                                    <span class="f-arr">${esc(pilot.arrival)}</span>
                                 `;
                                 inboundsList.appendChild(li);
                             });
                         }
+                        updateFlightToggle(inboundsList, (data.inbounds || []).length, Drupal.t('arrivals'));
                     }
 
                     if (outboundsList) {
@@ -68,15 +104,16 @@
                             data.outbounds.forEach(pilot => {
                                 const li = document.createElement('li');
                                 li.innerHTML = `
-                                    <span class="f-callsign">${pilot.callsign}</span>
-                                    <span class="f-pilot hide-mobile">${pilot.name}</span>
-                                    <span class="f-acft hide-mobile">${pilot.aircraft}</span>
-                                    <span class="f-dep">${pilot.departure}</span>
-                                    <span class="f-arr">${pilot.arrival}</span>
+                                    <span class="f-callsign">${esc(pilot.callsign)}</span>
+                                    <span class="f-pilot hide-mobile">${esc(pilot.name)}</span>
+                                    <span class="f-acft hide-mobile">${esc(pilot.aircraft)}</span>
+                                    <span class="f-dep">${esc(pilot.departure)}</span>
+                                    <span class="f-arr">${esc(pilot.arrival)}</span>
                                 `;
                                 outboundsList.appendChild(li);
                             });
                         }
+                        updateFlightToggle(outboundsList, (data.outbounds || []).length, Drupal.t('departures'));
                     }
 
                 } catch (error) {
