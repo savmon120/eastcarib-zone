@@ -111,9 +111,28 @@ body.node-122 {
             padding: 0 12px;
         }
 
-        @media (min-width: 992px) {
+        // Too narrow for three columns: stack them, with the two panels of the
+        // first one side by side on tablets.
+        @media (max-width: 1199.98px) {
+            .layout__region {
+                flex: 0 0 100% !important;
+                width: 100% !important;
+                max-width: 100%;
+            }
+        }
+
+        @media (min-width: 640px) and (max-width: 1199.98px) {
+            .layout__region--first {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0 24px;
+                align-items: start;
+            }
+        }
+
+        @media (min-width: 1200px) {
             display: grid !important;
-            grid-template-columns: 280px 1fr 280px !important;
+            grid-template-columns: 280px minmax(0, 1fr) 280px !important;
 
             .layout__region {
                 width: 100% !important;
@@ -173,6 +192,12 @@ body.node-122 {
         strong {
             color: var(--bs-body-color);
         }
+    }
+
+    // Online controllers: keep the callsign and name apart.
+    .ecz-stat-item.d-flex {
+        flex-wrap: wrap;
+        gap: 2px 12px;
     }
 
     .ops-list {
