@@ -1,0 +1,18 @@
+{#
+/**
+ * @file
+ * Compact airport card, used by the FIR pages (/taxonomy/term/*).
+ * Styles: components/_airport-card.scss.
+ */
+#}
+<article{{ attributes.addClass('fir-airport') }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+  <a class="fir-airport__link" href="{{ url }}">
+    <div class="fir-airport__image">{{ content.field_airport_image }}</div>
+    <div class="fir-airport__text">
+      <h2 class="fir-airport__code">{{ label }}</h2>
+      <div class="fir-airport__name">{{ content.field_airport_name }}</div>
+    </div>
+  </a>
+</article>

@@ -11,7 +11,6 @@ dependencies:
     - image.style.medium_3_2_600x400
     - node.type.featured_airport
   module:
-    - entity_reference_revisions
     - layout_builder
     - media
     - user
@@ -35,17 +34,17 @@ content:
     third_party_settings: {  }
     weight: 1
     region: content
-  field_page_content:
-    type: entity_reference_revisions_entity_view
+  field_airport_name:
+    type: string
     label: hidden
     settings:
-      view_mode: default
-      link: ''
+      link_to_entity: false
+      link_rel: canonical
     third_party_settings: {  }
-    weight: 0
+    weight: 2
     region: content
 hidden:
-  field_airport_name: true
   field_fir: true
+  field_page_content: true
   langcode: true
   links: true
