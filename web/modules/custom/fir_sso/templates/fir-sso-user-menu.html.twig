@@ -11,7 +11,7 @@
                 </li>
                 <li><a class="dropdown-item" href="/profile">My Profile</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item text-danger" href="/user/logout">Log out</a></li>
+                <li><a class="dropdown-item text-danger" href="{{ url('user.logout') }}">Log out</a></li>
             </ul>
         </div>
     {% else %}
