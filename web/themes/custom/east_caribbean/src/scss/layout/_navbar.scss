@@ -91,6 +91,7 @@ nav.navbar {
             border-radius: 50%;
             width: 44px;
             height: 44px;
+            flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -241,6 +242,98 @@ nav.navbar {
             }
         }
     }
+
+    // Small laptops and landscape tablets: tighten up so the menu stays on one line.
+    @media (min-width: 992px) and (max-width: 1199.98px) {
+        .block--east-caribbean-ecznavbarmenu ul.nav {
+            flex-wrap: nowrap;
+            gap: 0;
+        }
+
+        .nav-link {
+            padding-left: 9px;
+            padding-right: 9px;
+        }
+
+        .navbar-brand__logo img {
+            width: 165px;
+        }
+
+        .vatsim-nav-item {
+            gap: 10px;
+
+            .vatsim-login-btn,
+            .vatsim-user-btn {
+                padding: 10px 16px;
+                white-space: nowrap;
+            }
+        }
+    }
+
+    // Phones and portrait tablets: one link per row, submenus open in place.
+    @media (max-width: 991.98px) {
+        .navbar-collapse {
+            padding: 8px 0 12px;
+        }
+
+        .block--east-caribbean-ecznavbarmenu {
+            ul.nav {
+                flex-direction: column;
+                flex-wrap: nowrap;
+            }
+
+            .nav-link {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                min-height: 46px;
+                padding: 10px 4px;
+                font-size: 1.05rem;
+                text-align: left;
+            }
+
+            .dropdown-toggle::after {
+                transition: transform 0.2s ease;
+            }
+
+            .dropdown-toggle[aria-expanded="true"]::after {
+                transform: rotate(180deg);
+            }
+
+            .dropdown-menu {
+                position: static;
+                transform: none;
+                margin: 0 0 8px 6px;
+                padding: 0;
+                background: none;
+                border: 0;
+                border-left: 2px solid var(--bs-link-color);
+                border-radius: 0;
+                box-shadow: none !important;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+
+            .dropdown-item {
+                padding: 11px 16px;
+                font-size: 1rem;
+                text-align: left;
+            }
+        }
+
+        .vatsim-nav-item {
+            justify-content: space-between;
+            margin-top: 8px;
+            padding-top: 14px;
+            border-top: 1px solid var(--nav-border);
+
+            .dropdown-menu {
+                left: 0;
+                transform: none;
+            }
+        }
+    }
 }
 
 @keyframes fade-down {
@@ -260,6 +353,15 @@ nav.navbar {
 
 html[data-theme="dark"] nav.navbar {
     box-shadow: 0 4px 20px $dark-shadow;
+
+    // The navbar keeps Bootstrap's light scheme, so its icon is dark.
+    .navbar-toggler {
+        border-color: $dark-text-muted;
+    }
+
+    .navbar-toggler-icon {
+        filter: invert(1) brightness(2);
+    }
 
     .dropdown-menu {
         box-shadow: 0 8px 25px $dark-shadow;

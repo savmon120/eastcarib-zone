@@ -36,6 +36,7 @@ ecz_vatsim.stats:
     _controller: '\Drupal\ecz_vatsim\Controller\VatsimStatsController::getStats'
   requirements:
     _permission: 'access content'
+    cid: '\d+'
 
 ecz_vatsim.atc:
   path: '/api/vatsim/atc/{cid}'
@@ -43,6 +44,7 @@ ecz_vatsim.atc:
     _controller: '\Drupal\ecz_vatsim\Controller\VatsimStatsController::getAtc'
   requirements:
     _permission: 'access content'
+    cid: '\d+'
 
 ecz_vatsim.weather_page:
   path: '/dashboard/{icao}'

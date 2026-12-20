@@ -113,6 +113,62 @@
     margin-bottom: 1.5rem;
 }
 
+// Tables too wide for the screen scroll sideways. A shadow shows on the side
+// that has more to see; the first two layers cover it at either end.
+@media (max-width: 991.98px) {
+    .paragraph--type--bp-simple .field--name-bp-text:has(table) {
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        // The shadow is the scroll hint on touch screens; a mouse needs the bar.
+        @media (pointer: coarse) {
+            scrollbar-width: none;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+        }
+
+        background:
+            linear-gradient(to right, var(--bs-body-bg) 40%, transparent) left / 40px 100% no-repeat local,
+            linear-gradient(to left, var(--bs-body-bg) 40%, transparent) right / 40px 100% no-repeat local,
+            linear-gradient(to right, rgba(127, 140, 160, 0.55), transparent) left / 14px 100% no-repeat scroll,
+            linear-gradient(to left, rgba(127, 140, 160, 0.55), transparent) right / 14px 100% no-repeat scroll;
+
+        // Cells repeat the page colour (some rows set an inline one under it),
+        // which would hide the shadow.
+        .table tr,
+        .table th,
+        .table td {
+            background-color: transparent !important;
+        }
+    }
+}
+
+// Embedded PDFs. Phone browsers can't page through one inside a web page, so
+// they get a button that opens the file instead.
+.pdf-reader-embed object {
+    display: block;
+    width: 100%;
+    max-width: 1000px;
+
+    @media (max-width: 991.98px) {
+        height: 85vh;
+    }
+
+    @media (max-width: 767.98px) {
+        display: none;
+    }
+}
+
+.pdf-reader__open {
+    margin-bottom: 1rem;
+
+    @media (min-width: 992px) {
+        display: none;
+    }
+}
+
 .paragraph--type--bp-simple .table td,
 .paragraph--type--bp-simple .table th {
     text-align: center;

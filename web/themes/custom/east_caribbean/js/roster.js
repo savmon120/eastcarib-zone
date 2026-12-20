@@ -1,4 +1,15 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // Fade the right edge of the table while there are more columns to scroll to.
+    document.querySelectorAll('.view-id-roster .table-responsive').forEach(wrapper => {
+        const update = () => {
+            const left = wrapper.scrollWidth - wrapper.clientWidth - wrapper.scrollLeft;
+            wrapper.classList.toggle('has-more', left > 4);
+        };
+        wrapper.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        update();
+    });
+
     const filterBtns = document.querySelectorAll('.roster-filters .filter-btn');
     const rosterRows = document.querySelectorAll('.view-id-roster tbody tr');
 

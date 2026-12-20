@@ -6,7 +6,8 @@
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
     margin-bottom: 15px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    // Side by side only when each list has room for a callsign and frequency.
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
     grid-template-rows: auto 1fr;
     column-gap: 30px;
     row-gap: 15px;
@@ -67,6 +68,8 @@
 
         li {
             display: flex;
+            flex-wrap: wrap;
+            gap: 4px 8px;
             justify-content: space-between;
             align-items: center;
             background-color: #f8f9fa;
@@ -78,6 +81,8 @@
 
             .ops-controller-info {
                 display: flex;
+                // Long names wrap; the frequency only drops below if the callsign needs the room.
+                flex: 1 1 min-content;
                 flex-direction: column;
                 gap: 1px;
 

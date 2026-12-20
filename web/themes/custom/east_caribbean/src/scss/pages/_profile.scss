@@ -14,15 +14,22 @@ body.node-122 {
         width: 100% !important;
     }
 
-    .block-system-main-block > .block__content > .contextual-region > .node__content > .layout--onecol {
+    // The banner runs edge to edge; the panels below set their own margins.
+    .block-system-main-block > .block__content > .node {
+        padding: 0 !important;
+    }
+
+    .block-system-main-block > .block__content > .node > .node__content > .layout--onecol {
         position: relative;
         height: 200px;
         background-color: #0a1b2a;
         overflow: hidden;
-        width: 100vw !important;
-        margin-left: 50% !important;
-        transform: translateX(-50%) translateY(-9%) !important;
+        width: 100%;
         max-width: none !important;
+
+        @media (max-width: 575.98px) {
+            height: 150px;
+        }
 
         .layout__region, .block, .block__content, .field--name-field-body {
             height: 100%;
@@ -100,9 +107,32 @@ body.node-122 {
         gap: 24px;
         padding: 0 20px;
 
-        @media (min-width: 992px) {
+        @media (max-width: 575.98px) {
+            padding: 0 12px;
+        }
+
+        // Too narrow for three columns: stack them, with the two panels of the
+        // first one side by side on tablets.
+        @media (max-width: 1199.98px) {
+            .layout__region {
+                flex: 0 0 100% !important;
+                width: 100% !important;
+                max-width: 100%;
+            }
+        }
+
+        @media (min-width: 640px) and (max-width: 1199.98px) {
+            .layout__region--first {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0 24px;
+                align-items: start;
+            }
+        }
+
+        @media (min-width: 1200px) {
             display: grid !important;
-            grid-template-columns: 280px 1fr 280px !important;
+            grid-template-columns: 280px minmax(0, 1fr) 280px !important;
 
             .layout__region {
                 width: 100% !important;
@@ -162,6 +192,12 @@ body.node-122 {
         strong {
             color: var(--bs-body-color);
         }
+    }
+
+    // Online controllers: keep the callsign and name apart.
+    .ecz-stat-item.d-flex {
+        flex-wrap: wrap;
+        gap: 2px 12px;
     }
 
     .ops-list {
@@ -267,7 +303,7 @@ body.node-122 {
 
 html[data-theme="dark"] body.node-122 {
 
-    .block-system-main-block > .block__content > .contextual-region > .node__content > .layout--onecol {
+    .block-system-main-block > .block__content > .node > .node__content > .layout--onecol {
         &::after {
             background: linear-gradient(rgba($dark-bg, 0.4), rgba($dark-bg, 1));
         }

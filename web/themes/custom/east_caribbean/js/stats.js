@@ -26,6 +26,8 @@
                 </div>
             `;
 
+            const esc = (value) => Drupal.checkPlain(String(value));
+
             async function fetchStats() {
                 try {
                     const response = await fetch(`/api/vatsim/atc/${cid}`);
@@ -35,13 +37,13 @@
 
                     statsContainer.innerHTML = `
                         <div class="ecz-stat-item">
-                            Hours Controlled (30d): <strong>${stats.hours_30d}</strong>
+                            Hours Controlled (30d): <strong>${esc(stats.hours_30d ?? 0)}</strong>
                         </div>
                         <div class="ecz-stat-item">
-                            Sessions This Week: <strong>${stats.sessions_week}</strong>
+                            Sessions This Week: <strong>${esc(stats.sessions_week ?? 0)}</strong>
                         </div>
                         <div class="ecz-stat-item">
-                            Top Position: <strong>${stats.top_position ?? 'N/A'}</strong>
+                            Top Position: <strong>${esc(stats.top_position ?? 'N/A')}</strong>
                         </div>
                     `;
                 } catch (error) {

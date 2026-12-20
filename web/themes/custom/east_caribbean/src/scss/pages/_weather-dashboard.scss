@@ -87,9 +87,14 @@
     border-bottom: 1px solid var(--wx-bar-border);
 
     @media (max-width: 767.98px) {
-      grid-template-columns: 1fr auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      justify-content: space-between;
 
-      .wx-monitor__title { grid-column: 1 / -1; grid-row: 2; text-align: left; }
+      .wx-monitor__title { flex: 1 0 100%; order: 1; text-align: left; }
+      .wx-monitor__controls { flex-wrap: wrap; gap: 8px; }
+      .wx-monitor__button { white-space: nowrap; }
     }
   }
 
