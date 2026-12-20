@@ -9,8 +9,17 @@ services:
     arguments: ['@database', '@config.factory']
     tags:
       - { name: backend_overridable }
+  Drupal\redirect_404\RedirectNotFoundStorageInterface: '@redirect.not_found_storage'
   logger.redirect_404:
     public: false
     class: \Drupal\redirect_404\Render\Redirect404LogSuppressor
     decorates: logger.factory
     arguments: ['@logger.redirect_404.inner', '@config.factory']
+
+  Drupal\redirect_404\Hook\Redirect404Hooks:
+    class: Drupal\redirect_404\Hook\Redirect404Hooks
+    autowire: true
+
+  Drupal\redirect_404\Hook\Redirect404ViewsHooks:
+    class: Drupal\redirect_404\Hook\Redirect404ViewsHooks
+    autowire: true

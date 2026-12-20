@@ -34,3 +34,13 @@ services:
     class: Drupal\redirect\Routing\RouteSubscriber
     tags:
       - { name: event_subscriber }
+
+  Drupal\redirect\Hook\RedirectHelpHooks:
+    class: Drupal\redirect\Hook\RedirectHelpHooks
+    autowire: true
+  Drupal\redirect\Hook\RedirectEntityHooks:
+    class: Drupal\redirect\Hook\RedirectEntityHooks
+    autowire: true
+  Drupal\redirect\Hook\RedirectFormHooks:
+    class: Drupal\redirect\Hook\RedirectFormHooks
+    autowire: true

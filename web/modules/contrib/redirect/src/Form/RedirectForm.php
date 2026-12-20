@@ -5,6 +5,7 @@ namespace Drupal\redirect\Form;
 use Drupal\Core\Entity\ContentEntityForm;
 use Drupal\Core\Language\Language;
 use Drupal\Core\Language\LanguageInterface;
+use Drupal\Core\ParamConverter\ParamNotConvertedException;
 use Drupal\Core\Routing\AccessAwareRouterInterface;
 use Drupal\Core\Routing\LocalAwareRedirectResponseTrait;
 use Drupal\Core\Url;
@@ -71,12 +72,12 @@ class RedirectForm extends ContentEntityForm {
         }
       }
 
-      $source_url = urldecode($this->getRequest()->query->get('source', ''));
+      $source_url = $this->getRequest()->query->get('source', '');
       if (!empty($source_url)) {
         $redirect->setSource($source_url, $source_query);
       }
 
-      $redirect_url = urldecode($this->getRequest()->query->get('redirect', ''));
+      $redirect_url = $this->getRequest()->query->get('redirect', '');
       if (!empty($redirect_url)) {
         $redirect->setRedirect($redirect_url, $redirect_query, $redirect_options);
       }
@@ -108,7 +109,7 @@ class RedirectForm extends ContentEntityForm {
       '#title' => $this->t('Redirect status'),
       '#description' => $this->t('You can find more information about HTTP redirect status codes at <a href="@status-codes">@status-codes</a>.', ['@status-codes' => 'http://en.wikipedia.org/wiki/List_of_HTTP_status_codes#3xx_Redirection']),
       '#default_value' => $default_code,
-      '#options' => redirect_status_code_options(),
+      '#options' => static::statusCodeOptions(),
     ];
 
     return $form;
@@ -172,7 +173,7 @@ class RedirectForm extends ContentEntityForm {
       catch (AccessDeniedHttpException) {
         $existing_path = TRUE;
       }
-      catch (ResourceNotFoundException) {
+      catch (ResourceNotFoundException | ParamNotConvertedException) {
         // Do nothing, expected behavior.
       }
 
@@ -199,6 +200,24 @@ class RedirectForm extends ContentEntityForm {
     $this->messenger()->addMessage($this->t('The redirect has been saved.'));
     $form_state->setRedirect('redirect.list');
     return $save_flag;
+  }
+
+  /**
+   * Returns possible HTTP status codes.
+   *
+   * @return array
+   *   The status labels keyed by code.
+   */
+  public static function statusCodeOptions(): array {
+    return [
+      300 => t('300 Multiple Choices'),
+      301 => t('301 Moved Permanently'),
+      302 => t('302 Found'),
+      303 => t('303 See Other'),
+      304 => t('304 Not Modified'),
+      305 => t('305 Use Proxy'),
+      307 => t('307 Temporary Redirect'),
+    ];
   }
 
 }

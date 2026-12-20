@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Tests\BrowserTestBase;
 
 /**
@@ -11,16 +13,11 @@ use Drupal\Tests\BrowserTestBase;
  *
  * @group redirect
  */
+#[Group('redirect')]
+#[RunTestsInSeparateProcesses]
 class RedirectCacheTest extends BrowserTestBase {
 
   use AssertRedirectTrait;
-
-  /**
-   * The Sql content entity storage.
-   *
-   * @var \Drupal\Core\Entity\Sql\SqlContentEntityStorage
-   */
-  protected $storage;
 
   /**
    * {@inheritdoc}
@@ -28,6 +25,7 @@ class RedirectCacheTest extends BrowserTestBase {
   protected static $modules = [
     'redirect',
     'test_page_test',
+    'page_cache',
   ];
 
   /**
@@ -40,15 +38,15 @@ class RedirectCacheTest extends BrowserTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-    $this->storage = \Drupal::entityTypeManager()->getStorage('redirect');
   }
 
   /**
    * Test cache tags.
    */
   public function testCacheTags() {
+    $storage = \Drupal::entityTypeManager()->getStorage('redirect');
     /** @var \Drupal\redirect\Entity\Redirect $redirect1 */
-    $redirect1 = $this->storage->create();
+    $redirect1 = $storage->create();
     $redirect1->setSource('test-redirect');
     $redirect1->setRedirect('test-page');
     $redirect1->setStatusCode(301);
@@ -68,7 +66,7 @@ class RedirectCacheTest extends BrowserTestBase {
     $this->assertEquals('HIT', $response->getHeader('x-drupal-cache')[0], 'The second request to the redirect was cached.');
 
     /** @var \Drupal\redirect\Entity\Redirect $redirect2 */
-    $redirect2 = $this->storage->create();
+    $redirect2 = $storage->create();
     $redirect2->setSource('test-redirect2');
     $redirect2->setRedirect('test-redirect');
     $redirect2->setStatusCode(301);

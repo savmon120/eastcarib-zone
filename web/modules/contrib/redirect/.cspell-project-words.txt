@@ -1,6 +1,12 @@
+berdir
+dekhteruk
 deslash
 domainlist
 globalredirect
+grossenbacher
 nonclean
+oleksandr
+pifagor
 redirections
 redirectquery
+sascha

@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\filter\FilterFormatRepositoryInterface;
 use Drupal\Core\Language\Language;
 use Drupal\Core\Logger\RfcLogLevel;
 use Drupal\Core\Url;
@@ -16,6 +20,8 @@ use Drupal\Tests\BrowserTestBase;
  *
  * @group redirect
  */
+#[Group('redirect')]
+#[RunTestsInSeparateProcesses]
 class RedirectUITest extends BrowserTestBase {
 
   use AssertRedirectTrait;
@@ -33,13 +39,6 @@ class RedirectUITest extends BrowserTestBase {
    * @var \Drupal\redirect\RedirectRepository
    */
   protected $repository;
-
-  /**
-   * The Sql content entity storage.
-   *
-   * @var \Drupal\Core\Entity\Sql\SqlContentEntityStorage
-   */
-  protected $storage;
 
   /**
    * The maximum redirects.
@@ -84,7 +83,6 @@ class RedirectUITest extends BrowserTestBase {
 
     $this->repository = \Drupal::service('redirect.repository');
 
-    $this->storage = \Drupal::entityTypeManager()->getStorage('redirect');
   }
 
   /**
@@ -144,10 +142,17 @@ class RedirectUITest extends BrowserTestBase {
     // Test if the automatically created redirect works.
     $this->assertRedirect('term_test_alias', 'term_test_alias_updated');
 
+    $node = $this->drupalCreateNode([
+      'type' => 'article',
+      'langcode' => Language::LANGCODE_NOT_SPECIFIED,
+    ]);
+    $node->save();
+    $source_path = '/' . $node->toUrl()->getInternalPath();
+
     // Test the path alias update via the admin path form.
     $this->drupalGet('admin/config/search/path/add');
     $this->submitForm([
-      'path[0][value]' => '/node',
+      'path[0][value]' => $source_path,
       'alias[0][value]' => '/aaa_path_alias',
     ], 'Save');
     // Note that here we rely on fact that we land on the path alias list page
@@ -163,7 +168,7 @@ class RedirectUITest extends BrowserTestBase {
     // Test the automatically created redirect shows up in the form correctly.
     $this->drupalGet('admin/config/search/redirect/edit/' . $redirect->id());
     $this->assertSession()->fieldValueEquals('redirect_source[0][path]', 'aaa_path_alias');
-    $this->assertSession()->fieldValueEquals('redirect_redirect[0][uri]', '/node');
+    $this->assertSession()->fieldValueEquals('redirect_redirect[0][uri]', $source_path);
   }
 
   /**
@@ -202,21 +207,39 @@ class RedirectUITest extends BrowserTestBase {
   }
 
   /**
+   * Tests adding a redirect whose source matches a route with a bad param.
+   *
+   * @see https://www.drupal.org/project/redirect/issues/3588067
+   */
+  public function testSourcePathWithUnconvertedRouteParameter() {
+    $this->drupalLogin($this->adminUser);
+
+    $this->drupalGet('admin/config/search/redirect/add');
+    $this->submitForm([
+      'redirect_source[0][path]' => 'node/999999',
+      'redirect_redirect[0][uri]' => '/node',
+    ], 'Save');
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertSession()->pageTextContains('The redirect has been saved.');
+  }
+
+  /**
    * Test the redirect loop protection and logging.
    */
   public function testRedirectLoop() {
+    $storage = \Drupal::entityTypeManager()->getStorage('redirect');
     // Redirect loop redirection only works when page caching is disabled.
     \Drupal::service('module_installer')->uninstall(['page_cache']);
 
     /** @var \Drupal\redirect\Entity\Redirect $redirect1 */
-    $redirect1 = $this->storage->create();
+    $redirect1 = $storage->create();
     $redirect1->setSource('node');
     $redirect1->setRedirect('admin');
     $redirect1->setStatusCode(301);
     $redirect1->save();
 
     /** @var \Drupal\redirect\Entity\Redirect $redirect2 */
-    $redirect2 = $this->storage->create();
+    $redirect2 = $storage->create();
     $redirect2->setSource('admin');
     $redirect2->setRedirect('node');
     $redirect2->setStatusCode(301);
@@ -259,7 +282,7 @@ class RedirectUITest extends BrowserTestBase {
    * Returns a new term with random properties in vocabulary $vid.
    */
   public function createTerm($vocabulary) {
-    $filter_formats = filter_formats();
+    $filter_formats = DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.4.0', fn() => \Drupal::service(FilterFormatRepositoryInterface::class)->getAllFormats(), fn() => filter_formats());
     $format = array_pop($filter_formats);
     $term = Term::create([
       'name' => $this->randomMachineName(),
@@ -281,7 +304,7 @@ class RedirectUITest extends BrowserTestBase {
    */
   public function testExternal() {
     /** @var \Drupal\redirect\Entity\Redirect $redirect */
-    $redirect = $this->storage->create();
+    $redirect = \Drupal::entityTypeManager()->getStorage('redirect')->create();
     $redirect->setSource('a-path');
     // @todo Redirect::setRedirect() assumes that all redirects are internal.
     $redirect->redirect_redirect->set(0, ['uri' => 'https://www.example.org']);
@@ -289,6 +312,28 @@ class RedirectUITest extends BrowserTestBase {
     $redirect->save();
     $this->assertRedirect('a-path', 'https://www.example.org');
     $this->drupalLogin($this->adminUser);
+  }
+
+  /**
+   * Tests that HTML in a source path is escaped on the redirect list.
+   */
+  public function testSourcePathHtmlIsEscapedInList() {
+    // A user who can only manage redirects stores markup in the source path.
+    $editor = $this->drupalCreateUser(['administer redirects']);
+    $this->drupalLogin($editor);
+    $this->drupalGet('admin/config/search/redirect/add');
+    $this->submitForm([
+      'redirect_source[0][path]' => 'newsletter"><img src=/beacon>',
+      'redirect_redirect[0][uri]' => '/user',
+      'status_code' => 301,
+    ], 'Save');
+    $this->assertSession()->pageTextContains('The redirect has been saved.');
+
+    // An administrator viewing the list must not get live markup.
+    $this->drupalLogin($this->adminUser);
+    $this->drupalGet('admin/config/search/redirect');
+    $this->assertSession()->elementNotExists('css', 'td.views-field-redirect-source__path img');
+    $this->assertSession()->responseContains('/newsletter&quot;&gt;&lt;img src=/beacon&gt;');
   }
 
 }

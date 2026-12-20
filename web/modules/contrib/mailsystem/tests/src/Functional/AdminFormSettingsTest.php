@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\mailsystem\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Tests\BrowserTestBase;
 
 /**
@@ -9,6 +11,8 @@ use Drupal\Tests\BrowserTestBase;
  *
  * @group mailsystem
  */
+#[Group('mailsystem')]
+#[RunTestsInSeparateProcesses]
 class AdminFormSettingsTest extends BrowserTestBase {
 
   /**
@@ -38,7 +42,6 @@ class AdminFormSettingsTest extends BrowserTestBase {
     // Check default theme options.
     $assert_session->optionExists('edit-mailsystem-default-theme', 'current');
     $assert_session->optionExists('edit-mailsystem-default-theme', 'default');
-    $assert_session->optionExists('edit-mailsystem-default-theme', 'stable9');
     $assert_session->optionExists('edit-mailsystem-default-theme', 'starterkit_theme');
     // Check custom module options labels.
     $assert_session->optionExists('edit-custom-custom-module', '- Select -');

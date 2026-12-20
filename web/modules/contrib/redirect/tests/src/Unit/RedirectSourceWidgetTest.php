@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect\Unit;
 
+use PHPUnit\Framework\Attributes\Group;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\redirect\Plugin\Field\FieldWidget\RedirectSourceWidget;
 use Drupal\Tests\UnitTestCase;
@@ -13,6 +14,7 @@ use Drupal\Tests\UnitTestCase;
  *
  * @group redirect
  */
+#[Group('redirect')]
 class RedirectSourceWidgetTest extends UnitTestCase {
 
   /**
@@ -28,7 +30,7 @@ class RedirectSourceWidgetTest extends UnitTestCase {
    * Tests the isApplicable method for redirect entities.
    */
   public function testIsApplicableForRedirectEntity(): void {
-    $field_definition = $this->createMock(FieldDefinitionInterface::class);
+    $field_definition = $this->createStub(FieldDefinitionInterface::class);
     $field_definition->method('getTargetEntityTypeId')->willReturn('redirect');
 
     $this->assertTrue(RedirectSourceWidget::isApplicable($field_definition));
@@ -38,7 +40,7 @@ class RedirectSourceWidgetTest extends UnitTestCase {
    * Tests the isApplicable method for non-redirect entities.
    */
   public function testIsApplicableForNonRedirectEntity(): void {
-    $field_definition = $this->createMock(FieldDefinitionInterface::class);
+    $field_definition = $this->createStub(FieldDefinitionInterface::class);
     $field_definition->method('getTargetEntityTypeId')->willReturn('node');
 
     $this->assertFalse(RedirectSourceWidget::isApplicable($field_definition));

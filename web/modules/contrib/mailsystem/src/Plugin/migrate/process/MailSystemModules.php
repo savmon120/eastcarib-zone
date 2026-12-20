@@ -2,6 +2,7 @@
 
 namespace Drupal\mailsystem\Plugin\migrate\process;
 
+use Drupal\migrate\Attribute\MigrateProcess;
 use Drupal\migrate\MigrateExecutableInterface;
 use Drupal\migrate\ProcessPluginBase;
 use Drupal\migrate\Row;
@@ -14,6 +15,10 @@ use Drupal\migrate\Row;
  *   handle_multiples = true
  * )
  */
+#[MigrateProcess(
+  id: 'mailsystem_modules',
+  handle_multiples: TRUE,
+)]
 class MailSystemModules extends ProcessPluginBase {
 
   /**

@@ -2,17 +2,18 @@
 
 namespace Drupal\mailsystem_test\Plugin\Mail;
 
+use Drupal\Core\Mail\Attribute\Mail;
 use Drupal\Core\Mail\MailInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
  * Provides a 'Dummy' plugin to format emails.
- *
- * @Mail(
- *   id = "mailsystem_dummysender",
- *   label = @Translation("Dummy Mailsystem sender Plugin"),
- *   description = @Translation("Dummy Plugin to debug the email instead of sending and does nothing on formatting.")
- * )
  */
+#[Mail(
+  id: 'mailsystem_dummysender',
+  label: new TranslatableMarkup('Dummy Mailsystem sender Plugin'),
+  description: new TranslatableMarkup('Dummy Plugin to debug the email instead of sending and does nothing on formatting.'),
+)]
 class DummySender implements MailInterface {
 
   /**

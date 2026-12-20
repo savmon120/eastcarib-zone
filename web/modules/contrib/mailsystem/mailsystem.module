@@ -5,14 +5,19 @@
  * Provide UI for controlling the mail_system variable.
  */
 
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\mailsystem\Hook\MailsystemHooks;
 use Drupal\Core\Routing\RouteMatchInterface;
 
 /**
  * Retrieves the key of the theme used to render the emails.
  *
- * @todo Add some kind of hook to let other modules alter this behavior.
+ * @deprecated in mailsystem:8.x-4.6 and is removed from mailsystem:2.0.0. Use
+ *   \Drupal\mailsystem\MailsystemManager::getMailTheme() instead.
+ *
  */
 function mailsystem_get_mail_theme() {
+  @trigger_error('mailsystem_get_mail_theme() is deprecated in mailsystem:8.x-4.6 and is removed from mailsystem:2.0.0. Use \Drupal\mailsystem\MailsystemManager::getMailTheme() instead. See https://git.drupalcode.org/project/mailsystem/-/work_items/3599916', E_USER_DEPRECATED);
   $theme_key = \Drupal::theme()->getActiveTheme()->getName();
   $config = \Drupal::config('mailsystem.settings');
   $theme_config = \Drupal::config('system.theme');
@@ -29,14 +34,7 @@ function mailsystem_get_mail_theme() {
 
     case 'domain':
       // Fetch the theme for the current domain.
-      // @todo: Reimplement this as soon as module port or similar module is around.
-      if (FALSE && \Drupal::moduleHandler()->moduleExists('domain_theme')) {
-        // Assign the selected theme, based on the active domain.
-        global $_domain;
-        $domain_theme = domain_theme_lookup($_domain['domain_id']);
-        // The above returns -1 on failure.
-        $theme = ($domain_theme != -1) ? $domain_theme['theme'] : $theme_key;
-      }
+      // @todo Reimplement this.
       break;
   }
   return $theme;
@@ -45,20 +43,7 @@ function mailsystem_get_mail_theme() {
 /**
  * Implements hook_help().
  */
+#[LegacyHook]
 function mailsystem_help($route_name, RouteMatchInterface $route_match) {
-  switch ($route_name) {
-    case 'help.page.mailsystem':
-      $output = '';
-      $output .= '<h3>' . t('About') . '</h3>';
-      $output .= '<p>' . t('<a href=":mailsystem">Mail System</a> Provides an Administrative UI and Developers API for managing the used mail backend/plugin.</a>',
-          [
-            ':mailsystem' => 'http://drupal.org/project/mailsystem',
-          ]
-        ) . '</p>';
-
-      $output .= '<h3>' . t('Uses') . '</h3>';
-      $output .= '<p>' . t('Allows to use different backends for formatting and sending e-mails by default, per module and per mail key. Additionally, a theme can be configured that is used for sent mails.') . '</p>';
-
-      return $output;
-  }
+  return \Drupal::service(MailsystemHooks::class)->help($route_name, $route_match);
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\language\Entity\ConfigurableLanguage;
 
 /**
@@ -14,12 +16,23 @@ use Drupal\language\Entity\ConfigurableLanguage;
  *
  * @group redirect
  */
+#[Group('redirect')]
+#[RunTestsInSeparateProcesses]
 class RedirectUILanguageTest extends RedirectUITest {
 
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['redirect', 'node', 'path', 'dblog', 'views', 'taxonomy', 'language', 'content_translation'];
+  protected static $modules = [
+    'redirect',
+    'node',
+    'path',
+    'dblog',
+    'views',
+    'taxonomy',
+    'language',
+    'content_translation',
+  ];
 
   /**
    * {@inheritdoc}

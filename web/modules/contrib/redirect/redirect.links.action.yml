@@ -1,5 +1,5 @@
 redirect.add:
-  route_name: redirect.add
+  route_name: entity.redirect.add_form
   title: 'Add redirect'
   appears_on:
     - 'redirect.list'

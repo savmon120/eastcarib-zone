@@ -7,16 +7,15 @@
 
 declare(strict_types=1);
 
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\redirect_test\Hook\RedirectTestHooks;
 use Drupal\Core\Routing\TrustedRedirectResponse;
 use Drupal\redirect\Entity\Redirect;
 
 /**
  * Implements hook_redirect_response_alter().
  */
+#[LegacyHook]
 function redirect_test_redirect_response_alter(TrustedRedirectResponse $response, Redirect $redirect) {
-  $path = 'test/redirect/2/successful';
-  $replace = 'test/redirect/other';
-  if ($redirect->getRedirect()['uri'] == "internal:/" . $path) {
-    $response->setTargetUrl(str_replace($path, $replace, $redirect->getRedirectUrl()->setAbsolute()->toString()));
-  }
+  \Drupal::service(RedirectTestHooks::class)->redirectResponseAlter($response, $redirect);
 }

@@ -1,0 +1,5 @@
+
+services:
+  Drupal\mailsystem\Hook\MailsystemHooks:
+    class: Drupal\mailsystem\Hook\MailsystemHooks
+    autowire: true

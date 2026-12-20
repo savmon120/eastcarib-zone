@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect_404\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\Core\Database\Database;
 
@@ -12,6 +14,8 @@ use Drupal\Core\Database\Database;
  *
  * @group redirect_404
  */
+#[Group('redirect_404')]
+#[RunTestsInSeparateProcesses]
 class Fix404RedirectCronJobTest extends KernelTestBase {
 
   /**

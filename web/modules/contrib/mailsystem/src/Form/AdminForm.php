@@ -2,13 +2,10 @@
 
 namespace Drupal\mailsystem\Form;
 
-use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Component\Utility\DeprecationHelper;
 use Drupal\Core\Extension\ModuleExtensionList;
-use Drupal\Core\Extension\ModuleHandlerInterface;
-use Drupal\Core\Extension\ThemeHandlerInterface;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Mail\MailManagerInterface;
 use Drupal\Core\Url;
 use Drupal\mailsystem\MailsystemManager;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -197,7 +194,7 @@ class AdminForm extends ConfigFormBase {
             '#title_display' => 'hidden',
             '#options' => $this->getOptions(),
             '#empty_option' => $this->t('- Default -'),
-            '#default_value' => isset($settings['formatter']) ? $settings['formatter'] : '',
+            '#default_value' => $settings['formatter'] ?? '',
           ];
           $row['sender'] = [
             '#type' => 'select',
@@ -205,7 +202,7 @@ class AdminForm extends ConfigFormBase {
             '#title_display' => 'hidden',
             '#options' => $this->getOptions(),
             '#empty_option' => $this->t('- Default -'),
-            '#default_value' => isset($settings['sender']) ? $settings['sender'] : '',
+            '#default_value' => $settings['sender'] ?? '',
           ];
           $row['remove'] = [
             '#type' => 'checkbox',
@@ -359,16 +356,9 @@ class AdminForm extends ConfigFormBase {
    */
   protected function getModulesList() {
     $list = [];
-    if (method_exists($this->moduleHandler, 'invokeAllWith')) {
       $this->moduleHandler->invokeAllWith('mail', function (callable $hook, string $module) use (&$list) {
-        $list[$module] = $this->moduleHandler->getName($module);
+        $list[$module] = $this->moduleExtensionList->getName($module);
       });
-    }
-    else {
-      foreach ($this->moduleHandler->getImplementations('mail') as $module) {
-        $list[$module] = $this->moduleHandler->getName($module);
-      }
-    }
     asort($list);
     return $list;
   }
@@ -384,7 +374,7 @@ class AdminForm extends ConfigFormBase {
    */
   protected function getPluginLabel($plugin_id) {
     $definition = $this->mailManager->getDefinition($plugin_id);
-    return isset($definition['label']) ? $definition['label'] : $this->t('Unknown Plugin');
+    return $definition['label'] ?? $this->t('Unknown Plugin');
   }
 
   /**
