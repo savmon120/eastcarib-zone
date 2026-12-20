@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect\FunctionalJavascript;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\FunctionalJavascriptTests\PerformanceTestBase;
 use Drupal\user\UserInterface;
 
@@ -12,6 +14,8 @@ use Drupal\user\UserInterface;
  *
  * @group redirect
  */
+#[Group('redirect')]
+#[RunTestsInSeparateProcesses]
 class RedirectPerformanceTest extends PerformanceTestBase {
 
   /**
@@ -84,9 +88,16 @@ class RedirectPerformanceTest extends PerformanceTestBase {
     });
 
     $redirect_queries = array_values(array_filter($performance_data->getQueries(), fn ($query) => str_contains($query, 'redirect')));
-    $expected_queries = [
-      'SELECT COUNT(*) AS "expression" FROM (SELECT 1 AS "expression" FROM "redirect" "base_table" INNER JOIN "redirect" "redirect" ON "redirect"."rid" = "base_table"."rid" WHERE ("redirect"."redirect_source__path" LIKE "node/%" ESCAPE \'\\\\\') AND ("redirect"."enabled" = 1) LIMIT 1 OFFSET 0) "subquery"',
-    ];
+    if (version_compare(\Drupal::VERSION, '11.3.99', '>')) {
+      $expected_queries = [
+        'SELECT COUNT(*) AS "expression" FROM (SELECT 1 AS "expression" FROM "redirect" "base_table" WHERE ("base_table"."redirect_source__path" LIKE "node/%" ESCAPE \'\\\\\') AND ("base_table"."enabled" = 1) LIMIT 1 OFFSET 0) "subquery"',
+      ];
+    }
+    else {
+      $expected_queries = [
+        'SELECT COUNT(*) AS "expression" FROM (SELECT 1 AS "expression" FROM "redirect" "base_table" INNER JOIN "redirect" "redirect" ON "redirect"."rid" = "base_table"."rid" WHERE ("redirect"."redirect_source__path" LIKE "node/%" ESCAPE \'\\\\\') AND ("redirect"."enabled" = 1) LIMIT 1 OFFSET 0) "subquery"',
+      ];
+    }
     $this->assertSame($expected_queries, $redirect_queries);
 
     // Access the second node, no redirect query should run since the prefix
@@ -106,9 +117,16 @@ class RedirectPerformanceTest extends PerformanceTestBase {
     });
 
     $redirect_queries = array_values(array_filter($performance_data->getQueries(), fn ($query) => str_contains($query, 'redirect')));
-    $expected_queries = [
-      'SELECT COUNT(*) AS "expression" FROM (SELECT 1 AS "expression" FROM "redirect" "base_table" INNER JOIN "redirect" "redirect" ON "redirect"."rid" = "base_table"."rid" WHERE ("redirect"."redirect_source__path" LIKE "different/%" ESCAPE \'\\\\\') AND ("redirect"."enabled" = 1) LIMIT 1 OFFSET 0) "subquery"',
-    ];
+    if (version_compare(\Drupal::VERSION, '11.3.99', '>')) {
+      $expected_queries = [
+        'SELECT COUNT(*) AS "expression" FROM (SELECT 1 AS "expression" FROM "redirect" "base_table" WHERE ("base_table"."redirect_source__path" LIKE "different/%" ESCAPE \'\\\\\') AND ("base_table"."enabled" = 1) LIMIT 1 OFFSET 0) "subquery"',
+      ];
+    }
+    else {
+      $expected_queries = [
+        'SELECT COUNT(*) AS "expression" FROM (SELECT 1 AS "expression" FROM "redirect" "base_table" INNER JOIN "redirect" "redirect" ON "redirect"."rid" = "base_table"."rid" WHERE ("redirect"."redirect_source__path" LIKE "different/%" ESCAPE \'\\\\\') AND ("redirect"."enabled" = 1) LIMIT 1 OFFSET 0) "subquery"',
+      ];
+    }
     $this->assertSame($expected_queries, $redirect_queries);
 
     // Access another non-existing path with a different case, should

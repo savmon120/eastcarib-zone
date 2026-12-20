@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect\Unit;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Language\Language;
@@ -24,12 +26,14 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
  *
  * @coversDefaultClass \Drupal\redirect\EventSubscriber\RedirectRequestSubscriber
  */
+#[Group('redirect')]
 class RedirectRequestSubscriberTest extends UnitTestCase {
 
   /**
    * @covers ::onKernelRequestCheckRedirect
-   * @dataProvider getRedirectData
+   * @dataProvider getRedirectDataWithQuery
    */
+  #[DataProvider('getRedirectDataWithQuery')]
   public function testRedirectLogicWithQueryRetaining($request_uri, $request_query, $redirect_uri, $redirect_query) {
 
     // The expected final query. This query must contain values defined
@@ -69,6 +73,7 @@ class RedirectRequestSubscriberTest extends UnitTestCase {
    * @covers ::onKernelRequestCheckRedirect
    * @dataProvider getRedirectData
    */
+  #[DataProvider('getRedirectData')]
   public function testRedirectLogicWithoutQueryRetaining($request_uri, $request_query, $redirect_uri) {
 
     $url = $this->createMock('Drupal\Core\Url');
@@ -100,11 +105,22 @@ class RedirectRequestSubscriberTest extends UnitTestCase {
   /**
    * Data provider for both tests.
    */
-  public static function getRedirectData() {
+  public static function getRedirectDataWithQuery() {
     return [
       ['non-existing', ['key' => 'val'], '/test-path', ['dummy' => 'value']],
       ['non-existing/', ['key' => 'val'], '/test-path', ['dummy' => 'value']],
       ['system/files/file.txt', [], '/test-path', []],
+    ];
+  }
+
+  /**
+   * Data provider for both tests.
+   */
+  public static function getRedirectData() {
+    return [
+      ['non-existing', ['key' => 'val'], '/test-path'],
+      ['non-existing/', ['key' => 'val'], '/test-path'],
+      ['system/files/file.txt', [], '/test-path'],
     ];
   }
 
@@ -128,15 +144,15 @@ class RedirectRequestSubscriberTest extends UnitTestCase {
     $event = $this->getGetRequestEventStub($request_uri, http_build_query($request_query));
     $request = $event->getRequest();
 
-    $checker = $this->createMock('Drupal\redirect\RedirectChecker');
-    $checker->expects($this->any())
+    $checker = $this->createStub('Drupal\redirect\RedirectChecker');
+    $checker
       ->method('canRedirect')
       ->willReturn(TRUE);
 
-    $context = $this->createMock('Symfony\Component\Routing\RequestContext');
+    $context = $this->createStub('Symfony\Component\Routing\RequestContext');
 
     $inbound_path_processor = $this->createMock('Drupal\Core\PathProcessor\InboundPathProcessorInterface');
-    $inbound_path_processor->expects($this->any())
+    $inbound_path_processor
       ->method('processInbound')
       ->with($request->getPathInfo(), $request)
       ->willReturnCallback(function ($path, Request $request) {
@@ -151,9 +167,9 @@ class RedirectRequestSubscriberTest extends UnitTestCase {
         return $path;
       });
 
-    $alias_manager = $this->createMock(AliasManagerInterface::class);
-    $module_handler = $this->createMock(ModuleHandlerInterface::class);
-    $entity_type_manager = $this->createMock(EntityTypeManagerInterface::class);
+    $alias_manager = $this->createStub(AliasManagerInterface::class);
+    $module_handler = $this->createStub(ModuleHandlerInterface::class);
+    $entity_type_manager = $this->createStub(EntityTypeManagerInterface::class);
 
     $subscriber = new RedirectRequestSubscriber(
       $this->getRedirectRepositoryStub('findMatchingRedirect', $redirect),
@@ -184,10 +200,10 @@ class RedirectRequestSubscriberTest extends UnitTestCase {
    *   The redirect repository.
    */
   protected function getRedirectRepositoryStub($method, $redirect) {
-    $repository = $this->createMock('Drupal\redirect\RedirectRepository');
+    $repository = $this->createStub('Drupal\redirect\RedirectRepository');
 
     if ($method === 'findMatchingRedirect') {
-      $repository->expects($this->any())
+      $repository
         ->method($method)
         ->willReturnCallback(function ($source_path) use ($redirect) {
           // No redirect with source path 'system/files' exists. The stored
@@ -196,7 +212,7 @@ class RedirectRequestSubscriberTest extends UnitTestCase {
         });
     }
     else {
-      $repository->expects($this->any())
+      $repository
         ->method($method)
         ->willReturn($redirect);
     }
@@ -240,7 +256,7 @@ class RedirectRequestSubscriberTest extends UnitTestCase {
    *   The post response event object.
    */
   protected function getPostResponseEvent($headers = []) {
-    $http_kernel = $this->createMock('\Symfony\Component\HttpKernel\HttpKernelInterface');
+    $http_kernel = $this->createStub('\Symfony\Component\HttpKernel\HttpKernelInterface');
     $request = $this->createMock('Symfony\Component\HttpFoundation\Request');
 
     $response = new Response('', 301, $headers);
@@ -262,7 +278,7 @@ class RedirectRequestSubscriberTest extends UnitTestCase {
   protected function getGetRequestEventStub($path_info, $query_string) {
     $request = Request::create($path_info . '?' . $query_string, 'GET', [], [], [], ['SCRIPT_NAME' => 'index.php']);
 
-    $http_kernel = $this->createMock('\Symfony\Component\HttpKernel\HttpKernelInterface');
+    $http_kernel = $this->createStub('\Symfony\Component\HttpKernel\HttpKernelInterface');
     return new RequestEvent($http_kernel, $request, HttpKernelInterface::MAIN_REQUEST);
   }
 
@@ -273,8 +289,8 @@ class RedirectRequestSubscriberTest extends UnitTestCase {
    *   The language manager mock object.
    */
   protected function getLanguageManagerStub() {
-    $language_manager = $this->createMock('Drupal\language\ConfigurableLanguageManagerInterface');
-    $language_manager->expects($this->any())
+    $language_manager = $this->createStub('Drupal\language\ConfigurableLanguageManagerInterface');
+    $language_manager
       ->method('getCurrentLanguage')
       ->willReturn(new Language(['id' => 'en']));
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\redirect_domain\Unit;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Drupal\Core\Path\PathMatcher;
 
 use Drupal\Core\Routing\RouteMatchInterface;
@@ -22,6 +24,7 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
  *
  * @coversDefaultClass \Drupal\redirect_domain\EventSubscriber\DomainRedirectRequestSubscriber
  */
+#[Group('redirect_domain')]
 class DomainRedirectRequestSubscriberTest extends UnitTestCase {
 
   /**
@@ -29,6 +32,7 @@ class DomainRedirectRequestSubscriberTest extends UnitTestCase {
    *
    * @dataProvider providerDomains
    */
+  #[DataProvider('providerDomains')]
   public function testDomainRedirect($request_url, $response_url) {
     $data = [
       'redirect_domain.domains' => [
@@ -80,8 +84,8 @@ class DomainRedirectRequestSubscriberTest extends UnitTestCase {
     ];
 
     // Create a mock redirect checker.
-    $checker = $this->createMock(RedirectChecker::class);
-    $checker->expects($this->any())
+    $checker = $this->createStub(RedirectChecker::class);
+    $checker
       ->method('canRedirect')
       ->willReturn(TRUE);
 
@@ -89,7 +93,7 @@ class DomainRedirectRequestSubscriberTest extends UnitTestCase {
     $config_factory = $this->getConfigFactoryStub($data);
 
     // Create a mock path matcher.
-    $route_match = $this->createMock(RouteMatchInterface::class);
+    $route_match = $this->createStub(RouteMatchInterface::class);
     $path_matcher = new PathMatcher($config_factory, $route_match);
 
     $subscriber = new DomainRedirectRequestSubscriber(
@@ -134,7 +138,7 @@ class DomainRedirectRequestSubscriberTest extends UnitTestCase {
   protected function getGetResponseEventStub($path_info, $query_string) {
     $request = Request::create($path_info . '?' . $query_string, 'GET', [], [], [], ['SCRIPT_NAME' => 'index.php']);
 
-    $http_kernel = $this->createMock(HttpKernelInterface::class);
+    $http_kernel = $this->createStub(HttpKernelInterface::class);
     return new RequestEvent($http_kernel, $request, HttpKernelInterface::MAIN_REQUEST);
   }
 

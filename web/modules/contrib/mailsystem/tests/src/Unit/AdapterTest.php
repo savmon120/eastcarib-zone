@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\mailsystem\Unit;
 
+use PHPUnit\Framework\Attributes\Group;
 use Drupal\Core\Mail\MailInterface;
 use Drupal\mailsystem\Adapter;
 use Drupal\Tests\UnitTestCase;
@@ -11,6 +12,7 @@ use Drupal\Tests\UnitTestCase;
  *
  * @group mailsystem
  */
+#[Group('mailsystem')]
 class AdapterTest extends UnitTestCase {
 
   /**

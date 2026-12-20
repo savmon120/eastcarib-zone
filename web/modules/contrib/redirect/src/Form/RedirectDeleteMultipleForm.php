@@ -32,11 +32,11 @@ class RedirectDeleteMultipleForm extends ConfirmFormBase {
   protected $privateTempStoreFactory;
 
   /**
-   * The redirect storage.
+   * The entity type manager.
    *
-   * @var \Drupal\Core\Entity\EntityStorageInterface
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
    */
-  protected $redirectStorage;
+  protected $entityTypeManager;
 
   /**
    * The current user.
@@ -59,7 +59,7 @@ class RedirectDeleteMultipleForm extends ConfirmFormBase {
    */
   public function __construct(PrivateTempStoreFactory $temp_store_factory, EntityTypeManagerInterface $entity_type_manager, AccountInterface $account, TranslationInterface $string_translation) {
     $this->privateTempStoreFactory = $temp_store_factory;
-    $this->redirectStorage = $entity_type_manager->getStorage('redirect');
+    $this->entityTypeManager = $entity_type_manager;
     $this->currentUser = $account;
     $this->setStringTranslation($string_translation);
   }
@@ -128,7 +128,7 @@ class RedirectDeleteMultipleForm extends ConfirmFormBase {
   public function submitForm(array &$form, FormStateInterface $form_state) {
 
     if ($form_state->getValue('confirm') && !empty($this->redirects)) {
-      $this->redirectStorage->delete($this->redirects);
+      $this->entityTypeManager->getStorage('redirect')->delete($this->redirects);
       $this->privateTempStoreFactory->get('redirect_multiple_delete_confirm')->delete($this->currentUser->id());
       $count = count($this->redirects);
       $this->logger('redirect')->notice('Deleted @count redirects.', ['@count' => $count]);

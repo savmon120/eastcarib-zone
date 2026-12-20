@@ -8,7 +8,7 @@ redirect.list:
 redirect.add:
   title: 'Add redirect'
   parent: redirect.list
-  route_name: redirect.add
+  route_name: entity.redirect.add_form
   menu_name: admin
 
 redirect.settings:

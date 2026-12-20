@@ -151,7 +151,10 @@ class RedirectRequestSubscriber implements EventSubscriberInterface {
       $redirect = $this->redirectRepository->findMatchingRedirect($path, $request_query, $this->languageManager->getCurrentLanguage()->getId(), $cacheable_metadata);
     }
     catch (RedirectLoopException $e) {
-      \Drupal::logger('redirect')->warning('Redirect loop identified at %path for redirect %rid', ['%path' => $e->getPath(), '%rid' => $e->getRedirectId()]);
+      \Drupal::logger('redirect')->warning('Redirect loop identified at %path for redirect %rid', [
+        '%path' => $e->getPath(),
+        '%rid' => $e->getRedirectId(),
+      ]);
       $response = new Response();
       $response->setStatusCode(503);
       $response->setContent('Service unavailable');

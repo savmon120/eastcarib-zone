@@ -43,7 +43,7 @@ class SourceLinkTypeConstraint extends Constraint implements ConstraintValidator
   /**
    * {@inheritdoc}
    */
-  public function initialize(ExecutionContextInterface $context) {
+  public function initialize(ExecutionContextInterface $context): void {
     $this->context = $context;
   }
 
@@ -57,7 +57,7 @@ class SourceLinkTypeConstraint extends Constraint implements ConstraintValidator
   /**
    * {@inheritdoc}
    */
-  public function validate($value, Constraint $constraint) {
+  public function validate(mixed $value, Constraint $constraint): void {
     if (isset($value)) {
       $url_is_valid = TRUE;
       /** @var \Drupal\link\LinkItemInterface $link_item */

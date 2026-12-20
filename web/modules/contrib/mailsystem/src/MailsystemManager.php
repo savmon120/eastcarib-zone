@@ -163,14 +163,7 @@ class MailsystemManager extends MailManager {
 
       case 'domain':
         // Fetch the theme for the current domain.
-        // @todo: Reimplement this as soon as module port or similar module is around.
-        if (FALSE && \Drupal::moduleHandler()->moduleExists('domain_theme')) {
-          // Assign the selected theme, based on the active domain.
-          global $_domain;
-          $domain_theme = domain_theme_lookup($_domain['domain_id']);
-          // The above returns -1 on failure.
-          $theme = ($domain_theme != -1) ? $domain_theme['theme'] : $this->themeManager->getActiveTheme()->getName();
-        }
+        // @todo Reimplement this.
         break;
     }
     return $theme;

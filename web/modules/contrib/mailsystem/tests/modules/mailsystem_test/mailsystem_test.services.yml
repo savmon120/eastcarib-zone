@@ -1,0 +1,5 @@
+
+services:
+  Drupal\mailsystem_test\Hook\MailsystemTestHooks:
+    class: Drupal\mailsystem_test\Hook\MailsystemTestHooks
+    autowire: true
