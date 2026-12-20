@@ -1,4 +1,12 @@
 ---
 deployment:
   tasks:
-    - /usr/local/bin/composer install --no-dev --optimize-autoloader
+    # eastcarib.sazacmedia.uk
+    - cd /home/vagcruis/eastcarib.sazacmedia.uk && ./vendor/bin/drush cim -y
+    - cd /home/vagcruis/eastcarib.sazacmedia.uk && ./vendor/bin/drush cr
+    - cd /home/vagcruis/eastcarib.sazacmedia.uk && ./vendor/bin/drush deploy:hook -y
+
+    # eastcarib.vatcar.net
+    - cd /home/vagcruis/eastcarib.vatcar.net && ./vendor/bin/drush cim -y
+    - cd /home/vagcruis/eastcarib.vatcar.net && ./vendor/bin/drush cr
+    - cd /home/vagcruis/eastcarib.vatcar.net && ./vendor/bin/drush deploy:hook -y
