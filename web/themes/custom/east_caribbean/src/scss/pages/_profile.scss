@@ -121,9 +121,9 @@ body.node-122 {
             }
         }
 
-        // Phones: the Bookings and Training cards go above "Your Profile". The
+        // Stacked: the Bookings and Training cards go above "Your Profile". The
         // region's own box is dropped so its blocks can be ordered separately.
-        @media (max-width: 639.98px) {
+        @media (max-width: 1199.98px) {
             .layout__region--second {
                 display: contents;
 
@@ -381,11 +381,15 @@ body.node-122 {
                 }
             }
 
+            // Stacked: the layout's own gap already separates them from the panels.
+            @media (max-width: 1199.98px) {
+                margin-bottom: 0;
+            }
+
             // Phones: two small cards side by side, title and badge only.
             @media (max-width: 639.98px) {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 0.75rem;
-                margin-bottom: 0;
 
                 .ecz-card {
                     padding: 0.625rem 0.75rem;
