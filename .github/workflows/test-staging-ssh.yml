@@ -21,13 +21,13 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
 
-          ssh-keyscan -T 10 -p 22 -H 149.255.62.141 >> ~/.ssh/known_hosts
+          ssh-keyscan -T 10 -p 9284 -H 149.255.62.141 >> ~/.ssh/known_hosts
 
       - name: Test SSH connection
         run: |
           ssh -o BatchMode=yes \
               -o ConnectTimeout=10 \
               -i ~/.ssh/id_rsa \
-              -p 22 \
+              -p 9284 \
               vagcruis@149.255.62.141 \
               "whoami && pwd"
