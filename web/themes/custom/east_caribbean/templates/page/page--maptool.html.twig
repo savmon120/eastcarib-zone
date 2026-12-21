@@ -3,15 +3,21 @@
  * @file
  * Map tool page (/maptool): the map fills the screen below the navbar, so no
  * page title or footer. Markup: ecz_maptool module, ecz-maptool.html.twig.
+ *
+ * maptool_fill: opened from the weather dashboard, so no navbar either.
  */
 #}
 {% embed 'radix:page' %}
+  {% block page_navigation %}
+    {% if not maptool_fill %}{{ parent() }}{% endif %}
+  {% endblock %}
+
   {% block page_content %}
     {% include 'radix:page-content' with {
       page_main_utility_classes: ['maptool-page'],
       page_header_container_utility_classes: ['d-none'],
       page_content_container_type: 'fluid',
-      page_content_container_utility_classes: ['maptool-page__container'],
+      page_content_container_utility_classes: maptool_fill ? ['maptool-page__container', 'maptool-page__container--fill'] : ['maptool-page__container'],
     } %}
   {% endblock %}
 

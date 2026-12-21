@@ -5,6 +5,8 @@
  * Theme functions.
  */
 
+use Drupal\ecz_maptool\Controller\MaptoolController;
+
 // Include all files from the includes directory.
 $includes_path = __DIR__ . '/includes/*.theme';
 foreach (glob($includes_path) as $file) {
@@ -15,4 +17,28 @@ function east_caribbean_preprocess_page(&$variables) {
   if (!empty($variables['is_front'])) {
     $variables['#attached']['library'][] = 'east_caribbean/live_operations';
   }
+
+  // The map opened from the weather dashboard drops the navbar.
+  if (\Drupal::routeMatch()->getRouteName() === 'ecz_maptool.page') {
+    $variables['maptool_fill'] = (bool) MaptoolController::dashboardIcao(\Drupal::request());
+    $variables['#cache']['contexts'][] = 'url.query_args:dashboard';
+  }
+}
+
+/**
+ * Leaves the admin bars out of the dashboard and map when they're in a frame.
+ *
+ * The profile page embeds them, and already has the bars itself. Browsers send
+ * "Sec-Fetch-Dest: iframe" for a framed page; opened on their own, they keep
+ * the bars.
+ */
+function east_caribbean_preprocess_html(&$variables) {
+  if (!in_array(\Drupal::routeMatch()->getRouteName(), ['ecz_vatsim.weather_page', 'ecz_maptool.page'], TRUE)) {
+    return;
+  }
+
+  if (\Drupal::request()->headers->get('Sec-Fetch-Dest') === 'iframe') {
+    $variables['page_top'] = [];
+  }
+  $variables['#cache']['contexts'][] = 'headers:Sec-Fetch-Dest';
 }

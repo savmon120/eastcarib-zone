@@ -491,7 +491,7 @@ display:
           exclude: false
           alter:
             alter_text: true
-            text: "<div class=\"block__content\">\r\n  <h3>Your Profile</h3>\r\n  <h5 style=\"color: #0a1b2a; font-weight: 700; margin-bottom: 1rem;\">\r\n    {{ field_vatsim_first_name }} {{ field_vatsim_last_name }}\r\n  </h5>\r\n  <div class=\"ecz-stat-item\">\r\n    CID: <strong>{{ field_vatsim_cid }}</strong>\r\n  </div>\r\n  <div class=\"ecz-stat-item\">\r\n    RATING: <strong>{{ field_vatsim_rating }}</strong>\r\n  </div>\r\n  <div class=\"ecz-stat-item\">\r\n    REGION: <strong>{{ field_vatsim_region }}</strong>\r\n  </div>\r\n  <div class=\"ecz-stat-item\">\r\n    DIVISION: <strong>{{ field_vatsim_division }}</strong>\r\n  </div>\r\n<div class=\"ecz-stat-item\">\r\n    SUBDIVISION: <strong>{{ field_vatsim_subdivision }}</strong>\r\n  </div>\r\n</div>"
+            text: "<div class=\"block__content\">\r\n  <h3>Your Profile</h3>\r\n  <h5 style=\"color: #0a1b2a; font-weight: 700; margin-bottom: 1rem;\">\r\n    {{ field_vatsim_first_name }} {{ field_vatsim_last_name }}\r\n  </h5>\r\n  <div class=\"ecz-stat-item\">\r\n    CID <strong>{{ field_vatsim_cid }}</strong>\r\n  </div>\r\n  <div class=\"ecz-stat-item\">\r\n    RATING <strong>{{ field_vatsim_rating }}</strong>\r\n  </div>\r\n  <div class=\"ecz-stat-item\">\r\n    REGION <strong>{{ field_vatsim_region }}</strong>\r\n  </div>\r\n  <div class=\"ecz-stat-item\">\r\n    DIVISION <strong>{{ field_vatsim_division }}</strong>\r\n  </div>\r\n<div class=\"ecz-stat-item\">\r\n    SUBDIVISION <strong>{{ field_vatsim_subdivision }}</strong>\r\n  </div>\r\n</div>"
             make_link: false
             path: ''
             absolute: false

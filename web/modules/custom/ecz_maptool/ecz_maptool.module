@@ -11,7 +11,7 @@
 function ecz_maptool_theme($existing, $type, $theme, $path) {
   return [
     'ecz_maptool' => [
-      'variables' => [],
+      'variables' => ['dashboard_url' => NULL],
       'path' => $path . '/templates',
       'template' => 'ecz-maptool',
     ],

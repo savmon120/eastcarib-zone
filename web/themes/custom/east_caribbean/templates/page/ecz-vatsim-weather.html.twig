@@ -3,7 +3,7 @@
   <header class="wx-monitor__bar">
     <div class="wx-monitor__tabs">
       <span class="wx-monitor__tab is-active">{{ 'METAR'|t }}</span>
-    <button type="button" class="wx-monitor__button" onclick="window.location.href='{{ path('ecz_maptool.page') }}';">
+    <button type="button" class="wx-monitor__button" onclick="window.location.href='{{ path('ecz_maptool.page') }}?dashboard=' + this.closest('.wx-monitor').dataset.icao;" title="{{ 'Switch to the zone map tool'|t }}">
       <span>Zone Map</span>
     </button>
       <span class="wx-monitor__category" data-wx="category"></span>    </div>
@@ -28,11 +28,9 @@
       </button>
       <button type="button" class="wx-monitor__button" data-wx="popout" title="{{ 'Open in a separate window'|t }}" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
-        <span>{{ 'Pop out'|t }}</span>
       </button>
-      <button type="button" class="wx-monitor__button" data-wx="fullscreen" hidden>
+      <button type="button" class="wx-monitor__button" data-wx="fullscreen" title="{{ 'Expand to fullscreen'|t }}" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
-        <span data-wx="fullscreen-label">{{ 'Fullscreen'|t }}</span>
       </button>
     </div>
   </header>

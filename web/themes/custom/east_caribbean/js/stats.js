@@ -37,13 +37,13 @@
 
                     statsContainer.innerHTML = `
                         <div class="ecz-stat-item">
-                            Hours Controlled (30d): <strong>${esc(stats.hours_30d ?? 0)}</strong>
+                            Hours Controlled (30d) <strong>${esc(stats.hours_30d ?? 0)}</strong>
                         </div>
                         <div class="ecz-stat-item">
-                            Sessions This Week: <strong>${esc(stats.sessions_week ?? 0)}</strong>
+                            Sessions This Week <strong>${esc(stats.sessions_week ?? 0)}</strong>
                         </div>
                         <div class="ecz-stat-item">
-                            Top Position: <strong>${esc(stats.top_position ?? 'N/A')}</strong>
+                            Top Position <strong>${esc(stats.top_position ?? 'N/A')}</strong>
                         </div>
                     `;
                 } catch (error) {

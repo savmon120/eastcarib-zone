@@ -6,12 +6,17 @@
  *
  * js/app.js fills in the chips, positions and legend, and draws the map.
  * Styles: css/maptool.css (scoped to .maptool).
+ *
+ * dashboard_url: set when opened from the weather dashboard; links back to it.
  */
 #}
 <div class="maptool" data-maptool>
   <div id="app">
     <aside id="sidebar">
       <header class="side-head">
+        {% if dashboard_url %}
+          <a class="back-link" href="{{ dashboard_url }}"><span aria-hidden="true">←</span> {{ 'Back to dashboard'|t }}</a>
+        {% endif %}
         <h1>Eastern Caribbean Zone</h1>
         <p class="sub">VATSIM / VATCAR · airspace &amp; ATC-position overview</p>
       </header>

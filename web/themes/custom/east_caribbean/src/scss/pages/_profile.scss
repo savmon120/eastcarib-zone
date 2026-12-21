@@ -121,6 +121,23 @@ body.node-122 {
             }
         }
 
+        // Phones: the Bookings and Training cards go above "Your Profile". The
+        // region's own box is dropped so its blocks can be ordered separately.
+        @media (max-width: 639.98px) {
+            .layout__region--second {
+                display: contents;
+
+                > .block {
+                    flex: 0 0 100%;
+                    max-width: 100%;
+                }
+
+                > .block:has(.ecz-card-grid) {
+                    order: -1;
+                }
+            }
+        }
+
         @media (min-width: 640px) and (max-width: 1199.98px) {
             .layout__region--first {
                 display: grid;
@@ -153,14 +170,19 @@ body.node-122 {
         h3 {
             margin-top: 0;
             color: var(--bs-body-color);
-            margin-bottom: 15px;
-            font-size: 1.25rem;
+            margin-bottom: 0;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(128, 150, 175, 0.25);
+            font-size: 1.125rem;
             font-weight: 700;
             text-align: center;
         }
 
         h5 {
-            padding-left: 8px;
+            margin: 0;
+            padding: 0.875rem 0.25rem 0.375rem;
+            font-size: 1.125rem;
+            font-weight: 700;
         }
 
         p {
@@ -178,7 +200,6 @@ body.node-122 {
     }
 
     .layout__region--first .field--name-field-body > p:not(:first-child),
-    .ecz-stat-item,
     .ops-list li {
         background: var(--bs-card-bg-alt);
         padding: 10px 15px;
@@ -194,10 +215,87 @@ body.node-122 {
         }
     }
 
-    // Online controllers: keep the callsign and name apart.
-    .ecz-stat-item.d-flex {
+    // Panel rows: label on the left, value on the right, a line between rows.
+    .ecz-stat-item {
+        display: flex;
         flex-wrap: wrap;
         gap: 2px 12px;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: 0.625rem 0.25rem;
+        border-bottom: 1px solid rgba(128, 150, 175, 0.25);
+        font-size: 0.9375rem;
+        color: var(--bs-secondary-color);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+
+        strong {
+            color: var(--bs-body-color);
+            overflow-wrap: anywhere;
+        }
+
+        // Loading, empty and error messages.
+        &.text-center {
+            display: block;
+            padding: 1rem 0.25rem;
+            border: 0 !important;
+        }
+    }
+
+    // Your Stats: the two numbers as tiles, the top position as a row below.
+    #ecz-user-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.625rem;
+        padding-top: 0.75rem;
+
+        .ecz-stat-item:nth-child(-n + 2):not(.text-center) {
+            flex-flow: column-reverse nowrap;
+            gap: 0.25rem;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0.75rem 0.5rem;
+            background: var(--bs-card-bg-alt);
+            border: 0;
+            border-radius: 8px;
+            font-size: 0.8125rem;
+            line-height: 1.3;
+            text-align: center;
+
+            strong {
+                font-size: 1.625rem;
+                line-height: 1.1;
+            }
+        }
+
+        .ecz-stat-item:nth-child(3),
+        .text-center {
+            grid-column: 1 / -1;
+        }
+    }
+
+    // Online controllers: a green dot by each callsign.
+    #ecz-live-controllers .d-flex > span:first-child {
+        font-weight: 600;
+        color: var(--bs-body-color);
+
+        &::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            margin-right: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            vertical-align: 1px;
+        }
+    }
+
+    #ecz-live-controllers .d-flex > strong {
+        font-weight: 400;
+        color: var(--bs-secondary-color);
     }
 
     .ops-list {
@@ -280,6 +378,34 @@ body.node-122 {
                     font-size: 0.8rem;
                     border-radius: 4px;
                     font-weight: 700;
+                }
+            }
+
+            // Phones: two small cards side by side, title and badge only.
+            @media (max-width: 639.98px) {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.75rem;
+                margin-bottom: 0;
+
+                .ecz-card {
+                    padding: 0.625rem 0.75rem;
+                    text-align: center;
+
+                    h3 {
+                        margin-bottom: 0.25rem;
+                        font-size: 1rem;
+                    }
+
+                    p:not(:has(.badge-soon)) {
+                        display: none;
+                    }
+
+                    .badge-soon {
+                        position: static;
+                        display: inline-block;
+                        padding: 2px 6px;
+                        font-size: 0.75rem;
+                    }
                 }
             }
         }
