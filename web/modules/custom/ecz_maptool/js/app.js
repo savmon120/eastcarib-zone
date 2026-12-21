@@ -104,6 +104,8 @@ map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-
 map.addControl(new maplibregl.ScaleControl({ unit: 'nautical' }), 'bottom-right');
 window.eczMap = map; // debug handle
 
+new ResizeObserver(() => map.resize()).observe(map.getContainer());
+
 let AIRSPACES = null;
 let POSITIONS = null;
 

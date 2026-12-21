@@ -9,6 +9,10 @@
   padding-left: var(--maptool-gutter);
 }
 
+/* Opened from the weather dashboard: edge to edge, no navbar. */
+.container-fluid.maptool-page__container--fill { --maptool-gutter: 0px; padding: 0; }
+.maptool-page__container--fill .maptool { min-height: 0; border: 0; border-radius: 0; }
+
 /* Sizes below are in em, so the whole tool scales with this one font size
  * (about 13px on a 1366px laptop, up to 15px on large screens). */
 .maptool {
@@ -59,6 +63,13 @@
   border-bottom: 1px solid var(--edge);
   position: sticky; top: 0; background: var(--panel); z-index: 2;
 }
+.maptool .back-link {
+  display: inline-flex; align-items: center; gap: 0.462em;
+  margin-bottom: 0.923em; padding: 0.385em 0.846em;
+  font-size: 0.962em; font-weight: 600; color: var(--text); text-decoration: none;
+  background: var(--panel-2); border: 1px solid var(--edge); border-radius: 0.48em;
+}
+.maptool .back-link:hover, .maptool .back-link:focus-visible { border-color: var(--accent); color: var(--accent); }
 .maptool .side-head h1 { font-size: 1.231em; margin: 0; letter-spacing: 0.013em; }
 .maptool .side-head .sub { font-size: 0.885em; color: var(--muted); margin: 0.348em 0 0; }
 

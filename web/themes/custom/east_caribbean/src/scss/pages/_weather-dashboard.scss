@@ -51,7 +51,7 @@
     display: inline-flex;
     gap: 4px;
     align-items: center;
-    padding: 3px 10px 3px 6px;
+    padding: 4px 6px;
     font-size: 0.8rem;
     font-weight: 700;
     color: var(--wx-on-color);
@@ -94,7 +94,7 @@
 
       .wx-monitor__title { flex: 1 0 100%; order: 1; text-align: left; }
       .wx-monitor__controls { flex-wrap: wrap; gap: 8px; }
-      .wx-monitor__button { white-space: nowrap; }
+      .wx-monitor__button { white-space: nowrap;  }
     }
   }
 
@@ -105,7 +105,7 @@
   }
 
   &__tab {
-    padding: 4px 14px;
+    padding: 4px 10px;
     font-size: 0.8rem;
     font-weight: 700;
     color: var(--wx-bar-tab-text);
@@ -117,7 +117,7 @@
   }
 
   &__category {
-    padding: 3px 10px;
+    padding: 4px 10px;
     font-size: 0.75rem;
     font-weight: 800;
     color: var(--wx-on-color);
@@ -164,7 +164,7 @@
   }
 
   &__select {
-    padding: 3px 6px;
+    padding: 4px 6px;
     font-family: var(--wx-mono);
     font-size: 0.85rem;
     font-weight: 700;
@@ -624,7 +624,7 @@
 /* Light/dark toggle: show the icon for the mode you'd switch to */
 
 .wx-monitor__theme {
-  padding: 3px 6px;
+  padding: 4px 6px;
 
   .wx-monitor__theme-light { display: none; }
 }
