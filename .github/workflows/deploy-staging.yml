@@ -1,0 +1,232 @@
+# East Caribbean Zone - Staging Deployment
+#
+# Deploys approved GitHub code to the Drupal staging environment (eastcarib.sazacmedia.uk).
+#
+# Process:
+# 1. Connect to cPanel over SSH.
+# 2. Update the existing staging Git checkout.
+# 3. Check for pending Drupal database updates.
+# 4. If updates are required, create a GitHub Issue and stop.
+# 5. Otherwise, import Drupal configuration and rebuild caches.
+#
+# Production is not touched by this workflow.
+
+name: Deploy Staging
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# Prevent two staging deployments from running simultaneously.
+concurrency:
+  group: eastcarib-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      # -------------------------------------------------------
+      # 1. Configure SSH authentication
+      # -------------------------------------------------------
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.CPANEL_SSH_KEY_SAZAC }}
+          SSH_KNOWN_HOSTS: ${{ secrets.CPANEL_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          # Store the private key securely on the temporary runner.
+          test -n "$SSH_PRIVATE_KEY"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+          # This secret must contain the independently verified
+          # SSH host key for 149.255.62.141 on port 9284.
+          test -n "$SSH_KNOWN_HOSTS"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      # -------------------------------------------------------
+      # 2. Update staging code from GitHub
+      # -------------------------------------------------------
+      - name: Update staging code
+        run: |
+          ssh \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=15 \
+            -i ~/.ssh/id_rsa \
+            -p 9284 \
+            vagcruis@149.255.62.141 \
+            'bash -se' <<'REMOTE'
+          set -euo pipefail
+
+          cd /home/vagcruis/eastcarib.sazacmedia.uk
+
+          # Stop if the staging checkout contains local changes.
+          test -z "$(git status --porcelain)"
+
+          # Ensure we're deploying from the correct branch.
+          test "$(git branch --show-current)" = "main"
+
+          # Fetch the latest approved main branch.
+          git fetch origin main
+
+          # Only allow fast-forward updates.
+          # Never force-reset the staging checkout.
+          git merge --ff-only origin/main
+
+          echo "Staging code updated to:"
+          git rev-parse --short HEAD
+          REMOTE
+
+      # -------------------------------------------------------
+      # 3. Check for pending Drupal database updates
+      # -------------------------------------------------------
+      - name: Check database update status
+        id: db_check
+        run: |
+          set -euo pipefail
+
+          # The SSH command must succeed. A Drush error must
+          # never be interpreted as "no updates required".
+          ssh \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -i ~/.ssh/id_rsa \
+            -p 9284 \
+            vagcruis@149.255.62.141 \
+            'cd /home/vagcruis/eastcarib.sazacmedia.uk && ./vendor/bin/drush updatedb:status --format=json' \
+            > "$RUNNER_TEMP/db-updates.json"
+
+          # Your installed Drush returns an empty stdout payload
+          # when no updates are pending.
+          if [ ! -s "$RUNNER_TEMP/db-updates.json" ]; then
+            echo "pending=false" >> "$GITHUB_OUTPUT"
+            echo "No database updates required."
+            exit 0
+          fi
+
+          # Fail safely if the output is not valid JSON.
+          jq -e . "$RUNNER_TEMP/db-updates.json" > /dev/null
+
+          # Treat a non-empty JSON array or object as pending updates.
+          if jq -e '((type == "array") or (type == "object")) and (length > 0)' \
+            "$RUNNER_TEMP/db-updates.json" > /dev/null; then
+
+            echo "pending=true" >> "$GITHUB_OUTPUT"
+            echo "Pending database updates detected."
+            cat "$RUNNER_TEMP/db-updates.json"
+
+          elif jq -e '((type == "array") or (type == "object")) and (length == 0)' \
+            "$RUNNER_TEMP/db-updates.json" > /dev/null; then
+
+            echo "pending=false" >> "$GITHUB_OUTPUT"
+            echo "No database updates required."
+
+          else
+            echo "::error::Unexpected Drush status output."
+            exit 1
+          fi
+
+      # -------------------------------------------------------
+      # 4. Create a GitHub Issue if database updates are pending
+      # -------------------------------------------------------
+      - name: Create database update issue
+        if: steps.db_check.outputs.pending == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          TITLE="Staging: Database updates required"
+
+          # Avoid creating duplicate open issues.
+          EXISTING=$(gh issue list \
+            --state open \
+            --limit 100 \
+            --json number,title \
+            --jq '.[] | select(.title == "Staging: Database updates required") | .number' \
+            | head -n 1)
+
+          if [ -n "$EXISTING" ]; then
+            echo "Existing database update issue: #$EXISTING"
+            exit 0
+          fi
+
+          # Build the issue body from the actual Drush output.
+          {
+            echo "## Database updates required"
+            echo
+            echo "The staging deployment detected pending Drupal database updates."
+            echo
+            echo "**Environment:** eastcarib.sazacmedia.uk"
+            echo "**Commit:** $GITHUB_SHA"
+            echo
+            echo "### Pending updates"
+            echo '```json'
+            cat "$RUNNER_TEMP/db-updates.json"
+            echo
+            echo '```'
+            echo
+            echo "### Required actions"
+            echo "- [ ] Back up the staging database."
+            echo "- [ ] Run pending updates using Drupal /update.php."
+            echo "- [ ] Verify the updates completed successfully."
+            echo "- [ ] Rerun the staging deployment workflow."
+            echo
+            echo "Configuration import was deliberately skipped."
+          } > "$RUNNER_TEMP/db-issue.md"
+
+          gh issue create \
+            --title "$TITLE" \
+            --body-file "$RUNNER_TEMP/db-issue.md"
+
+      # -------------------------------------------------------
+      # 5. Stop deployment if database updates are required
+      # -------------------------------------------------------
+      - name: Block deployment for pending updates
+        if: steps.db_check.outputs.pending == 'true'
+        run: |
+          echo "::error::Database updates required. Staging configuration import blocked."
+          exit 1
+
+      # -------------------------------------------------------
+      # 6. Import Drupal configuration and rebuild caches
+      # -------------------------------------------------------
+      - name: Apply Drupal configuration
+        if: steps.db_check.outputs.pending == 'false'
+        run: |
+          ssh \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -i ~/.ssh/id_rsa \
+            -p 9284 \
+            vagcruis@149.255.62.141 \
+            'bash -se' <<'REMOTE'
+          set -euo pipefail
+
+          cd /home/vagcruis/eastcarib.sazacmedia.uk
+
+          # Import configuration exported from development.
+          ./vendor/bin/drush cim -y
+
+          # Rebuild Drupal caches.
+          ./vendor/bin/drush cr
+
+          echo "Staging deployment completed successfully."
+          REMOTE
