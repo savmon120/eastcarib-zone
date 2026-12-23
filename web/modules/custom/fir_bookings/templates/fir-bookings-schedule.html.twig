@@ -1,0 +1,38 @@
+{#
+/**
+ * @file
+ * Public ATC schedule.
+ *
+ * Available variables:
+ * - rows: Bookings with controller, callsign, start, end (UTC timestamps), links.
+ * - book_url, dashboard_url: Page URLs.
+ */
+#}
+<div class="fir-schedule">
+  <div class="atc-slot-cta">
+    <a class="atc-slot-btn" href="{{ book_url }}">{{ 'Book Your ATC Slot'|t }}</a>
+    <a class="atc-slot-btn" href="{{ dashboard_url }}">{{ 'Visit Dashboard'|t }}</a>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>{{ 'Controller'|t }}</th>
+        <th>{{ 'Start'|t }}</th>
+        <th>{{ 'End'|t }}</th>
+        <th>{{ 'Actions'|t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.controller }}<br><strong>{{ row.callsign }}</strong></td>
+          <td><time datetime="{{ row.start|date('Y-m-d\\TH:i:s\\Z', 'UTC') }}" data-fir-time>{{ row.start|date('d-m-Y H:i', 'UTC') }}z</time></td>
+          <td><time datetime="{{ row.end|date('Y-m-d\\TH:i:s\\Z', 'UTC') }}" data-fir-time>{{ row.end|date('d-m-Y H:i', 'UTC') }}z</time></td>
+          <td>{% for link in row.links %}{{ link }} {% endfor %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4">{{ 'No upcoming bookings.'|t }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

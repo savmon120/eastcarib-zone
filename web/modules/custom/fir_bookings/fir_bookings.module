@@ -1,0 +1,78 @@
+<?php
+
+/**
+ * @file
+ * Hook implementations for FIR Bookings.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\user\UserInterface;
+
+/**
+ * Implements hook_theme().
+ */
+function fir_bookings_theme(): array {
+  return [
+    'fir_bookings_clock' => ['variables' => []],
+    'fir_bookings_schedule' => [
+      'variables' => ['rows' => [], 'book_url' => NULL, 'dashboard_url' => NULL],
+    ],
+    'fir_bookings_dashboard' => [
+      'variables' => [
+        'name' => '',
+        'cid' => '',
+        'authorization' => NULL,
+        'stats' => [],
+        'upcoming' => [],
+        'past' => [],
+        'resources' => [],
+        'fir_names' => '',
+        'book_url' => NULL,
+      ],
+    ],
+    'fir_bookings_widget' => [
+      'variables' => ['next' => NULL, 'stats' => [], 'book_url' => NULL, 'dashboard_url' => NULL],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_cron().
+ */
+function fir_bookings_cron(): void {
+  \Drupal::service('fir_bookings.manager')->sync();
+  \Drupal::service('fir_bookings.compliance')->checkCurrentBookings();
+}
+
+/**
+ * Implements hook_user_login().
+ */
+function fir_bookings_user_login(UserInterface $account): void {
+  $identity = \Drupal::service('fir_bookings.identity');
+  $cid = $identity->getCid($account);
+  $name = $identity->getName($account);
+  if ($cid !== NULL && $name !== NULL) {
+    \Drupal::service('fir_bookings.authorizations')->updateName($cid, $name);
+  }
+}
+
+/**
+ * Implements hook_entity_field_access().
+ *
+ * The CID decides who owns a booking, so members must not edit their own.
+ */
+function fir_bookings_entity_field_access(string $operation, FieldDefinitionInterface $field_definition, AccountInterface $account, ?FieldItemListInterface $items = NULL): AccessResultInterface {
+  if ($operation !== 'edit' || $field_definition->getTargetEntityTypeId() !== 'user') {
+    return AccessResult::neutral();
+  }
+  $config = \Drupal::config('fir_bookings.settings');
+  return AccessResult::forbiddenIf(
+    $field_definition->getName() === $config->get('cid_field') && !$account->hasPermission('administer users')
+  )->addCacheableDependency($config)->cachePerPermissions();
+}

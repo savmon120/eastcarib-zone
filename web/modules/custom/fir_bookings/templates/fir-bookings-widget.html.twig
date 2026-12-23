@@ -1,0 +1,29 @@
+{#
+/**
+ * @file
+ * Compact block with the controller's next booking.
+ *
+ * Available variables:
+ * - next: NULL, or callsign, start and end (UTC timestamps).
+ * - stats: Compliance counts by status, plus total and rate.
+ * - book_url, dashboard_url: Page URLs.
+ */
+#}
+<div class="controller-widget">
+  {% if next %}
+    <div class="next-booking">
+      <div class="next-booking-callsign">{{ next.callsign }}</div>
+      <div class="next-booking-time">{{ next.start|date('M j, Y', 'UTC') }}<br>{{ next.start|date('H:i', 'UTC') }}z - {{ next.end|date('H:i', 'UTC') }}z</div>
+    </div>
+  {% endif %}
+  {% if stats.total %}
+    <div class="widget-stats">
+      <div class="widget-stat on-time"><div class="widget-stat-value">{{ stats.on_time }}</div><div class="widget-stat-label">{{ 'On Time'|t }}</div></div>
+      <div class="widget-stat rate"><div class="widget-stat-value">{{ stats.rate }}%</div><div class="widget-stat-label">{{ 'Rate'|t }}</div></div>
+    </div>
+  {% endif %}
+  <div class="widget-links">
+    <a href="{{ dashboard_url }}" class="widget-link">{{ 'View All Bookings'|t }}</a>
+    <a href="{{ book_url }}" class="widget-link primary">{{ 'Book a Slot'|t }}</a>
+  </div>
+</div>

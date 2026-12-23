@@ -1,0 +1,9 @@
+name: FIR Bookings
+description: 'ATC station bookings synchronised with the VATSIM ATC Bookings API. Port of the VATCAR FIR Station Booking WordPress plugin.'
+type: module
+package: Custom
+core_version_requirement: ^10.2 || ^11
+configure: fir_bookings.settings
+dependencies:
+  - drupal:block
+  - drupal:user

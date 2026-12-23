@@ -1,0 +1,22 @@
+{#
+/**
+ * @file
+ * Live clock with a Zulu/local switch. Requires the fir_bookings/clock library.
+ */
+#}
+<div class="ops-panel" data-fir-clock>
+  <div class="ops-left">
+    <div class="ops-title">{{ 'Live time reference'|t }}</div>
+    <div class="ops-time" data-fir-clock-time>--:--:--</div>
+    <div class="ops-badge">
+      <span class="ops-dot" aria-hidden="true"></span>
+      <span data-fir-clock-label>{{ 'Zulu (UTC)'|t }}</span>
+    </div>
+  </div>
+  <div class="ops-right">
+    <div class="ops-toggle" role="group" aria-label="{{ 'Time zone'|t }}">
+      <button type="button" class="ops-btn" data-fir-mode="utc">{{ 'Zulu'|t }}</button>
+      <button type="button" class="ops-btn" data-fir-mode="local">{{ 'Local'|t }}</button>
+    </div>
+  </div>
+</div>

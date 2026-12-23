@@ -1,0 +1,122 @@
+{#
+/**
+ * @file
+ * Personal dashboard of a controller.
+ *
+ * Available variables:
+ * - name, cid: The controller.
+ * - authorization: NULL, or type, expires and positions.
+ * - stats: Compliance counts by status, plus total and rate.
+ * - upcoming, past: Bookings with callsign, start, end, hours and links.
+ * - resources: Links with url, title, description and icon.
+ * - fir_names: Names of the configured FIRs.
+ * - book_url: URL of the booking form.
+ */
+#}
+<div class="controller-dashboard" data-fir-dashboard>
+  <div class="dashboard-header">
+    <p>{{ 'Welcome back, @name! (CID: @cid)'|t({'@name': name, '@cid': cid}) }}</p>
+    <a href="{{ book_url }}" class="book-new-btn">{{ '+ Book New Slot'|t }}</a>
+  </div>
+
+  {% if authorization %}
+    <div class="authorization-banner {{ authorization.type }}">
+      {% if authorization.type == 'visitor' %}
+        <h3>🌐 {{ 'Visitor Authorization'|t }}</h3>
+        <p>{{ 'You have visitor authorization to control in this FIR.'|t }}</p>
+      {% else %}
+        <h3>⭐ {{ 'Solo Certification'|t }}</h3>
+        <p>{{ 'You have solo certification for additional positions.'|t }}</p>
+      {% endif %}
+      {% if authorization.expires %}
+        <p><strong>{{ 'Expires:'|t }}</strong> {{ authorization.expires }}</p>
+      {% endif %}
+      {% if authorization.positions %}
+        <p><strong>{{ 'Authorized positions:'|t }}</strong> {{ authorization.positions|join(', ') }}</p>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if stats.total %}
+    <div class="stats-grid">
+      <div class="stat-card on-time"><div class="stat-label">{{ 'On Time'|t }}</div><div class="stat-value">{{ stats.on_time }}</div><div class="stat-label">{{ stats.rate }}%</div></div>
+      <div class="stat-card early"><div class="stat-label">{{ 'Early'|t }}</div><div class="stat-value">{{ stats.early }}</div></div>
+      <div class="stat-card late"><div class="stat-label">{{ 'Late'|t }}</div><div class="stat-value">{{ stats.late }}</div></div>
+      <div class="stat-card no-show"><div class="stat-label">{{ 'No Shows'|t }}</div><div class="stat-value">{{ stats.no_show }}</div></div>
+    </div>
+  {% endif %}
+
+  <div class="dashboard-tabs" data-fir-tabs hidden>
+    <button type="button" class="dashboard-tab" data-fir-tab="upcoming">{{ 'Upcoming (@count)'|t({'@count': upcoming|length}) }}</button>
+    <button type="button" class="dashboard-tab" data-fir-tab="past">{{ 'Past (@count)'|t({'@count': past|length}) }}</button>
+  </div>
+
+  <section data-fir-panel="upcoming" aria-label="{{ 'Upcoming bookings'|t }}">
+    {% if upcoming %}
+      <div class="bookings-table">
+        <table>
+          <thead><tr><th>{{ 'Callsign'|t }}</th><th>{{ 'Start'|t }}</th><th>{{ 'End'|t }}</th><th>{{ 'Duration'|t }}</th><th>{{ 'Actions'|t }}</th></tr></thead>
+          <tbody>
+            {% for booking in upcoming %}
+              <tr>
+                <td class="booking-callsign">{{ booking.callsign }}</td>
+                <td class="booking-time">{{ booking.start|date('M j, Y', 'UTC') }}<br>{{ booking.start|date('H:i', 'UTC') }}z</td>
+                <td class="booking-time">{{ booking.end|date('M j, Y', 'UTC') }}<br>{{ booking.end|date('H:i', 'UTC') }}z</td>
+                <td class="booking-time">{{ '@hours hrs'|t({'@hours': booking.hours}) }}</td>
+                <td class="booking-actions">{% for link in booking.links %}{{ link }} {% endfor %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>{{ 'No Upcoming Bookings'|t }}</h3>
+        <p>{{ "You don't have any upcoming ATC sessions booked."|t }}</p>
+        <a href="{{ book_url }}" class="book-now-btn">{{ 'Book a Slot Now'|t }}</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section data-fir-panel="past" aria-label="{{ 'Past bookings'|t }}">
+    {% if past %}
+      <div class="bookings-table">
+        <table>
+          <thead><tr><th>{{ 'Callsign'|t }}</th><th>{{ 'Date'|t }}</th><th>{{ 'Duration'|t }}</th></tr></thead>
+          <tbody>
+            {% for booking in past %}
+              <tr>
+                <td class="booking-callsign">{{ booking.callsign }}</td>
+                <td class="booking-time">{{ booking.start|date('M j, Y', 'UTC') }}<br>{{ booking.start|date('H:i', 'UTC') }}z - {{ booking.end|date('H:i', 'UTC') }}z</td>
+                <td class="booking-time">{{ '@hours hrs'|t({'@hours': booking.hours}) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>{{ 'No Past Bookings'|t }}</h3>
+        <p>{{ "You haven't controlled any sessions yet."|t }}</p>
+      </div>
+    {% endif %}
+  </section>
+
+  {% if resources %}
+    <div class="controller-resources">
+      <h2>{{ 'Controller Resources'|t }}</h2>
+      <p class="resources-intro">{{ 'Quick access to essential documents, procedures, and materials for controlling in the @fir FIR.'|t({'@fir': fir_names}) }}</p>
+      <div class="resource-grid">
+        {% for key, resource in resources %}
+          <a href="{{ resource.url }}" class="resource-card {{ key|clean_class }}">
+            <div class="resource-icon" aria-hidden="true">{{ resource.icon }}</div>
+            <div class="resource-content">
+              <h3>{{ resource.title }}</h3>
+              <p>{{ resource.description }}</p>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>

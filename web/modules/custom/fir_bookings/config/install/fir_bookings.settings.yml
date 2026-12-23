@@ -1,0 +1,31 @@
+langcode: en
+division: CAR
+subdivisions:
+  - { code: CUR, name: 'Curaçao' }
+stations:
+  - { callsign: TNCA_GND, subdivision: CUR }
+  - { callsign: TNCA_TWR, subdivision: CUR }
+  - { callsign: TNCA_APP, subdivision: CUR }
+  - { callsign: TNCC_TWR, subdivision: CUR }
+  - { callsign: TNCB_TWR, subdivision: CUR }
+  - { callsign: TNCF_APP, subdivision: CUR }
+  - { callsign: TNCF_CTR, subdivision: CUR }
+  - { callsign: TNCM_DEL, subdivision: CUR }
+  - { callsign: TNCM_TWR, subdivision: CUR }
+  - { callsign: TNCM_APP, subdivision: CUR }
+  - { callsign: TQPF_TWR, subdivision: CUR }
+api_base: 'https://atc-bookings.vatsim.net'
+member_api_base: 'https://api.vatsim.net'
+data_feed_url: 'https://data.vatsim.net/v3/vatsim-data.json'
+service_cid: ''
+cid_field: field_vatsim_cid
+first_name_field: field_vatsim_first_name
+last_name_field: field_vatsim_last_name
+resources_enabled: true
+resources:
+  sops: { title: 'Standard Operating Procedures', description: 'Official SOPs for all positions in the FIR', icon: '📄', url: '' }
+  charts: { title: 'Charts & Diagrams', description: 'Sector maps, airspace diagrams, and reference materials', icon: '📊', url: '' }
+  training: { title: 'Training Materials', description: 'Study guides, practical exercises, and certification resources', icon: '📚', url: '' }
+  loa: { title: 'Letters of Agreement', description: 'Coordination procedures with adjacent FIRs and facilities', icon: '📝', url: '' }
+  schedule: { title: 'Full ATC Schedule', description: 'View all upcoming controller bookings in the FIR', icon: '📅', url: '/controller-schedule' }
+  downloads: { title: 'Downloads', description: 'Sector files, plugins, and other essential downloads', icon: '⬇️', url: '' }

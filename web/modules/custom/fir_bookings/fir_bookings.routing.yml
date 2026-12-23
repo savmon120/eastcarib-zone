@@ -1,0 +1,124 @@
+# Public paths match the pages the WordPress plugin linked to.
+fir_bookings.schedule:
+  path: '/controller-schedule'
+  defaults:
+    _controller: '\Drupal\fir_bookings\Controller\BookingPages::schedule'
+    _title: 'Controller Schedule'
+  requirements:
+    _permission: 'access content'
+  options:
+    no_cache: TRUE
+
+fir_bookings.book:
+  path: '/book-a-slot'
+  defaults:
+    _form: '\Drupal\fir_bookings\Form\BookingForm'
+    _title: 'Book a Slot'
+  requirements:
+    _permission: 'book atc stations'
+  options:
+    no_cache: TRUE
+
+fir_bookings.my_bookings:
+  path: '/my-bookings'
+  defaults:
+    _controller: '\Drupal\fir_bookings\Controller\BookingPages::myBookings'
+    _title: 'My Bookings'
+  requirements:
+    _permission: 'book atc stations'
+  options:
+    no_cache: TRUE
+
+fir_bookings.edit:
+  path: '/atc-bookings/{booking_id}/edit'
+  defaults:
+    _form: '\Drupal\fir_bookings\Form\BookingEditForm'
+    _title: 'Edit Booking'
+  requirements:
+    _custom_access: '\Drupal\fir_bookings\Controller\BookingPages::manageAccess'
+    booking_id: '\d+'
+
+fir_bookings.cancel:
+  path: '/atc-bookings/{booking_id}/cancel'
+  defaults:
+    _form: '\Drupal\fir_bookings\Form\BookingCancelForm'
+    _title: 'Cancel Booking'
+  requirements:
+    _custom_access: '\Drupal\fir_bookings\Controller\BookingPages::manageAccess'
+    booking_id: '\d+'
+
+fir_bookings.admin:
+  path: '/admin/atc-bookings'
+  defaults:
+    _controller: '\Drupal\fir_bookings\Controller\AdminPages::bookings'
+    _title: 'ATC Bookings'
+  requirements:
+    _permission: 'administer atc bookings'
+
+fir_bookings.record_status:
+  path: '/admin/atc-bookings/{booking_id}/record-status'
+  defaults:
+    _controller: '\Drupal\fir_bookings\Controller\AdminPages::recordStatus'
+  requirements:
+    _permission: 'administer atc bookings'
+    _csrf_token: 'TRUE'
+    booking_id: '\d+'
+
+fir_bookings.compliance:
+  path: '/admin/atc-bookings/compliance/{cid}'
+  defaults:
+    _controller: '\Drupal\fir_bookings\Controller\AdminPages::compliance'
+    _title_callback: '\Drupal\fir_bookings\Controller\AdminPages::complianceTitle'
+  requirements:
+    _permission: 'administer atc bookings'
+    cid: '\d+'
+
+fir_bookings.whitelist:
+  path: '/admin/atc-bookings/whitelist'
+  defaults:
+    _controller: '\Drupal\fir_bookings\Controller\AdminPages::whitelist'
+    _title: 'Controller Whitelist'
+  requirements:
+    _permission: 'administer atc bookings'
+
+fir_bookings.whitelist_add:
+  path: '/admin/atc-bookings/whitelist/add'
+  defaults:
+    _form: '\Drupal\fir_bookings\Form\WhitelistAddForm'
+    _title: 'Add authorization'
+  requirements:
+    _permission: 'administer atc bookings'
+
+fir_bookings.whitelist_renew:
+  path: '/admin/atc-bookings/whitelist/{authorization_id}/renew'
+  defaults:
+    _form: '\Drupal\fir_bookings\Form\WhitelistRenewForm'
+    _title: 'Update expiration'
+  requirements:
+    _permission: 'administer atc bookings'
+    authorization_id: '\d+'
+
+fir_bookings.whitelist_remove:
+  path: '/admin/atc-bookings/whitelist/{authorization_id}/remove'
+  defaults:
+    _form: '\Drupal\fir_bookings\Form\WhitelistRemoveForm'
+    _title: 'Remove authorization'
+  requirements:
+    _permission: 'administer atc bookings'
+    authorization_id: '\d+'
+
+fir_bookings.resources:
+  path: '/admin/atc-bookings/resources'
+  defaults:
+    _form: '\Drupal\fir_bookings\Form\ResourcesForm'
+    _title: 'Dashboard Resources'
+  requirements:
+    _permission: 'administer atc bookings'
+
+fir_bookings.settings:
+  path: '/admin/atc-bookings/settings'
+  defaults:
+    _form: '\Drupal\fir_bookings\Form\SettingsForm'
+    _title: 'FIR ATC Bookings Settings'
+  requirements:
+    _permission: 'administer atc bookings'

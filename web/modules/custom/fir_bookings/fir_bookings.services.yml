@@ -1,0 +1,39 @@
+services:
+  logger.channel.fir_bookings:
+    parent: logger.channel_base
+    arguments: ['fir_bookings']
+
+  fir_bookings.stations:
+    class: Drupal\fir_bookings\Service\Stations
+    arguments: ['@config.factory']
+
+  fir_bookings.identity:
+    class: Drupal\fir_bookings\Service\ControllerIdentity
+    arguments: ['@entity_type.manager', '@entity_field.manager', '@config.factory']
+
+  fir_bookings.vatsim_client:
+    class: Drupal\fir_bookings\Service\VatsimClient
+    arguments: ['@http_client', '@config.factory', '@state', '@cache.default', '@datetime.time', '@logger.channel.fir_bookings']
+
+  fir_bookings.authorizations:
+    class: Drupal\fir_bookings\Service\Authorizations
+    arguments: ['@database', '@datetime.time', '@fir_bookings.identity']
+
+  fir_bookings.compliance:
+    class: Drupal\fir_bookings\Service\Compliance
+    arguments: ['@database', '@datetime.time', '@fir_bookings.vatsim_client', '@cache_tags.invalidator']
+
+  fir_bookings.manager:
+    class: Drupal\fir_bookings\Service\BookingManager
+    arguments:
+      - '@database'
+      - '@datetime.time'
+      - '@config.factory'
+      - '@state'
+      - '@lock'
+      - '@cache_tags.invalidator'
+      - '@fir_bookings.vatsim_client'
+      - '@fir_bookings.stations'
+      - '@fir_bookings.identity'
+      - '@fir_bookings.authorizations'
+      - '@logger.channel.fir_bookings'

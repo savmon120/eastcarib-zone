@@ -1,0 +1,23 @@
+styles:
+  css:
+    component:
+      css/fir-bookings.css: {}
+clock:
+  js:
+    js/clock.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - fir_bookings/styles
+booking_form:
+  js:
+    js/booking-form.js: {}
+  dependencies:
+    - fir_bookings/clock
+dashboard:
+  js:
+    js/dashboard.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - fir_bookings/styles
