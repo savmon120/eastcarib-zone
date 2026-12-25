@@ -79,7 +79,7 @@ jobs:
 
           # Stop if the staging checkout contains local changes.
           test -z "$(git status --porcelain)"
-          test "$(git branch --show-current)" = "main"
+          test "$(git branch --show-current)" = "dev"
 
           # Fetch the latest dev branch.
           git fetch origin dev
