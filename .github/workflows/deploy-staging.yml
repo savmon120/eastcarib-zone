@@ -78,17 +78,49 @@ jobs:
           cd /home/vagcruis/eastcarib.sazacmedia.uk
 
           # Stop if the staging checkout contains local changes.
-          test -z "$(git status --porcelain)"
+          status=$(git status --porcelain)
+          if [ -n "$status" ]; then
+            echo "::error::Staging checkout has local changes; inspect git status on the server."
+            exit 1
+          fi
 
-          # Ensure we're deploying from the correct branch.
-          test "$(git branch --show-current)" = "main"
+          branch=$(git branch --show-current)
+          if [ "$branch" != "main" ] && [ "$branch" != "dev" ]; then
+            echo "::error::Staging checkout must be on main or dev before deployment."
+            exit 1
+          fi
 
-          # Fetch the latest approved main branch.
-          git fetch origin main
+          # Fetch the staging branch, including its remote-tracking ref.
+          git fetch origin dev:refs/remotes/origin/dev
+
+          # Move the existing main checkout to dev without discarding commits.
+          if [ "$branch" = "main" ]; then
+            if ! git merge-base --is-ancestor HEAD origin/dev; then
+              echo "::error::Staging main contains commits not present on origin/dev."
+              exit 1
+            fi
+            if git show-ref --verify --quiet refs/heads/dev; then
+              if ! git merge-base --is-ancestor HEAD dev; then
+                echo "::error::Local dev does not contain the current staging commit."
+                exit 1
+              fi
+              if ! git merge-base --is-ancestor dev origin/dev; then
+                echo "::error::Local dev contains commits not present on origin/dev."
+                exit 1
+              fi
+              git switch dev
+            else
+              git switch --track -c dev origin/dev
+            fi
+          fi
 
           # Only allow fast-forward updates.
           # Never force-reset the staging checkout.
-          git merge --ff-only origin/main
+          if ! git merge-base --is-ancestor HEAD origin/dev; then
+            echo "::error::Staging dev contains commits not present on origin/dev."
+            exit 1
+          fi
+          git merge --ff-only origin/dev
 
           echo "Staging code updated to:"
           git rev-parse --short HEAD
