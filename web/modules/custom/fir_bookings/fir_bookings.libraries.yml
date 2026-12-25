@@ -13,6 +13,8 @@ booking_form:
   js:
     js/booking-form.js: {}
   dependencies:
+    - core/drupal
+    - core/once
     - fir_bookings/clock
 dashboard:
   js:

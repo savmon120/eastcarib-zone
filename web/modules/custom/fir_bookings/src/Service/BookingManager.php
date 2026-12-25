@@ -127,6 +127,13 @@ final class BookingManager {
   }
 
   /**
+   * Returns the earliest permitted booking start time.
+   */
+  public function minimumStartTime(): int {
+    return $this->time->getCurrentTime() + self::MIN_NOTICE;
+  }
+
+  /**
    * Whether an account may edit or cancel a booking.
    */
   public function canManage(object $booking, AccountInterface $account): bool {
@@ -295,7 +302,7 @@ final class BookingManager {
    * Checks notice and length.
    */
   private function validateTimes(int $start, int $end): void {
-    if ($start < $this->time->getCurrentTime() + self::MIN_NOTICE) {
+    if ($start < $this->minimumStartTime()) {
       throw new BookingException('Start time must be at least 2 hours from now.');
     }
     if ($end < $start + self::MIN_LENGTH) {

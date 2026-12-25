@@ -105,7 +105,7 @@ final class AdminPages extends ControllerBase {
         '#empty' => $this->t('No bookings found.'),
       ],
       'pager' => ['#type' => 'pager'],
-      '#attached' => ['library' => ['fir_bookings/styles', 'core/drupal.dialog.ajax']],
+      '#attached' => ['library' => ['fir_bookings/styles', 'fir_bookings/booking_form', 'core/drupal.dialog.ajax']],
       '#cache' => ['max-age' => 0],
     ];
   }

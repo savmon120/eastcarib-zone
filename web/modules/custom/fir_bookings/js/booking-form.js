@@ -8,7 +8,14 @@
 
   Drupal.behaviors.firBookingsForm = {
     attach(context) {
-      once('fir-booking-form', '[data-fir-booking-form]', context).forEach((form) => {
+      // Drupal attaches behaviors to the form element itself when it is
+      // loaded into a dialog, so the context can be the form.
+      const selector = '[data-fir-booking-form]';
+      const forms =
+        context.matches && context.matches(selector)
+          ? once('fir-booking-form', context)
+          : once('fir-booking-form', selector, context);
+      forms.forEach((form) => {
         const utcOnly = 'firUtcOnly' in form.dataset;
         const field = (name) => form.querySelector(`[name="${name}"]`);
         const inputs = {
@@ -19,10 +26,21 @@
         const mode = () => (utcOnly ? 'utc' : Drupal.firBookings.mode);
         const parts = (date) => Drupal.firBookings.parts(date, mode());
 
-        // Every time offered by the server, kept so options can be restored.
+        // Every legal time, kept so options hidden on first render can return.
         const allOptions = {};
         Object.keys(inputs).forEach((key) => {
-          allOptions[key] = Array.from(inputs[key].time.options).map((option) => option.cloneNode(true));
+          const { time } = inputs[key];
+          const empty = Array.from(time.options).filter((option) => option.value === '');
+          const values = JSON.parse(time.dataset.firAllTimes || '[]');
+          allOptions[key] = [
+            ...empty,
+            ...values.map((value) => {
+              const option = document.createElement('option');
+              option.value = value;
+              option.textContent = value;
+              return option;
+            }),
+          ];
         });
 
         // Reads a date and time pair in the given mode.
@@ -61,10 +79,10 @@
           limit('start', earliestStart);
 
           const start = read('start');
-          const earliestEnd = start ? new Date(start.getTime() + MIN_LENGTH) : null;
-          const minEndDate = earliestEnd ? parts(earliestEnd).ymd : inputs.start.date.min;
+          const earliestEnd = new Date((start || earliestStart).getTime() + MIN_LENGTH);
+          const minEndDate = parts(earliestEnd).ymd;
           inputs.end.date.min = minEndDate;
-          if (earliestEnd && inputs.end.date.value < minEndDate) {
+          if ((start || inputs.end.date.value) && inputs.end.date.value < minEndDate) {
             inputs.end.date.value = minEndDate;
           }
           limit('end', earliestEnd);

@@ -76,7 +76,7 @@ final class BookingPages extends ControllerBase {
         '#book_url' => Url::fromRoute('fir_bookings.book'),
         '#dashboard_url' => Url::fromRoute('fir_bookings.my_bookings'),
       ],
-      '#attached' => ['library' => ['fir_bookings/clock', 'core/drupal.dialog.ajax']],
+      '#attached' => ['library' => ['fir_bookings/clock', 'fir_bookings/booking_form', 'core/drupal.dialog.ajax']],
       '#cache' => ['max-age' => 0],
     ];
   }
@@ -118,7 +118,7 @@ final class BookingPages extends ControllerBase {
       '#resources' => $config->get('resources_enabled') ? $this->resources($config->get('resources') ?? []) : [],
       '#fir_names' => implode(' / ', $this->stations->subdivisions()),
       '#book_url' => Url::fromRoute('fir_bookings.book'),
-      '#attached' => ['library' => ['fir_bookings/dashboard', 'core/drupal.dialog.ajax']],
+      '#attached' => ['library' => ['fir_bookings/dashboard', 'fir_bookings/booking_form', 'core/drupal.dialog.ajax']],
       '#cache' => ['max-age' => 0],
     ];
   }
