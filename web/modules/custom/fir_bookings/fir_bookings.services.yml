@@ -21,7 +21,7 @@ services:
 
   fir_bookings.compliance:
     class: Drupal\fir_bookings\Service\Compliance
-    arguments: ['@database', '@datetime.time', '@fir_bookings.vatsim_client', '@cache_tags.invalidator']
+    arguments: ['@database', '@datetime.time', '@config.factory', '@fir_bookings.vatsim_client', '@cache_tags.invalidator']
 
   fir_bookings.manager:
     class: Drupal\fir_bookings\Service\BookingManager

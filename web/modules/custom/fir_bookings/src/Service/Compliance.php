@@ -6,6 +6,7 @@ namespace Drupal\fir_bookings\Service;
 
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 
@@ -22,6 +23,7 @@ final class Compliance {
   public function __construct(
     private readonly Connection $database,
     private readonly TimeInterface $time,
+    private readonly ConfigFactoryInterface $configFactory,
     private readonly VatsimClient $client,
     private readonly CacheTagsInvalidatorInterface $cacheTagsInvalidator,
   ) {}
@@ -44,12 +46,16 @@ final class Compliance {
    * Returns a booking's status according to the live data feed.
    */
   public function liveStatus(object $booking): string {
+    $cid = $this->controllerCid($booking);
+    if ($cid === '') {
+      return 'unknown';
+    }
     $online = $this->client->getOnlineControllers();
     if ($online === NULL) {
       return 'unknown';
     }
     foreach ($online as $controller) {
-      if ($controller['cid'] === (string) $booking->cid && $controller['callsign'] === $booking->callsign) {
+      if ($controller['cid'] === $cid && $controller['callsign'] === $booking->callsign) {
         return match (TRUE) {
           $controller['logon'] < $booking->start_time - self::GRACE => 'early',
           $controller['logon'] > $booking->start_time + self::GRACE => 'late',
@@ -57,7 +63,7 @@ final class Compliance {
         };
       }
     }
-    return $this->time->getCurrentTime() >= $booking->start_time ? 'no_show' : 'not_logged_in';
+    return $this->time->getCurrentTime() >= $booking->start_time + self::GRACE ? 'no_show' : 'not_logged_in';
   }
 
   /**
@@ -75,7 +81,7 @@ final class Compliance {
         $statuses[$booking->id] = 'unknown';
       }
       else {
-        $statuses[$booking->id] = $booking->cid === '' ? 'unknown' : $this->liveStatus($booking);
+        $statuses[$booking->id] = $this->controllerCid($booking) === '' ? 'unknown' : $this->liveStatus($booking);
       }
     }
     if ($ended) {
@@ -98,7 +104,7 @@ final class Compliance {
   public function record(object $booking, string $status): void {
     $this->database->insert('fir_bookings_compliance')->fields([
       'booking_id' => $booking->id,
-      'cid' => $booking->cid,
+      'cid' => $this->controllerCid($booking),
       'callsign' => $booking->callsign,
       'status' => $status,
       'checked_at' => $this->time->getCurrentTime(),
@@ -107,16 +113,17 @@ final class Compliance {
   }
 
   /**
-   * Checks bookings starting within 30 minutes either side of now.
+   * Checks upcoming and active bookings, including delayed cron runs.
    */
   public function checkCurrentBookings(): void {
     $now = $this->time->getCurrentTime();
     $bookings = $this->database->select('fir_bookings_booking', 'b')
       ->fields('b')
-      ->condition('start_time', [$now - 1800, $now + 1800], 'BETWEEN')
-      ->condition('cid', '', '<>')
+      ->condition('start_time', $now + 1800, '<=')
+      ->condition('end_time', $now, '>=')
       ->execute()
       ->fetchAllAssoc('id');
+    $bookings = array_filter($bookings, fn(object $booking): bool => $this->controllerCid($booking) !== '');
     if (!$bookings) {
       return;
     }
@@ -127,9 +134,29 @@ final class Compliance {
       ->condition('checked_at', $now - 840, '>')
       ->execute()
       ->fetchCol();
+    $attendance = $this->database->select('fir_bookings_compliance', 'c')
+      ->fields('c', ['booking_id', 'status', 'checked_at'])
+      ->condition('booking_id', array_keys($bookings), 'IN')
+      ->condition('status', ['early', 'on_time', 'late', 'no_show'], 'IN')
+      ->execute();
+    $observed_attendance = $no_show_recorded = [];
+    foreach ($attendance as $record) {
+      $booking = $bookings[$record->booking_id];
+      if ($record->checked_at >= $booking->start_time - self::GRACE) {
+        if ($record->status === 'no_show') {
+          $no_show_recorded[$record->booking_id] = TRUE;
+        }
+        else {
+          $observed_attendance[$record->booking_id] = TRUE;
+        }
+      }
+    }
     foreach (array_diff_key($bookings, array_flip($recent)) as $booking) {
       $status = $this->liveStatus($booking);
-      if ($now >= $booking->start_time || in_array($status, ['early', 'on_time'], TRUE)) {
+      if (in_array($status, ['early', 'on_time', 'late', 'no_show'], TRUE)) {
+        if ($status === 'no_show' && (isset($observed_attendance[$booking->id]) || isset($no_show_recorded[$booking->id]))) {
+          continue;
+        }
         $this->record($booking, $status);
       }
     }
@@ -160,6 +187,18 @@ final class Compliance {
     $stats['total'] = count($history);
     $stats['rate'] = $history ? (int) round($stats['on_time'] / count($history) * 100) : 0;
     return $stats;
+  }
+
+  /**
+   * Returns the controller CID, excluding bookings owned by the service account.
+   */
+  private function controllerCid(object $booking): string {
+    if ((string) ($booking->cid ?? '') !== '') {
+      return (string) $booking->cid;
+    }
+    $api_cid = (string) ($booking->api_cid ?? '');
+    $service_cid = (string) $this->configFactory->get('fir_bookings.settings')->get('service_cid');
+    return $api_cid === $service_cid ? '' : $api_cid;
   }
 
 }
