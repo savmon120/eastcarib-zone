@@ -16,7 +16,7 @@ name: Deploy Staging
 on:
   push:
     branches:
-      - main
+      - dev
   workflow_dispatch:
 
 permissions:
