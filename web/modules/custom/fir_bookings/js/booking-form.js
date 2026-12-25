@@ -2,9 +2,9 @@
  * @file
  * Hides unavailable times and converts local times to UTC on submission.
  */
-((Drupal, once) => {
-  const MIN_NOTICE = 2 * 3600 * 1000;
-  const MIN_LENGTH = 3600 * 1000;
+((Drupal, once, drupalSettings) => {
+  // Seconds, set by the server from the booking rules.
+  const rule = (name, fallback) => (drupalSettings.firBookings?.[name] ?? fallback) * 1000;
 
   Drupal.behaviors.firBookingsForm = {
     attach(context) {
@@ -74,12 +74,12 @@
         };
 
         const refresh = () => {
-          const earliestStart = new Date(Date.now() + MIN_NOTICE);
+          const earliestStart = new Date(Date.now() + rule('minNotice', 7200));
           inputs.start.date.min = parts(earliestStart).ymd;
           limit('start', earliestStart);
 
           const start = read('start');
-          const earliestEnd = new Date((start || earliestStart).getTime() + MIN_LENGTH);
+          const earliestEnd = new Date((start || earliestStart).getTime() + rule('minLength', 3600));
           const minEndDate = parts(earliestEnd).ymd;
           inputs.end.date.min = minEndDate;
           if ((start || inputs.end.date.value) && inputs.end.date.value < minEndDate) {
@@ -144,4 +144,4 @@
       });
     },
   };
-})(Drupal, once);
+})(Drupal, once, drupalSettings);

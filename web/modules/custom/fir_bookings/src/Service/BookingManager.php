@@ -23,14 +23,21 @@ use Psr\Log\LoggerInterface;
 final class BookingManager {
 
   /**
-   * Minimum notice before a booking starts, in seconds.
+   * Default minimum notice before a booking starts, in minutes.
    */
-  public const MIN_NOTICE = 7200;
+  public const DEFAULT_NOTICE = 120;
 
   /**
-   * Minimum booking length, in seconds.
+   * Shortest notice that can be configured, in minutes.
+   *
+   * Compliance checks assume a booking exists before it starts.
    */
-  public const MIN_LENGTH = 3600;
+  public const NOTICE_FLOOR = 15;
+
+  /**
+   * Default minimum booking length, in minutes.
+   */
+  public const DEFAULT_LENGTH = 60;
 
   /**
    * Seconds between synchronisations with VATSIM.
@@ -130,7 +137,44 @@ final class BookingManager {
    * Returns the earliest permitted booking start time.
    */
   public function minimumStartTime(): int {
-    return $this->time->getCurrentTime() + self::MIN_NOTICE;
+    return $this->time->getCurrentTime() + $this->minNotice();
+  }
+
+  /**
+   * Returns the minimum notice before a booking starts, in seconds.
+   */
+  public function minNotice(): int {
+    return max(self::NOTICE_FLOOR, $this->wholeNumber('min_notice', self::DEFAULT_NOTICE)) * 60;
+  }
+
+  /**
+   * Returns the minimum booking length, in seconds.
+   */
+  public function minLength(): int {
+    return max(1, $this->wholeNumber('min_length', self::DEFAULT_LENGTH)) * 60;
+  }
+
+  /**
+   * Returns how far ahead a booking may start, in seconds. 0 means no limit.
+   */
+  public function maxAdvance(): int {
+    return max(0, $this->wholeNumber('max_advance_days', 0)) * 86400;
+  }
+
+  /**
+   * Describes a number of seconds, for example "2 hours" or "90 minutes".
+   */
+  public static function describeDuration(int $seconds): string {
+    if ($seconds % 86400 === 0) {
+      $days = intdiv($seconds, 86400);
+      return $days . ($days === 1 ? ' day' : ' days');
+    }
+    if ($seconds % 3600 === 0) {
+      $hours = intdiv($seconds, 3600);
+      return $hours . ($hours === 1 ? ' hour' : ' hours');
+    }
+    $minutes = intdiv($seconds, 60);
+    return $minutes . ($minutes === 1 ? ' minute' : ' minutes');
   }
 
   /**
@@ -200,8 +244,8 @@ final class BookingManager {
     $this->validateTimes($start, $end);
     // Staff may move any booking, for events for example.
     if (!$account->hasPermission('administer atc bookings')) {
-      if ($booking->start_time < $this->time->getCurrentTime() + self::MIN_NOTICE) {
-        throw new BookingException('Bookings can only be changed until 2 hours before they start.');
+      if ($booking->start_time < $this->minimumStartTime()) {
+        throw new BookingException(sprintf('Bookings can only be changed until %s before they start.', self::describeDuration($this->minNotice())));
       }
       $this->validateEligibility($this->ownerCid($booking), $booking->callsign, $booking->subdivision);
     }
@@ -303,10 +347,13 @@ final class BookingManager {
    */
   private function validateTimes(int $start, int $end): void {
     if ($start < $this->minimumStartTime()) {
-      throw new BookingException('Start time must be at least 2 hours from now.');
+      throw new BookingException(sprintf('Start time must be at least %s from now.', self::describeDuration($this->minNotice())));
     }
-    if ($end < $start + self::MIN_LENGTH) {
-      throw new BookingException('End time must be at least 1 hour after start time.');
+    if ($this->maxAdvance() && $start > $this->time->getCurrentTime() + $this->maxAdvance()) {
+      throw new BookingException(sprintf('Bookings can only start up to %s from now.', self::describeDuration($this->maxAdvance())));
+    }
+    if ($end < $start + $this->minLength()) {
+      throw new BookingException(sprintf('End time must be at least %s after start time.', self::describeDuration($this->minLength())));
     }
   }
 
@@ -378,6 +425,14 @@ final class BookingManager {
    */
   private function setting(string $name): string {
     return (string) $this->configFactory->get('fir_bookings.settings')->get($name);
+  }
+
+  /**
+   * Returns a whole-number setting, or the default if it is not saved yet.
+   */
+  private function wholeNumber(string $name, int $default): int {
+    $value = $this->configFactory->get('fir_bookings.settings')->get($name);
+    return $value === NULL || $value === '' ? $default : (int) $value;
   }
 
 }

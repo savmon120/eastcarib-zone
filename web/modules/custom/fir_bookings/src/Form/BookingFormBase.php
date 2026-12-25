@@ -69,17 +69,21 @@ abstract class BookingFormBase extends FormBase implements TrustedCallbackInterf
     $minimum_start = $this->manager->minimumStartTime();
     $earliest = [
       'start' => $minimum_start,
-      'end' => max($start ?? 0, $minimum_start) + BookingManager::MIN_LENGTH,
+      'end' => max($start ?? 0, $minimum_start) + $this->manager->minLength(),
     ];
     foreach (['start' => $start, 'end' => $end] as $key => $timestamp) {
       $all_times = $this->timeOptions($timestamp);
       $minimum_date = gmdate('Y-m-d', $key === 'start' ? $minimum_start : time());
+      $attributes = ['min' => $minimum_date];
+      if ($key === 'start' && $this->manager->maxAdvance()) {
+        $attributes['max'] = gmdate('Y-m-d', time() + $this->manager->maxAdvance());
+      }
       $form[$key . '_date'] = [
         '#type' => 'date',
         '#title' => $labels[$key][0],
         '#required' => TRUE,
         '#default_value' => $timestamp ? gmdate('Y-m-d', $timestamp) : '',
-        '#attributes' => ['min' => $minimum_date],
+        '#attributes' => $attributes,
       ];
       $form[$key . '_time'] = [
         '#type' => 'select',
@@ -99,10 +103,22 @@ abstract class BookingFormBase extends FormBase implements TrustedCallbackInterf
         $form[$key . '_time']['#fir_earliest'] = $earliest[$key];
       }
     }
-    $form['start_date']['#description'] = $this->t('Must be at least 2 hours from now.');
+    $notice = BookingManager::describeDuration($this->manager->minNotice());
+    $description = $this->t('Must be at least @notice from now.', ['@notice' => $notice]);
+    if ($this->manager->maxAdvance()) {
+      $description = $this->t('Must be between @notice and @max from now.', [
+        '@notice' => $notice,
+        '@max' => BookingManager::describeDuration($this->manager->maxAdvance()),
+      ]);
+    }
+    $form['start_date']['#description'] = $description;
     $form['#attributes']['data-fir-booking-form'] = '';
     $form['#attributes']['class'][] = 'fir-booking-form';
     $form['#attached']['library'][] = 'fir_bookings/booking_form';
+    $form['#attached']['drupalSettings']['firBookings'] = [
+      'minNotice' => $this->manager->minNotice(),
+      'minLength' => $this->manager->minLength(),
+    ];
   }
 
   /**
@@ -118,7 +134,9 @@ abstract class BookingFormBase extends FormBase implements TrustedCallbackInterf
       }
       $form_state->set($key, $date->getTimestamp());
       if ($key === 'start' && $date->getTimestamp() < $this->manager->minimumStartTime()) {
-        $form_state->setErrorByName('start_time', $this->t('Start time must be at least 2 hours from now.'));
+        $form_state->setErrorByName('start_time', $this->t('Start time must be at least @notice from now.', [
+          '@notice' => BookingManager::describeDuration($this->manager->minNotice()),
+        ]));
       }
     }
   }

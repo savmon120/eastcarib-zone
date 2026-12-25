@@ -6,6 +6,8 @@ namespace Drupal\Tests\fir_bookings\Unit;
 
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Access\CsrfTokenGenerator;
+use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\DependencyInjection\ClassResolverInterface;
 use Drupal\Core\Form\FormErrorHandlerInterface;
 use Drupal\Core\Form\FormState;
@@ -31,6 +33,11 @@ final class BookingTimeFieldsTest extends TestCase {
 
   private int $now = self::NOW;
 
+  /**
+   * Saved fir_bookings.settings values.
+   */
+  private array $settings = [];
+
   private BookingTimeFieldsHarness $formObject;
 
   private FormValidator $validator;
@@ -39,8 +46,13 @@ final class BookingTimeFieldsTest extends TestCase {
     parent::setUp();
     $clock = $this->createMock(TimeInterface::class);
     $clock->method('getCurrentTime')->willReturnCallback(fn(): int => $this->now);
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnCallback(fn(string $name): mixed => $this->settings[$name] ?? NULL);
+    $config_factory = $this->createMock(ConfigFactoryInterface::class);
+    $config_factory->method('get')->willReturn($config);
     $manager = (new \ReflectionClass(BookingManager::class))->newInstanceWithoutConstructor();
     (new \ReflectionProperty(BookingManager::class, 'time'))->setValue($manager, $clock);
+    (new \ReflectionProperty(BookingManager::class, 'configFactory'))->setValue($manager, $config_factory);
     $stations = (new \ReflectionClass(Stations::class))->newInstanceWithoutConstructor();
     $translation = $this->createMock(TranslationInterface::class);
     $this->formObject = new BookingTimeFieldsHarness($manager, $stations);
@@ -100,6 +112,48 @@ final class BookingTimeFieldsTest extends TestCase {
   public function testExistingOffStepTimeRemainsAvailable(): void {
     $state = $this->validate('2025-01-02', '14:07', '15:15', '2025-01-01 14:07 UTC');
     self::assertSame([], $state->getErrors());
+  }
+
+  /**
+   * The notice period is read from the settings, with a safe lower limit.
+   */
+  public function testNoticeFollowsSettings(): void {
+    $manager = $this->formObject->manager();
+    self::assertSame(7200, $manager->minNotice());
+    self::assertSame(3600, $manager->minLength());
+    self::assertSame(0, $manager->maxAdvance());
+
+    $this->settings = ['min_notice' => 30, 'min_length' => 90, 'max_advance_days' => 14];
+    self::assertSame(1800, $manager->minNotice());
+    self::assertSame(5400, $manager->minLength());
+    self::assertSame(14 * 86400, $manager->maxAdvance());
+    self::assertSame(self::NOW + 1800, $manager->minimumStartTime());
+
+    $this->settings = ['min_notice' => 0];
+    self::assertSame(900, $manager->minNotice());
+  }
+
+  /**
+   * A shorter notice setting lets earlier starts through validation.
+   */
+  public function testShorterNoticeAcceptsEarlierStart(): void {
+    $this->settings = ['min_notice' => 30];
+    // Now is 10:00, so 10:30 is exactly the boundary.
+    $state = $this->validate('2025-01-01', '10:30', '12:00');
+    self::assertSame([], $state->getErrors());
+    $state = $this->validate('2025-01-01', '10:15', '12:00');
+    self::assertArrayHasKey('start_time', $state->getErrors());
+    $state->clearErrors();
+  }
+
+  /**
+   * Durations read naturally in messages.
+   */
+  public function testDescribeDuration(): void {
+    self::assertSame('2 hours', BookingManager::describeDuration(7200));
+    self::assertSame('1 hour', BookingManager::describeDuration(3600));
+    self::assertSame('90 minutes', BookingManager::describeDuration(5400));
+    self::assertSame('1 day', BookingManager::describeDuration(86400));
   }
 
   /**
@@ -165,6 +219,10 @@ final class BookingTimeFieldsHarness extends BookingFormBase {
     $form = [];
     $this->addTimeFields($form, $start, $end);
     return $form;
+  }
+
+  public function manager(): BookingManager {
+    return $this->manager;
   }
 
 }

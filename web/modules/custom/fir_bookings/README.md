@@ -47,7 +47,7 @@ Division, subdivision and rating are looked up at VATSIM for every booking.
 ## Differences from the plugin
 
 - Editing works: the plugin counted a booking as overlapping itself.
-- Controllers can edit their own bookings until 2 hours before the start.
+- Controllers can edit their own bookings until the minimum notice before the start. The notice (default 2 hours, minimum 15 minutes), the minimum booking length (default 1 hour) and an optional maximum days ahead are set under Booking rules on the settings page.
 - Several FIRs can share a site. Controllers must belong to the station's FIR.
 - An account without a CID cannot book. The plugin fell back to the user ID.
 - Solo certifications need at least one position. With none, the plugin allowed

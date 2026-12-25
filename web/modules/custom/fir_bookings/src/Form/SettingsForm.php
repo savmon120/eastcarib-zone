@@ -9,6 +9,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\State\StateInterface;
 use Drupal\fir_bookings\Exception\BookingException;
+use Drupal\fir_bookings\Service\BookingManager;
 use Drupal\fir_bookings\Service\Stations;
 use Drupal\fir_bookings\Service\VatsimClient;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -112,6 +113,36 @@ final class SettingsForm extends ConfigFormBase {
       '#description' => $this->t('One per line as CALLSIGN or CALLSIGN|SUBDIVISION, for example TTPP_TWR|PIA. Controllers must belong to the subdivision of the station they book. Minimum ratings: DEL/GND/RMP = S1, TWR = S2, APP/DEP = S3, CTR/FSS = C1.'),
     ];
 
+    $form['rules'] = ['#type' => 'details', '#title' => $this->t('Booking rules'), '#open' => TRUE];
+    $form['rules']['min_notice'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Minimum notice (minutes)'),
+      '#default_value' => $config->get('min_notice') ?? BookingManager::DEFAULT_NOTICE,
+      '#min' => BookingManager::NOTICE_FLOOR,
+      '#step' => 1,
+      '#required' => TRUE,
+      '#description' => $this->t('How long before it starts a booking must be made, and the last moment a controller can change it. At least @floor minutes, because compliance checks expect the booking to exist before it starts. 120 = 2 hours.', ['@floor' => BookingManager::NOTICE_FLOOR]),
+    ];
+    $form['rules']['min_length'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Minimum booking length (minutes)'),
+      '#default_value' => $config->get('min_length') ?? BookingManager::DEFAULT_LENGTH,
+      '#min' => 15,
+      '#step' => 1,
+      '#required' => TRUE,
+      '#description' => $this->t('60 = 1 hour.'),
+    ];
+    $form['rules']['max_advance_days'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Maximum days ahead'),
+      '#default_value' => $config->get('max_advance_days') ?? 0,
+      '#min' => 0,
+      '#max' => 730,
+      '#step' => 1,
+      '#required' => TRUE,
+      '#description' => $this->t('How far ahead a booking may start. 0 means no limit.'),
+    ];
+
     $form['advanced'] = ['#type' => 'details', '#title' => $this->t('Advanced')];
     $fields = [
       'cid_field' => [$this->t('User CID field'), $this->t('Machine name of the user field holding the VATSIM CID. If it is missing or empty, a numeric username is used. Only user administrators can edit this field.')],
@@ -179,6 +210,9 @@ final class SettingsForm extends ConfigFormBase {
       ->set('stations', $form_state->get('stations'));
     foreach (['service_cid', 'cid_field', 'first_name_field', 'last_name_field', 'api_base', 'member_api_base', 'data_feed_url'] as $name) {
       $config->set($name, trim((string) $form_state->getValue($name)));
+    }
+    foreach (['min_notice', 'min_length', 'max_advance_days'] as $name) {
+      $config->set($name, (int) $form_state->getValue($name));
     }
     $config->save();
     if (($key = trim((string) $form_state->getValue('api_key'))) !== '') {
