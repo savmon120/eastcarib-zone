@@ -1,0 +1,5 @@
+fir_bookings.whitelist_add:
+  title: 'Add authorization'
+  route_name: fir_bookings.whitelist_add
+  appears_on:
+    - fir_bookings.whitelist

@@ -1,0 +1,145 @@
+<?php
+
+/**
+ * @file
+ * Install, schema and uninstall functions for FIR Bookings.
+ */
+
+declare(strict_types=1);
+
+use Drupal\user\Entity\Role;
+
+/**
+ * Implements hook_schema().
+ *
+ * All times are UTC Unix timestamps.
+ */
+function fir_bookings_schema(): array {
+  $string = fn(string $description, int $length = 20, bool $required = TRUE): array => [
+    'description' => $description,
+    'type' => 'varchar',
+    'length' => $length,
+    'not null' => $required,
+  ] + ($required ? ['default' => ''] : []);
+  $int = fn(string $description, bool $required = TRUE): array => [
+    'description' => $description,
+    'type' => 'int',
+    'unsigned' => TRUE,
+    'not null' => $required,
+  ] + ($required ? ['default' => 0] : []);
+  $id = ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE];
+
+  return [
+    'fir_bookings_booking' => [
+      'description' => 'Local cache of VATSIM ATC bookings.',
+      'fields' => [
+        'id' => $id,
+        'cid' => $string('CID of the real controller; empty if booked outside this site.'),
+        'api_cid' => $string('CID the booking is registered under at VATSIM.'),
+        'callsign' => $string('Station callsign.'),
+        'type' => $string('VATSIM booking type.'),
+        'start_time' => $int('Start of the booking.'),
+        'end_time' => $int('End of the booking.'),
+        'division' => $string('VATSIM division.', 50),
+        'subdivision' => $string('VATSIM subdivision.', 50),
+        'external_id' => $int('Booking ID at VATSIM.', FALSE),
+        'controller_name' => $string('Controller name.', 255, FALSE),
+      ],
+      'primary key' => ['id'],
+      'unique keys' => ['external_id' => ['external_id']],
+      'indexes' => [
+        'callsign_times' => ['callsign', 'start_time', 'end_time'],
+        'cid_end' => ['cid', 'end_time'],
+        'end_time' => ['end_time'],
+      ],
+    ],
+    'fir_bookings_compliance' => [
+      'description' => 'Login compliance history.',
+      'fields' => [
+        'id' => $id,
+        'booking_id' => $int('Booking ID. Kept after a booking is cancelled.'),
+        'cid' => $string('Controller CID.'),
+        'callsign' => $string('Station callsign.'),
+        'status' => $string('on_time, early, late, not_logged_in, no_show or unknown.'),
+        'checked_at' => $int('When the check ran.'),
+      ],
+      'primary key' => ['id'],
+      'indexes' => [
+        'booking_checked' => ['booking_id', 'checked_at'],
+        'cid_checked' => ['cid', 'checked_at'],
+      ],
+    ],
+    'fir_bookings_authorization' => [
+      'description' => 'Visitor and solo certification whitelist.',
+      'fields' => [
+        'id' => $id,
+        'cid' => $string('Controller CID.'),
+        'type' => $string('visitor or solo.'),
+        'notes' => ['type' => 'text', 'not null' => FALSE],
+        'added_by' => $int('User ID of the staff member.'),
+        'created' => $int('When the authorization was added.'),
+        'expires' => $int('Expiry time; NULL for permanent.', FALSE),
+        'controller_name' => $string('Controller name.', 255, FALSE),
+      ],
+      'primary key' => ['id'],
+      'unique keys' => ['cid' => ['cid']],
+    ],
+    'fir_bookings_position' => [
+      'description' => 'Positions covered by an authorization. No rows means all positions.',
+      'fields' => [
+        'authorization_id' => $int('Authorization ID.'),
+        'callsign' => $string('Station callsign.'),
+      ],
+      'primary key' => ['authorization_id', 'callsign'],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_install().
+ */
+function fir_bookings_install(bool $is_syncing): void {
+  // The booking pages are intended for both controller roles.
+  if (!$is_syncing) {
+    foreach (['controller', 'visiting_controller'] as $role_id) {
+      if ($role = Role::load($role_id)) {
+        $role->grantPermission('book atc stations')->save();
+      }
+    }
+  }
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function fir_bookings_uninstall(): void {
+  \Drupal::state()->deleteMultiple(['fir_bookings.api_key', 'fir_bookings.last_sync']);
+}
+
+/**
+ * Implements hook_requirements().
+ */
+function fir_bookings_requirements(string $phase): array {
+  if ($phase !== 'runtime') {
+    return [];
+  }
+  $requirements = [];
+  if (!\Drupal::service('fir_bookings.vatsim_client')->hasApiKey()) {
+    $requirements['fir_bookings_api_key'] = [
+      'title' => t('FIR Bookings'),
+      'value' => t('No VATSIM API key'),
+      'description' => t('Bookings cannot be created until an API key is configured.'),
+      'severity' => 1,
+    ];
+  }
+  $last_cron = (int) \Drupal::state()->get('system.cron_last', 0);
+  if (\Drupal::time()->getRequestTime() - $last_cron > 1800) {
+    $requirements['fir_bookings_cron'] = [
+      'title' => t('FIR Bookings compliance checks'),
+      'value' => t('Cron is running too rarely'),
+      'description' => t('Login compliance is only recorded within 30 minutes of a booking starting. Run cron every 15 minutes or some bookings will never be checked.'),
+      'severity' => 1,
+    ];
+  }
+  return $requirements;
+}

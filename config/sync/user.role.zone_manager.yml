@@ -24,6 +24,7 @@ dependencies:
     - block_content
     - file
     - filter
+    - fir_bookings
     - media
     - navigation
     - node
@@ -47,6 +48,7 @@ permissions:
   - 'access site in maintenance mode'
   - 'access site reports'
   - 'access webform overview'
+  - 'administer atc bookings'
   - 'administer webform'
   - 'bypass paragraphs type content access'
   - 'clone own wiki_article content'
@@ -152,6 +154,7 @@ permissions:
   - 'view any image media revisions'
   - 'view any remote_video media revisions'
   - 'view any video media revisions'
+  - 'view atc booking compliance'
   - 'view controller revisions'
   - 'view download_item revisions'
   - 'view event revisions'

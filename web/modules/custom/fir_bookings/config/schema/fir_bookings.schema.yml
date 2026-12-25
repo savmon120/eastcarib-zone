@@ -1,0 +1,45 @@
+fir_bookings.settings:
+  type: config_object
+  label: 'FIR Bookings settings'
+  mapping:
+    division: { type: string, label: 'VATSIM division' }
+    subdivisions:
+      type: sequence
+      label: 'FIR subdivisions'
+      sequence:
+        type: mapping
+        mapping:
+          code: { type: string, label: 'Code' }
+          name: { type: label, label: 'Name' }
+    stations:
+      type: sequence
+      label: 'Bookable stations'
+      sequence:
+        type: mapping
+        mapping:
+          callsign: { type: string, label: 'Callsign' }
+          subdivision: { type: string, label: 'Subdivision code' }
+    api_base: { type: string, label: 'ATC Bookings API base URL' }
+    member_api_base: { type: string, label: 'Member API base URL' }
+    data_feed_url: { type: string, label: 'Live data feed URL' }
+    service_cid: { type: string, label: 'Service account CID' }
+    cid_field: { type: string, label: 'User CID field' }
+    first_name_field: { type: string, label: 'User first name field' }
+    last_name_field: { type: string, label: 'User last name field' }
+    min_notice: { type: integer, label: 'Minimum notice in minutes' }
+    min_length: { type: integer, label: 'Minimum booking length in minutes' }
+    max_advance_days: { type: integer, label: 'Maximum days ahead, 0 for no limit' }
+    resources_enabled: { type: boolean, label: 'Show dashboard resources' }
+    resources:
+      type: sequence
+      label: 'Dashboard resources'
+      sequence:
+        type: mapping
+        mapping:
+          title: { type: label, label: 'Title' }
+          description: { type: label, label: 'Description' }
+          icon: { type: string, label: 'Icon' }
+          url: { type: string, label: 'URL' }
+block.settings.fir_bookings_controller:
+  type: block_settings
+  label: 'My ATC Bookings block'

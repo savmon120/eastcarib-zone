@@ -1,0 +1,10 @@
+book atc stations:
+  title: 'Book ATC stations'
+  description: 'Create, edit and cancel own ATC bookings and view the personal dashboard.'
+view atc booking compliance:
+  title: 'View ATC booking compliance history'
+  description: 'View booking schedules and compliance history for controllers.'
+administer atc bookings:
+  title: 'Administer ATC bookings'
+  description: 'Manage all bookings, compliance records, the controller whitelist and module settings.'
+  restrict access: true

@@ -1,9 +1,12 @@
 uuid: 093d4bc1-afbb-49d4-b682-fd099ec213ea
 langcode: en-gb
 status: true
-dependencies: {  }
+dependencies:
+  module:
+    - fir_bookings
 id: controller
 label: Controller
 weight: -7
 is_admin: false
-permissions: {  }
+permissions:
+  - 'book atc stations'

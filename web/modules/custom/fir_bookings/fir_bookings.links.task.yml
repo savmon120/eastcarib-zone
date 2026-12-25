@@ -1,0 +1,19 @@
+fir_bookings.admin:
+  title: 'Bookings'
+  route_name: fir_bookings.admin
+  base_route: fir_bookings.admin
+fir_bookings.whitelist:
+  title: 'Controller Whitelist'
+  route_name: fir_bookings.whitelist
+  base_route: fir_bookings.admin
+  weight: 1
+fir_bookings.resources:
+  title: 'Dashboard Resources'
+  route_name: fir_bookings.resources
+  base_route: fir_bookings.admin
+  weight: 2
+fir_bookings.settings:
+  title: 'Settings'
+  route_name: fir_bookings.settings
+  base_route: fir_bookings.admin
+  weight: 3

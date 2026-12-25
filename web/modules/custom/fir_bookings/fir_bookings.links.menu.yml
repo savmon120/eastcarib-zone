@@ -1,0 +1,21 @@
+fir_bookings.admin:
+  title: 'ATC Bookings'
+  description: 'Manage ATC bookings, compliance and the controller whitelist.'
+  parent: system.admin
+  route_name: fir_bookings.admin
+  weight: 5
+fir_bookings.whitelist:
+  title: 'Controller Whitelist'
+  parent: fir_bookings.admin
+  route_name: fir_bookings.whitelist
+  weight: 1
+fir_bookings.resources:
+  title: 'Dashboard Resources'
+  parent: fir_bookings.admin
+  route_name: fir_bookings.resources
+  weight: 2
+fir_bookings.settings:
+  title: 'Settings'
+  parent: fir_bookings.admin
+  route_name: fir_bookings.settings
+  weight: 3
