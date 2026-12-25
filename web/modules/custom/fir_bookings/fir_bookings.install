@@ -99,9 +99,13 @@ function fir_bookings_schema(): array {
  * Implements hook_install().
  */
 function fir_bookings_install(bool $is_syncing): void {
-  // The plugin restricted booking to the "controller" role.
-  if (!$is_syncing && ($role = Role::load('controller'))) {
-    $role->grantPermission('book atc stations')->save();
+  // The booking pages are intended for both controller roles.
+  if (!$is_syncing) {
+    foreach (['controller', 'visiting_controller'] as $role_id) {
+      if ($role = Role::load($role_id)) {
+        $role->grantPermission('book atc stations')->save();
+      }
+    }
   }
 }
 

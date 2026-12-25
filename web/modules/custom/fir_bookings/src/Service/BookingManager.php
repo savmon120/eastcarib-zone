@@ -83,7 +83,15 @@ final class BookingManager {
   public function loadPastByCid(string $cid): array {
     return $this->database->select('fir_bookings_booking', 'b')
       ->fields('b')
-      ->condition('cid', $cid)
+      ->condition(
+        $this->database->condition('OR')
+          ->condition('cid', $cid)
+          ->condition(
+            $this->database->condition('AND')
+              ->condition('cid', '')
+              ->condition('api_cid', $cid),
+          ),
+      )
       ->condition('end_time', $this->time->getCurrentTime(), '<')
       ->orderBy('start_time', 'DESC')
       ->range(0, 10)

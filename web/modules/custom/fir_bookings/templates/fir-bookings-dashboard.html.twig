@@ -46,6 +46,28 @@
     </div>
   {% endif %}
 
+  <section class="compliance-history" aria-label="{{ 'Compliance history'|t }}">
+    <h2>{{ 'Compliance History'|t }}</h2>
+    {% if compliance_history %}
+      <div class="bookings-table">
+        <table>
+          <thead><tr><th>{{ 'Callsign'|t }}</th><th>{{ 'Status'|t }}</th><th>{{ 'Checked at'|t }}</th></tr></thead>
+          <tbody>
+            {% for record in compliance_history %}
+              <tr>
+                <td class="booking-callsign">{{ record.callsign }}</td>
+                <td>{{ record.status }}</td>
+                <td class="booking-time">{{ record.checked_at|date('M j, Y H:i', 'UTC') }}z</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>{{ 'No compliance history has been recorded yet.'|t }}</p>
+    {% endif %}
+  </section>
+
   <div class="dashboard-tabs" data-fir-tabs hidden>
     <button type="button" class="dashboard-tab" data-fir-tab="upcoming">{{ 'Upcoming (@count)'|t({'@count': upcoming|length}) }}</button>
     <button type="button" class="dashboard-tab" data-fir-tab="past">{{ 'Past (@count)'|t({'@count': past|length}) }}</button>

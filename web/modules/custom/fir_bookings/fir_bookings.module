@@ -29,6 +29,7 @@ function fir_bookings_theme(): array {
         'cid' => '',
         'authorization' => NULL,
         'stats' => [],
+        'compliance_history' => [],
         'upcoming' => [],
         'past' => [],
         'resources' => [],

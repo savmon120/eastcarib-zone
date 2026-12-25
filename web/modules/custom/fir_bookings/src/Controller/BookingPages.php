@@ -95,6 +95,7 @@ final class BookingPages extends ControllerBase {
     }
     $config = $this->config('fir_bookings.settings');
     $authorization = $this->authorizations->loadActive($cid);
+    $history = $this->compliance->history($cid, 100);
     return [
       '#theme' => 'fir_bookings_dashboard',
       '#name' => $this->identity->getName($user) ?? $user->getDisplayName(),
@@ -104,7 +105,12 @@ final class BookingPages extends ControllerBase {
         'expires' => $authorization->expires ? gmdate('F j, Y H:i\z', (int) $authorization->expires) : NULL,
         'positions' => array_map($this->stations->displayName(...), $authorization->positions),
       ] : NULL,
-      '#stats' => $this->compliance->stats($this->compliance->history($cid, 100)),
+      '#stats' => $this->compliance->stats($history),
+      '#compliance_history' => array_map(fn(object $record): array => [
+        'callsign' => $this->stations->displayName($record->callsign),
+        'status' => Compliance::labels()[$record->status] ?? $record->status,
+        'checked_at' => (int) $record->checked_at,
+      ], $history),
       '#upcoming' => array_map(fn(object $booking): array => $this->row($booking) + [
         'links' => $this->links($booking, 'fir_bookings.my_bookings'),
       ], $this->manager->loadUpcomingByCid($cid)),

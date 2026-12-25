@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\fir_bookings\Controller;
 
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\fir_bookings\BookingLinksTrait;
@@ -46,6 +49,22 @@ final class AdminPages extends ControllerBase {
   }
 
   /**
+   * Access check for staff who can view booking compliance history.
+   */
+  public function bookingsAccess(AccountInterface $account): AccessResultInterface {
+    return AccessResult::allowedIf(
+      $account->hasPermission('administer atc bookings') || $account->hasPermission('view atc booking compliance'),
+    )->cachePerPermissions();
+  }
+
+  /**
+   * Access check for an individual controller's compliance history.
+   */
+  public function complianceAccess(AccountInterface $account, int|string $cid): AccessResultInterface {
+    return $this->bookingsAccess($account);
+  }
+
+  /**
    * Lists every booking with its login status.
    */
   public function bookings(): array {
@@ -56,14 +75,15 @@ final class AdminPages extends ControllerBase {
     $rows = [];
     foreach ($bookings as $booking) {
       $links = $this->bookingLinks($booking, 'fir_bookings.admin');
-      if ($booking->cid !== '') {
-        if ($booking->end_time >= $now) {
+      $cid = $this->manager->ownerCid($booking);
+      if ($cid !== '') {
+        if ($booking->end_time >= $now && $this->currentUser()->hasPermission('administer atc bookings')) {
           $links['record'] = [
             'title' => $this->t('Record status'),
             'url' => Url::fromRoute('fir_bookings.record_status', ['booking_id' => $booking->id]),
           ];
         }
-        $links['compliance'] = $this->dialogLink($this->t('View compliance'), 'fir_bookings.compliance', ['cid' => $booking->cid]);
+        $links['compliance'] = $this->dialogLink($this->t('View compliance'), 'fir_bookings.compliance', ['cid' => $cid]);
       }
       $rows[] = [
         $this->stations->displayName($booking->callsign),
@@ -95,7 +115,8 @@ final class AdminPages extends ControllerBase {
    */
   public function recordStatus(int|string $booking_id): RedirectResponse {
     $booking = $this->manager->load((int) $booking_id) ?? throw new NotFoundHttpException();
-    if ($booking->cid === '' || $booking->end_time < time()) {
+    $cid = $this->manager->ownerCid($booking);
+    if ($cid === '' || $booking->end_time < time()) {
       $this->messenger()->addWarning($this->t('The status of this booking can no longer be checked.'));
     }
     else {
