@@ -79,16 +79,13 @@ jobs:
 
           # Stop if the staging checkout contains local changes.
           test -z "$(git status --porcelain)"
-
-          # Ensure we're deploying from the correct branch.
           test "$(git branch --show-current)" = "main"
 
-          # Fetch the latest approved main branch.
-          git fetch origin main
+          # Fetch the latest dev branch.
+          git fetch origin dev
 
-          # Only allow fast-forward updates.
-          # Never force-reset the staging checkout.
-          git merge --ff-only origin/main
+          # Only allow fast-forward updates; never force-reset staging.
+          git merge --ff-only origin/dev
 
           echo "Staging code updated to:"
           git rev-parse --short HEAD
