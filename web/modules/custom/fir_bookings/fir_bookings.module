@@ -48,7 +48,9 @@ function fir_bookings_theme(): array {
  */
 function fir_bookings_cron(): void {
   \Drupal::service('fir_bookings.manager')->sync();
-  \Drupal::service('fir_bookings.compliance')->checkCurrentBookings();
+  $compliance = \Drupal::service('fir_bookings.compliance');
+  $compliance->checkCurrentBookings();
+  $compliance->recordOutcomes();
 }
 
 /**

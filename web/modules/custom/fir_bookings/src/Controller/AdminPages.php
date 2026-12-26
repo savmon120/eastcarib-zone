@@ -148,19 +148,22 @@ final class AdminPages extends ControllerBase {
     return [
       'stats' => [
         '#type' => 'table',
-        '#header' => [...array_values($summary), $this->t('Total checks')],
+        '#header' => [...array_values($summary), $this->t('Total bookings')],
         '#rows' => [[...array_map(fn(string $status): int => $stats[$status], array_keys($summary)), $stats['total']]],
         '#access' => (bool) $history,
       ],
       'history' => [
         '#type' => 'table',
-        '#header' => [$this->t('Callsign'), $this->t('Status'), $this->t('Checked at')],
+        '#header' => [$this->t('Callsign'), $this->t('Booking'), $this->t('Status'), $this->t('Time online')],
         '#rows' => array_map(fn(object $record): array => [
           $this->stations->displayName($record->callsign),
+          $record->start_time === NULL
+            ? $this->t('Ended before @time', ['@time' => gmdate('d-m-Y H:i\z', (int) $record->checked_at)])
+            : gmdate('d-m-Y H:i', (int) $record->start_time) . ' - ' . gmdate('H:i\z', (int) $record->end_time),
           ['data' => $this->status($record->status)],
-          gmdate('d-m-Y H:i\z', (int) $record->checked_at),
+          Compliance::describeOnline($record),
         ], $history),
-        '#empty' => $this->t('No compliance history found for this controller. It is recorded automatically as bookings start.'),
+        '#empty' => $this->t('No compliance history found for this controller. Each booking is recorded once it has ended.'),
       ],
       '#attached' => ['library' => ['fir_bookings/styles']],
       '#cache' => ['max-age' => 0],

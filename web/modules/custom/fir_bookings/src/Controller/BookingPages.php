@@ -109,7 +109,10 @@ final class BookingPages extends ControllerBase {
       '#compliance_history' => array_map(fn(object $record): array => [
         'callsign' => $this->stations->displayName($record->callsign),
         'status' => Compliance::labels()[$record->status] ?? $record->status,
+        'start' => $record->start_time === NULL ? NULL : (int) $record->start_time,
+        'end' => $record->end_time === NULL ? NULL : (int) $record->end_time,
         'checked_at' => (int) $record->checked_at,
+        'online' => Compliance::describeOnline($record),
       ], $history),
       '#upcoming' => array_map(fn(object $booking): array => $this->row($booking) + [
         'links' => $this->links($booking, 'fir_bookings.my_bookings'),

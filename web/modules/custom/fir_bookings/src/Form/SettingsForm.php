@@ -10,6 +10,7 @@ use Drupal\Core\Site\Settings;
 use Drupal\Core\State\StateInterface;
 use Drupal\fir_bookings\Exception\BookingException;
 use Drupal\fir_bookings\Service\BookingManager;
+use Drupal\fir_bookings\Service\Compliance;
 use Drupal\fir_bookings\Service\Stations;
 use Drupal\fir_bookings\Service\VatsimClient;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -143,6 +144,19 @@ final class SettingsForm extends ConfigFormBase {
       '#description' => $this->t('How far ahead a booking may start. 0 means no limit.'),
     ];
 
+    $form['compliance'] = ['#type' => 'details', '#title' => $this->t('Compliance'), '#open' => TRUE];
+    $form['compliance']['min_online_percent'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Minimum time online (% of the booking)'),
+      '#default_value' => $config->get('min_online_percent') ?? Compliance::DEFAULT_MIN_ONLINE,
+      '#min' => 0,
+      '#max' => 100,
+      '#step' => 1,
+      '#required' => TRUE,
+      '#field_suffix' => '%',
+      '#description' => $this->t('A controller online for less than this share of their booking is recorded as a no-show. Otherwise the booking counts as early, on time or late, depending on when they logged in. The outcome is decided once the booking has ended. Changing this does not change bookings that were already decided.'),
+    ];
+
     $form['advanced'] = ['#type' => 'details', '#title' => $this->t('Advanced')];
     $fields = [
       'cid_field' => [$this->t('User CID field'), $this->t('Machine name of the user field holding the VATSIM CID. If it is missing or empty, a numeric username is used. Only user administrators can edit this field.')],
@@ -211,7 +225,7 @@ final class SettingsForm extends ConfigFormBase {
     foreach (['service_cid', 'cid_field', 'first_name_field', 'last_name_field', 'api_base', 'member_api_base', 'data_feed_url'] as $name) {
       $config->set($name, trim((string) $form_state->getValue($name)));
     }
-    foreach (['min_notice', 'min_length', 'max_advance_days'] as $name) {
+    foreach (['min_notice', 'min_length', 'max_advance_days', 'min_online_percent'] as $name) {
       $config->set($name, (int) $form_state->getValue($name));
     }
     $config->save();

@@ -6,7 +6,9 @@
  * Available variables:
  * - name, cid: The controller.
  * - authorization: NULL, or type, expires and positions.
- * - stats: Compliance counts by status, plus total and rate.
+ * - stats: Booking outcome counts by status, plus total and rate.
+ * - compliance_history: Booking outcomes with callsign, status, start and end
+ *   (NULL if the booking no longer exists), checked_at and online.
  * - upcoming, past: Bookings with callsign, start, end, hours and links.
  * - resources: Links with url, title, description and icon.
  * - fir_names: Names of the configured FIRs.
@@ -51,13 +53,20 @@
     {% if compliance_history %}
       <div class="bookings-table">
         <table>
-          <thead><tr><th>{{ 'Callsign'|t }}</th><th>{{ 'Status'|t }}</th><th>{{ 'Checked at'|t }}</th></tr></thead>
+          <thead><tr><th>{{ 'Callsign'|t }}</th><th>{{ 'Booking'|t }}</th><th>{{ 'Status'|t }}</th><th>{{ 'Time online'|t }}</th></tr></thead>
           <tbody>
             {% for record in compliance_history %}
               <tr>
                 <td class="booking-callsign">{{ record.callsign }}</td>
+                <td class="booking-time">
+                  {% if record.start is not null %}
+                    {{ record.start|date('M j, Y', 'UTC') }}<br>{{ record.start|date('H:i', 'UTC') }}z - {{ record.end|date('H:i', 'UTC') }}z
+                  {% else %}
+                    {{ 'Ended before @time'|t({'@time': record.checked_at|date('M j, Y H:i', 'UTC') ~ 'z'}) }}
+                  {% endif %}
+                </td>
                 <td>{{ record.status }}</td>
-                <td class="booking-time">{{ record.checked_at|date('M j, Y H:i', 'UTC') }}z</td>
+                <td class="booking-time">{{ record.online }}</td>
               </tr>
             {% endfor %}
           </tbody>

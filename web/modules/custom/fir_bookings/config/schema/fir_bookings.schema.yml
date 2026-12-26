@@ -29,6 +29,7 @@ fir_bookings.settings:
     min_notice: { type: integer, label: 'Minimum notice in minutes' }
     min_length: { type: integer, label: 'Minimum booking length in minutes' }
     max_advance_days: { type: integer, label: 'Maximum days ahead, 0 for no limit' }
+    min_online_percent: { type: integer, label: 'Share of a booking a controller must be online for, in percent' }
     resources_enabled: { type: boolean, label: 'Show dashboard resources' }
     resources:
       type: sequence

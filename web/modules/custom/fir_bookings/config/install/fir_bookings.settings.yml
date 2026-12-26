@@ -24,6 +24,7 @@ last_name_field: field_vatsim_last_name
 min_notice: 120
 min_length: 60
 max_advance_days: 0
+min_online_percent: 50
 resources_enabled: true
 resources:
   sops: { title: 'Standard Operating Procedures', description: 'Official SOPs for all positions in the FIR', icon: '📄', url: '' }
