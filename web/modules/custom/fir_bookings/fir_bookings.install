@@ -54,15 +54,15 @@ function fir_bookings_schema(): array {
       ],
     ],
     'fir_bookings_compliance' => [
-      'description' => 'Login compliance history.',
+      'description' => 'Login checks, and the outcome of each booking once it has ended.',
       'fields' => [
         'id' => $id,
         'booking_id' => $int('Booking ID. Kept after a booking is cancelled.'),
         'cid' => $string('Controller CID.'),
         'callsign' => $string('Station callsign.'),
         'status' => $string('on_time, early, late, not_logged_in, no_show or unknown.'),
-        'checked_at' => $int('When the check ran.'),
-      ],
+        'checked_at' => $int('When the check ran, or when the outcome was decided.'),
+      ] + fir_bookings_outcome_fields(),
       'primary key' => ['id'],
       'indexes' => [
         'booking_checked' => ['booking_id', 'checked_at'],
@@ -96,6 +96,29 @@ function fir_bookings_schema(): array {
 }
 
 /**
+ * Returns the compliance fields that hold booking outcomes.
+ */
+function fir_bookings_outcome_fields(): array {
+  return [
+    'final' => [
+      'description' => '1 for the outcome of a booking, 0 for a check.',
+      'type' => 'int',
+      'size' => 'tiny',
+      'unsigned' => TRUE,
+      'not null' => TRUE,
+      'default' => 0,
+    ],
+    'online_seconds' => [
+      'description' => 'Outcomes only: seconds online during the booking.',
+      'type' => 'int',
+      'unsigned' => TRUE,
+      'not null' => TRUE,
+      'default' => 0,
+    ],
+  ];
+}
+
+/**
  * Implements hook_install().
  */
 function fir_bookings_install(bool $is_syncing): void {
@@ -114,6 +137,24 @@ function fir_bookings_install(bool $is_syncing): void {
  */
 function fir_bookings_uninstall(): void {
   \Drupal::state()->deleteMultiple(['fir_bookings.api_key', 'fir_bookings.last_sync']);
+}
+
+/**
+ * Records one outcome per finished booking, so each booking counts once.
+ */
+function fir_bookings_update_11001(): string {
+  $schema = \Drupal::database()->schema();
+  foreach (fir_bookings_outcome_fields() as $name => $spec) {
+    if (!$schema->fieldExists('fir_bookings_compliance', $name)) {
+      $schema->addField('fir_bookings_compliance', $name, $spec);
+    }
+  }
+  $config = \Drupal::configFactory()->getEditable('fir_bookings.settings');
+  if ($config->get('min_online_percent') === NULL) {
+    $config->set('min_online_percent', 50)->save(TRUE);
+  }
+  $count = \Drupal::service('fir_bookings.compliance')->recordOutcomes();
+  return (string) t('Recorded the outcome of @count finished bookings.', ['@count' => $count]);
 }
 
 /**

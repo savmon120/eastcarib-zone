@@ -54,10 +54,17 @@ Division, subdivision and rating are looked up at VATSIM for every booking.
   every position.
 - Finished bookings without compliance records show *Unknown*, not *No show*.
 - VATSIM is polled at most once a minute, not on every page view.
+- Each booking counts once in the compliance history and statistics. Cron checks
+  every booking about every 15 minutes while it runs, and once it has ended
+  records one outcome from those checks: *No show* if the controller was online
+  for less than the minimum share of the booking (default 50%, under Compliance
+  on the settings page), otherwise *Early*, *On time* or *Late* depending on when
+  they logged in. The plugin recorded a no-show at the first offline check, even
+  if the controller logged in later. Bookings cancelled before they end do not
+  count.
 
-Kept as in the plugin: a controller who is offline at a check after the start is
-recorded as a no-show even if they log in later, and bookings deleted directly
-at VATSIM stay in the local schedule.
+Kept as in the plugin: bookings deleted directly at VATSIM stay in the local
+schedule.
 
 Not ported: the coordination panel (disabled in the plugin), staff booking for
 someone else (always refused by the plugin), and the `vatcar_from` link parameter.
