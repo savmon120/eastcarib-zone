@@ -59,23 +59,30 @@ final class BookingPages extends ControllerBase {
    */
   public function schedule(): array {
     $this->manager->sync();
+    $now = time();
     $rows = [];
     foreach ($this->manager->loadUpcoming() as $booking) {
       $row = $this->publicRow($booking);
+      $row['live'] = $booking->start_time <= $now;
+      $row['day'] = gmdate('Y-m-d', (int) $booking->start_time);
       $row['links'] = $this->manager->canManage($booking, $this->currentUser())
         ? $this->links($booking, 'fir_bookings.schedule')
         : [];
       $rows[] = $row;
     }
     return [
-      'clock' => ['#theme' => 'fir_bookings_clock'],
       'schedule' => [
         '#theme' => 'fir_bookings_schedule',
         '#rows' => $rows,
+        '#clock' => ['#theme' => 'fir_bookings_clock'],
+        '#fir_names' => implode(' / ', $this->stations->subdivisions()),
+        '#today' => gmdate('Y-m-d', $now),
+        '#tomorrow' => gmdate('Y-m-d', $now + 86400),
+        '#can_book' => $this->currentUser()->hasPermission('book atc stations'),
         '#book_url' => Url::fromRoute('fir_bookings.book'),
         '#dashboard_url' => Url::fromRoute('fir_bookings.my_bookings'),
       ],
-      '#attached' => ['library' => ['fir_bookings/clock', 'fir_bookings/booking_form', 'core/drupal.dialog.ajax']],
+      '#attached' => ['library' => ['fir_bookings/schedule', 'fir_bookings/booking_form', 'core/drupal.dialog.ajax']],
       '#cache' => ['max-age' => 0],
     ];
   }
@@ -106,9 +113,12 @@ final class BookingPages extends ControllerBase {
     $config = $this->config('fir_bookings.settings');
     $authorization = $this->authorizations->loadActive($cid);
     $history = $this->compliance->history($cid, 100);
+    $outcomes = array_column($history, NULL, 'booking_id');
+    $name = $this->identity->getName($user) ?? $user->getDisplayName();
     return [
       '#theme' => 'fir_bookings_dashboard',
-      '#name' => $this->identity->getName($user) ?? $user->getDisplayName(),
+      '#name' => $name,
+      '#first_name' => strtok($name, ' ') ?: $name,
       '#cid' => $cid,
       '#authorization' => $authorization ? [
         'type' => $authorization->type,
@@ -116,18 +126,17 @@ final class BookingPages extends ControllerBase {
         'positions' => array_map($this->stations->displayName(...), $authorization->positions),
       ] : NULL,
       '#stats' => $this->compliance->stats($history),
-      '#compliance_history' => array_map(fn(object $record): array => [
-        'callsign' => $this->stations->displayName($record->callsign),
-        'status' => Compliance::labels()[$record->status] ?? $record->status,
-        'start' => $record->start_time === NULL ? NULL : (int) $record->start_time,
-        'end' => $record->end_time === NULL ? NULL : (int) $record->end_time,
-        'checked_at' => (int) $record->checked_at,
-        'online' => Compliance::describeOnline($record),
-      ], $history),
+      '#min_online' => $this->compliance->minOnline(),
       '#upcoming' => array_map(fn(object $booking): array => $this->row($booking) + [
         'links' => $this->links($booking, 'fir_bookings.my_bookings'),
       ], $this->manager->loadUpcomingByCid($cid)),
-      '#past' => array_map($this->row(...), $this->manager->loadPastByCid($cid)),
+      '#past' => array_map(fn(object $booking): array => $this->row($booking) + [
+        'outcome' => isset($outcomes[$booking->id]) ? [
+          'status' => $outcomes[$booking->id]->status,
+          'label' => Compliance::labels()[$outcomes[$booking->id]->status] ?? $outcomes[$booking->id]->status,
+          'online' => Compliance::describeOnline($outcomes[$booking->id]),
+        ] : NULL,
+      ], $this->manager->loadPastByCid($cid)),
       '#resources' => $config->get('resources_enabled') ? $this->resources($config->get('resources') ?? []) : [],
       '#fir_names' => implode(' / ', $this->stations->subdivisions()),
       '#book_url' => Url::fromRoute('fir_bookings.book'),
@@ -145,7 +154,21 @@ final class BookingPages extends ControllerBase {
       'start' => (int) $booking->start_time,
       'end' => (int) $booking->end_time,
       'hours' => number_format(($booking->end_time - $booking->start_time) / 3600, 1),
+      'length' => $this->length((int) $booking->end_time - (int) $booking->start_time),
     ];
+  }
+
+  /**
+   * Describes a booking length, for example "2 h" or "1 h 30 min".
+   */
+  private function length(int $seconds): string {
+    $hours = intdiv($seconds, 3600);
+    $minutes = intdiv($seconds % 3600, 60);
+    return (string) match (TRUE) {
+      $hours && $minutes => $this->t('@hours h @minutes min', ['@hours' => $hours, '@minutes' => $minutes]),
+      (bool) $hours => $this->t('@hours h', ['@hours' => $hours]),
+      default => $this->t('@minutes min', ['@minutes' => $minutes]),
+    };
   }
 
   /**

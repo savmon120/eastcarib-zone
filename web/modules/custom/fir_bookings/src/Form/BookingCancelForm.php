@@ -47,6 +47,7 @@ final class BookingCancelForm extends ConfirmFormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state, int|string $booking_id = 0): array {
     $this->booking = $this->manager->load((int) $booking_id);
+    $form['booking'] = BookingFormBase::summary($this->stations->displayName($this->booking->callsign), $this->booking) + ['#weight' => -20];
     return parent::buildForm($form, $form_state);
   }
 
@@ -61,10 +62,7 @@ final class BookingCancelForm extends ConfirmFormBase {
    * {@inheritdoc}
    */
   public function getDescription(): TranslatableMarkup {
-    return $this->t('@start to @end. The booking is also removed from VATSIM. This cannot be undone.', [
-      '@start' => gmdate('d-m-Y H:i\z', (int) $this->booking->start_time),
-      '@end' => gmdate('d-m-Y H:i\z', (int) $this->booking->end_time),
-    ]);
+    return $this->t('The booking is also removed from VATSIM. This cannot be undone.');
   }
 
   /**

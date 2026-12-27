@@ -24,3 +24,10 @@ dashboard:
     - core/drupal
     - core/once
     - fir_bookings/styles
+schedule:
+  js:
+    js/schedule.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - fir_bookings/clock

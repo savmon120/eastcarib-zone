@@ -1,29 +1,35 @@
 {#
 /**
  * @file
- * Compact block with the controller's next booking.
+ * Bookings card for the controller's profile.
+ *
+ * Uses the profile's card markup (ecz-card-grid, ecz-card), so the theme
+ * styles it like the cards beside it.
  *
  * Available variables:
- * - next: NULL, or callsign, start and end (UTC timestamps).
- * - stats: Compliance counts by status, plus total and rate.
+ * - next: NULL, or the next or current booking with callsign, start and end
+ *   (UTC timestamps).
+ * - stats: Booking outcome counts by status, plus total and rate.
  * - book_url, dashboard_url: Page URLs.
  */
 #}
-<div class="controller-widget">
-  {% if next %}
-    <div class="next-booking">
-      <div class="next-booking-callsign">{{ next.callsign }}</div>
-      <div class="next-booking-time">{{ next.start|date('M j, Y', 'UTC') }}<br>{{ next.start|date('H:i', 'UTC') }}z - {{ next.end|date('H:i', 'UTC') }}z</div>
-    </div>
-  {% endif %}
-  {% if stats.total %}
-    <div class="widget-stats">
-      <div class="widget-stat on-time"><div class="widget-stat-value">{{ stats.on_time }}</div><div class="widget-stat-label">{{ 'On Time'|t }}</div></div>
-      <div class="widget-stat rate"><div class="widget-stat-value">{{ stats.rate }}%</div><div class="widget-stat-label">{{ 'Rate'|t }}</div></div>
-    </div>
-  {% endif %}
-  <div class="widget-links">
-    <a href="{{ dashboard_url }}" class="widget-link">{{ 'View All Bookings'|t }}</a>
-    <a href="{{ book_url }}" class="widget-link primary">{{ 'Book a Slot'|t }}</a>
+<div class="ecz-card-grid fir-widget" data-fir-dashboard>
+  <div class="ecz-card">
+    <h3><a class="stretched-link text-decoration-none" style="color: inherit;" href="{{ dashboard_url }}">{{ 'Bookings'|t }}</a></h3>
+    {% if stats.total %}
+      <p><span class="badge-soon fir-widget__record">{{ '@on_time of @total on time'|t({'@on_time': stats.on_time, '@total': stats.total}) }}</span></p>
+    {% endif %}
+    {% if next %}
+      <p class="fir-widget__next">
+        <strong>{{ next.callsign }}</strong>
+        {{ next.start|date('D j M', 'UTC') }}, {{ next.start|date('H:i', 'UTC') }}–{{ next.end|date('H:i', 'UTC') }}z
+      </p>
+      <p class="fir-widget__countdown" data-fir-countdown data-start="{{ next.start }}" data-end="{{ next.end }}"></p>
+    {% else %}
+      <p class="fir-widget__next">{{ 'Nothing booked.'|t }}</p>
+    {% endif %}
+    <p class="fir-widget__links">
+      <a href="{{ book_url }}">{{ 'Book a slot'|t }}</a>
+    </p>
   </div>
 </div>

@@ -21,15 +21,25 @@ function fir_bookings_theme(): array {
   return [
     'fir_bookings_clock' => ['variables' => []],
     'fir_bookings_schedule' => [
-      'variables' => ['rows' => [], 'book_url' => NULL, 'dashboard_url' => NULL],
+      'variables' => [
+        'rows' => [],
+        'clock' => NULL,
+        'fir_names' => '',
+        'today' => '',
+        'tomorrow' => '',
+        'can_book' => FALSE,
+        'book_url' => NULL,
+        'dashboard_url' => NULL,
+      ],
     ],
     'fir_bookings_dashboard' => [
       'variables' => [
         'name' => '',
+        'first_name' => '',
         'cid' => '',
         'authorization' => NULL,
         'stats' => [],
-        'compliance_history' => [],
+        'min_online' => 50,
         'upcoming' => [],
         'past' => [],
         'resources' => [],

@@ -23,7 +23,7 @@ trait BookingLinksTrait {
       'attributes' => [
         'class' => ['use-ajax'],
         'data-dialog-type' => 'modal',
-        'data-dialog-options' => Json::encode(['width' => 640]),
+        'data-dialog-options' => Json::encode(['width' => 640, 'classes' => ['ui-dialog' => 'fir-dialog']]),
       ],
     ];
   }

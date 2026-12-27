@@ -1,0 +1,81 @@
+/* ------------------------------------------
+   CORE (jQuery UI) DIALOGS
+   Radix maps them onto Bootstrap's modal. Two things still need fixing:
+   jQuery UI's own .ui-widget-content colour (#333) wins on the content
+   and button pane, which is unreadable in dark mode, and the close icon
+   is Bootstrap's black SVG, which Bootstrap only inverts under
+   data-bs-theme, not this theme's data-theme.
+   ------------------------------------------ */
+
+$dialog-line: rgba(128, 150, 175, 0.28);
+
+// .ui-widget too, to outrank jQuery UI's .ui-widget-content background,
+// border and colour whatever order the stylesheets load in.
+.ui-dialog.ui-widget {
+  background: var(--bs-card-bg);
+  border: 1px solid $dialog-line;
+  border-radius: 10px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+  color: var(--bs-body-color);
+}
+
+.ui-dialog {
+  .ui-widget-header,
+  .ui-widget-content {
+    background: transparent;
+    color: var(--bs-body-color);
+  }
+
+  .ui-dialog-titlebar {
+    padding: 1rem 1.25rem;
+    border-bottom-color: $dialog-line;
+  }
+
+  .ui-dialog-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .ui-dialog-titlebar-close {
+    padding: 0.5em;
+    opacity: 0.6;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  .ui-dialog-content {
+    padding: 1.25rem;
+  }
+
+  .ui-dialog-buttonpane {
+    padding: 0.875rem 1.25rem;
+    border-top-color: $dialog-line;
+    background-color: var(--bs-card-bg-alt);
+  }
+
+  // Secondary buttons, such as "Keep booking", are plain buttons.
+  .ui-dialog-buttonpane .dialog-cancel {
+    padding: 0.375rem 0.75rem;
+    border: 1px solid $dialog-line;
+    border-radius: var(--bs-border-radius, 0.375rem);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1.5;
+
+    &:hover {
+      background: rgba(128, 150, 175, 0.14);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--bs-link-color);
+      outline-offset: 1px;
+    }
+  }
+}
+
+html[data-theme="dark"] .ui-dialog .ui-dialog-titlebar-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}

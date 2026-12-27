@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\fir_bookings\Form;
 
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Security\TrustedCallbackInterface;
@@ -56,6 +57,31 @@ abstract class BookingFormBase extends FormBase implements TrustedCallbackInterf
       }
     }
     return $element;
+  }
+
+  /**
+   * Returns a booking as it is now, drawn like the strips on the dashboard.
+   *
+   * @param string $callsign
+   *   The callsign shown to people.
+   * @param object $booking
+   *   The booking.
+   */
+  public static function summary(string $callsign, object $booking): array {
+    $part = fn(string $text, array $classes = []): array => [
+      '#type' => 'html_tag',
+      '#tag' => 'span',
+      '#value' => Html::escape($text),
+      '#attributes' => ['class' => $classes],
+    ];
+    return [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['fir-dialog__booking']],
+      '#attached' => ['library' => ['fir_bookings/styles']],
+      'callsign' => $part($callsign, ['fir-dialog__callsign']),
+      'date' => $part(gmdate('D j M Y', (int) $booking->start_time)),
+      'time' => $part(gmdate('H:i', (int) $booking->start_time) . '–' . gmdate('H:i', (int) $booking->end_time) . 'z'),
+    ];
   }
 
   /**

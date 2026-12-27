@@ -46,6 +46,26 @@ html[data-theme="dark"] {
   --bs-alert-color: #{$dark-text};
   --bs-alert-border-color: #{$dark-border};
 
+  /* Status colours for alerts and other "subtle" components. Bootstrap only
+     switches these under data-bs-theme="dark", so without them error messages
+     are pale pink text on a pink box. Tints of the status colour on the dark
+     background, with light text. */
+  --bs-primary-text-emphasis: #8fbdf0;
+  --bs-primary-bg-subtle: rgba(52, 137, 224, 0.14);
+  --bs-primary-border-subtle: rgba(52, 137, 224, 0.45);
+  --bs-success-text-emphasis: #7fd49a;
+  --bs-success-bg-subtle: rgba(46, 158, 74, 0.14);
+  --bs-success-border-subtle: rgba(46, 158, 74, 0.45);
+  --bs-info-text-emphasis: #7fdcde;
+  --bs-info-bg-subtle: rgba(47, 188, 190, 0.12);
+  --bs-info-border-subtle: rgba(47, 188, 190, 0.45);
+  --bs-warning-text-emphasis: #f5cf63;
+  --bs-warning-bg-subtle: rgba(242, 194, 48, 0.12);
+  --bs-warning-border-subtle: rgba(242, 194, 48, 0.45);
+  --bs-danger-text-emphasis: #ff9e96;
+  --bs-danger-bg-subtle: rgba(224, 69, 58, 0.14);
+  --bs-danger-border-subtle: rgba(224, 69, 58, 0.5);
+
   /* Tables */
   --bs-table-bg: transparent;
   --bs-table-striped-bg: #{$dark-surface-alt};
@@ -88,4 +108,27 @@ html[data-theme="dark"] {
   --wx-console: #{$wx-dark-console};
   --wx-glow: #{$wx-dark-glow};
   --wx-atis: #{$wx-dark-atis};
+}
+
+/* Bootstrap's close icon is a black SVG; it only turns white under
+   data-bs-theme="dark". Used by dismissible messages. */
+html[data-theme="dark"] .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* Outline buttons keep Bootstrap's light-mode blue (#0d6efd), which is only
+   3.2-3.8:1 on the dark backgrounds. Bootstrap's dark-mode blue instead:
+   about 7:1 on the page and 6:1 on cards. */
+html[data-theme="dark"] .btn-outline-primary {
+  --bs-btn-color: #6ea8fe;
+  --bs-btn-border-color: #6ea8fe;
+  --bs-btn-hover-color: #{$dark-bg};
+  --bs-btn-hover-bg: #6ea8fe;
+  --bs-btn-hover-border-color: #6ea8fe;
+  --bs-btn-focus-shadow-rgb: 110, 168, 254;
+  --bs-btn-active-color: #{$dark-bg};
+  --bs-btn-active-bg: #8bb9fe;
+  --bs-btn-active-border-color: #8bb9fe;
+  --bs-btn-disabled-color: #6ea8fe;
+  --bs-btn-disabled-border-color: #6ea8fe;
 }

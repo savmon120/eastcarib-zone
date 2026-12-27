@@ -26,11 +26,7 @@ final class BookingEditForm extends BookingFormBase {
     // The route's access check has already confirmed the booking exists.
     $booking = $this->manager->load((int) $booking_id);
     $form_state->set('booking_id', $booking->id);
-    $form['station'] = [
-      '#type' => 'item',
-      '#title' => $this->t('Station'),
-      '#plain_text' => $this->stations->displayName($booking->callsign),
-    ];
+    $form['station'] = self::summary($this->stations->displayName($booking->callsign), $booking);
     $this->addTimeFields($form, (int) $booking->start_time, (int) $booking->end_time);
     $form['#attributes']['data-fir-utc-only'] = '';
     $form['actions'] = ['#type' => 'actions'];

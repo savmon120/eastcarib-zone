@@ -3,151 +3,177 @@
  * @file
  * Personal dashboard of a controller.
  *
+ * Bookings are drawn as ATC flight strips. The coloured edge of a strip shows
+ * its state: upcoming, or the outcome of a finished booking.
+ *
  * Available variables:
- * - name, cid: The controller.
+ * - name, first_name, cid: The controller.
  * - authorization: NULL, or type, expires and positions.
  * - stats: Booking outcome counts by status, plus total and rate.
- * - compliance_history: Booking outcomes with callsign, status, start and end
- *   (NULL if the booking no longer exists), checked_at and online.
- * - upcoming, past: Bookings with callsign, start, end, hours and links.
+ * - min_online: Share of a booking a controller must be online for, in percent.
+ * - upcoming: Bookings with callsign, start, end, hours, length and links.
+ * - past: Bookings with callsign, start, end, hours, length and outcome
+ *   (NULL, or status, label and online).
  * - resources: Links with url, title, description and icon.
  * - fir_names: Names of the configured FIRs.
  * - book_url: URL of the booking form.
  */
 #}
-<div class="controller-dashboard" data-fir-dashboard>
-  <div class="dashboard-header">
-    <p>{{ 'Welcome back, @name! (CID: @cid)'|t({'@name': name, '@cid': cid}) }}</p>
-    <a href="{{ book_url }}" class="book-new-btn">{{ '+ Book New Slot'|t }}</a>
-  </div>
+{% set next = upcoming|first %}
+<div class="fir-desk" data-fir-dashboard>
+  <header class="fir-desk__head">
+    <div>
+      <h2 class="fir-desk__title">{{ 'Welcome back, @name'|t({'@name': first_name ?: name}) }}</h2>
+      <p class="fir-desk__meta">{{ 'All times are UTC (Zulu).'|t }}</p>
+    </div>
+    <a href="{{ book_url }}" class="btn btn-primary fir-desk__book">{{ 'Book a slot'|t }}</a>
+  </header>
 
   {% if authorization %}
-    <div class="authorization-banner {{ authorization.type }}">
-      {% if authorization.type == 'visitor' %}
-        <h3>🌐 {{ 'Visitor Authorization'|t }}</h3>
-        <p>{{ 'You have visitor authorization to control in this FIR.'|t }}</p>
-      {% else %}
-        <h3>⭐ {{ 'Solo Certification'|t }}</h3>
-        <p>{{ 'You have solo certification for additional positions.'|t }}</p>
-      {% endif %}
-      {% if authorization.expires %}
-        <p><strong>{{ 'Expires:'|t }}</strong> {{ authorization.expires }}</p>
-      {% endif %}
-      {% if authorization.positions %}
-        <p><strong>{{ 'Authorized positions:'|t }}</strong> {{ authorization.positions|join(', ') }}</p>
-      {% endif %}
+    <div class="fir-desk__note fir-desk__note--{{ authorization.type|clean_class }}">
+      <p>
+        <strong>{{ authorization.type == 'visitor' ? 'Visitor authorization'|t : 'Solo certification'|t }}</strong>
+        {% if authorization.positions %}
+          {{ 'for @positions'|t({'@positions': authorization.positions|join(', ')}) }}
+        {% endif %}
+        {% if authorization.expires %}
+          {{ 'until @date'|t({'@date': authorization.expires}) }}
+        {% endif %}
+      </p>
     </div>
   {% endif %}
 
-  {% if stats.total %}
-    <div class="stats-grid">
-      <div class="stat-card on-time"><div class="stat-label">{{ 'On Time'|t }}</div><div class="stat-value">{{ stats.on_time }}</div><div class="stat-label">{{ stats.rate }}%</div></div>
-      <div class="stat-card early"><div class="stat-label">{{ 'Early'|t }}</div><div class="stat-value">{{ stats.early }}</div></div>
-      <div class="stat-card late"><div class="stat-label">{{ 'Late'|t }}</div><div class="stat-value">{{ stats.late }}</div></div>
-      <div class="stat-card no-show"><div class="stat-label">{{ 'No Shows'|t }}</div><div class="stat-value">{{ stats.no_show }}</div></div>
-    </div>
-  {% endif %}
-
-  <section class="compliance-history" aria-label="{{ 'Compliance history'|t }}">
-    <h2>{{ 'Compliance History'|t }}</h2>
-    {% if compliance_history %}
-      <div class="bookings-table">
-        <table>
-          <thead><tr><th>{{ 'Callsign'|t }}</th><th>{{ 'Booking'|t }}</th><th>{{ 'Status'|t }}</th><th>{{ 'Time online'|t }}</th></tr></thead>
-          <tbody>
-            {% for record in compliance_history %}
-              <tr>
-                <td class="booking-callsign">{{ record.callsign }}</td>
-                <td class="booking-time">
-                  {% if record.start is not null %}
-                    {{ record.start|date('M j, Y', 'UTC') }}<br>{{ record.start|date('H:i', 'UTC') }}z - {{ record.end|date('H:i', 'UTC') }}z
-                  {% else %}
-                    {{ 'Ended before @time'|t({'@time': record.checked_at|date('M j, Y H:i', 'UTC') ~ 'z'}) }}
-                  {% endif %}
-                </td>
-                <td>{{ record.status }}</td>
-                <td class="booking-time">{{ record.online }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+  <section class="fir-next" aria-labelledby="fir-next-title">
+    <h3 id="fir-next-title" class="fir-next__title">{{ 'Next session'|t }}</h3>
+    {% if next %}
+      <div class="fir-strip fir-strip--next">
+        <span class="fir-strip__callsign">{{ next.callsign }}</span>
+        <span class="fir-strip__cell">{{ next.start|date('D j M Y', 'UTC') }}</span>
+        <span class="fir-strip__cell fir-strip__time">{{ next.start|date('H:i', 'UTC') }}–{{ next.end|date('H:i', 'UTC') }}z</span>
+        <span class="fir-strip__cell">{{ next.length }}</span>
+        <span class="fir-strip__cell fir-strip__countdown" data-fir-countdown data-start="{{ next.start }}" data-end="{{ next.end }}"></span>
+        {% if next.links %}
+          <span class="fir-strip__actions">{% for link in next.links %}{{ link }}{% endfor %}</span>
+        {% endif %}
       </div>
     {% else %}
-      <p>{{ 'No compliance history has been recorded yet.'|t }}</p>
+      <div class="fir-strip fir-strip--empty">
+        <p>{{ 'You have no session booked. Choose a station and a time, and pilots will see you on the schedule.'|t }}</p>
+        <a href="{{ book_url }}" class="btn btn-outline-primary">{{ 'Book a slot'|t }}</a>
+      </div>
     {% endif %}
   </section>
 
-  <div class="dashboard-tabs" data-fir-tabs hidden>
-    <button type="button" class="dashboard-tab" data-fir-tab="upcoming">{{ 'Upcoming (@count)'|t({'@count': upcoming|length}) }}</button>
-    <button type="button" class="dashboard-tab" data-fir-tab="past">{{ 'Past (@count)'|t({'@count': past|length}) }}</button>
+  <div class="fir-desk__grid">
+    <section class="fir-panel fir-bookings" aria-labelledby="fir-bookings-title">
+      <div class="fir-panel__head">
+        <div>
+          <h3 id="fir-bookings-title" class="fir-panel__title">{{ 'Your bookings'|t }}</h3>
+          <p class="fir-panel__sub">{{ 'Upcoming sessions, and how your last ten went.'|t }}</p>
+        </div>
+        <div class="fir-tabs" data-fir-tabs hidden>
+          <button type="button" class="fir-tabs__tab" data-fir-tab="upcoming">{{ 'Upcoming (@count)'|t({'@count': upcoming|length}) }}</button>
+          <button type="button" class="fir-tabs__tab" data-fir-tab="past">{{ 'Past (@count)'|t({'@count': past|length}) }}</button>
+        </div>
+      </div>
+
+      <div class="fir-panel__body" data-fir-panel="upcoming">
+        <h4 class="visually-hidden">{{ 'Upcoming'|t }}</h4>
+        {% if upcoming %}
+          <ol class="fir-rows">
+            {% for booking in upcoming %}
+              <li class="fir-strip fir-strip--row fir-strip--upcoming">
+                <span class="fir-strip__callsign">{{ booking.callsign }}</span>
+                <span class="fir-strip__cell">{{ booking.start|date('D j M', 'UTC') }}</span>
+                <span class="fir-strip__cell fir-strip__time">{{ booking.start|date('H:i', 'UTC') }}–{{ booking.end|date('H:i', 'UTC') }}z</span>
+                <span class="fir-strip__cell">{{ booking.length }}</span>
+                <span class="fir-strip__actions">{% for link in booking.links %}{{ link }}{% endfor %}</span>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="fir-panel__empty">{{ 'Nothing booked yet.'|t }}</p>
+        {% endif %}
+      </div>
+
+      <div class="fir-panel__body" data-fir-panel="past">
+        <h4 class="visually-hidden">{{ 'Past'|t }}</h4>
+        {% if past %}
+          <ol class="fir-rows">
+            {% for booking in past %}
+              <li class="fir-strip fir-strip--row fir-strip--{{ booking.outcome ? booking.outcome.status|clean_class : 'unrecorded' }}">
+                <span class="fir-strip__callsign">{{ booking.callsign }}</span>
+                <span class="fir-strip__cell">{{ booking.start|date('D j M', 'UTC') }}</span>
+                <span class="fir-strip__cell fir-strip__time">{{ booking.start|date('H:i', 'UTC') }}–{{ booking.end|date('H:i', 'UTC') }}z</span>
+                {% if booking.outcome %}
+                  <span class="fir-strip__cell fir-strip__outcome">{{ booking.outcome.label }}</span>
+                  <span class="fir-strip__cell fir-strip__online">{{ 'Online @time'|t({'@time': booking.outcome.online}) }}</span>
+                {% else %}
+                  <span class="fir-strip__cell fir-strip__outcome">{{ 'Not recorded'|t }}</span>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="fir-panel__empty">{{ 'Your finished bookings will appear here.'|t }}</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="fir-panel fir-record" aria-labelledby="fir-record-title">
+      <div class="fir-panel__head">
+        <div>
+          <h3 id="fir-record-title" class="fir-panel__title">{{ 'Your record'|t }}</h3>
+          {% if stats.total %}
+            <p class="fir-panel__sub">{{ 'From your last @count finished bookings.'|t({'@count': stats.total}) }}</p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="fir-panel__body">
+        {% if stats.total %}
+          <p class="fir-record__summary">
+            {{ '<strong>@on_time of @total</strong> on time'|t({'@on_time': stats.on_time, '@total': stats.total}) }}
+          </p>
+          <div class="fir-record__bar" role="img" aria-label="{{ 'On time @on_time, early @early, late @late, no-show @no_show'|t({'@on_time': stats.on_time, '@early': stats.early, '@late': stats.late, '@no_show': stats.no_show}) }}">
+            {% for status in ['on_time', 'early', 'late', 'no_show']|filter(status => stats[status] > 0) %}
+              <span class="fir-record__segment fir-record__segment--{{ status|clean_class }}" style="flex-grow: {{ stats[status] }}"></span>
+            {% endfor %}
+          </div>
+          <dl class="fir-record__legend">
+            <div class="fir-record__key fir-record__key--on-time"><dt>{{ 'On time'|t }}</dt><dd>{{ stats.on_time }}</dd></div>
+            <div class="fir-record__key fir-record__key--early"><dt>{{ 'Early'|t }}</dt><dd>{{ stats.early }}</dd></div>
+            <div class="fir-record__key fir-record__key--late"><dt>{{ 'Late'|t }}</dt><dd>{{ stats.late }}</dd></div>
+            <div class="fir-record__key fir-record__key--no-show"><dt>{{ 'No show'|t }}</dt><dd>{{ stats.no_show }}</dd></div>
+          </dl>
+        {% else %}
+          <p class="fir-panel__empty">{{ 'Your record starts once your first booking has ended.'|t }}</p>
+        {% endif %}
+        <p class="fir-record__rule">{{ 'Log in within 15 minutes of the start to be on time. A booking counts as attended when you are online for at least @percent% of it.'|t({'@percent': min_online}) }}</p>
+      </div>
+    </section>
   </div>
 
-  <section data-fir-panel="upcoming" aria-label="{{ 'Upcoming bookings'|t }}">
-    {% if upcoming %}
-      <div class="bookings-table">
-        <table>
-          <thead><tr><th>{{ 'Callsign'|t }}</th><th>{{ 'Start'|t }}</th><th>{{ 'End'|t }}</th><th>{{ 'Duration'|t }}</th><th>{{ 'Actions'|t }}</th></tr></thead>
-          <tbody>
-            {% for booking in upcoming %}
-              <tr>
-                <td class="booking-callsign">{{ booking.callsign }}</td>
-                <td class="booking-time">{{ booking.start|date('M j, Y', 'UTC') }}<br>{{ booking.start|date('H:i', 'UTC') }}z</td>
-                <td class="booking-time">{{ booking.end|date('M j, Y', 'UTC') }}<br>{{ booking.end|date('H:i', 'UTC') }}z</td>
-                <td class="booking-time">{{ '@hours hrs'|t({'@hours': booking.hours}) }}</td>
-                <td class="booking-actions">{% for link in booking.links %}{{ link }} {% endfor %}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <div class="empty-state">
-        <h3>{{ 'No Upcoming Bookings'|t }}</h3>
-        <p>{{ "You don't have any upcoming ATC sessions booked."|t }}</p>
-        <a href="{{ book_url }}" class="book-now-btn">{{ 'Book a Slot Now'|t }}</a>
-      </div>
-    {% endif %}
-  </section>
-
-  <section data-fir-panel="past" aria-label="{{ 'Past bookings'|t }}">
-    {% if past %}
-      <div class="bookings-table">
-        <table>
-          <thead><tr><th>{{ 'Callsign'|t }}</th><th>{{ 'Date'|t }}</th><th>{{ 'Duration'|t }}</th></tr></thead>
-          <tbody>
-            {% for booking in past %}
-              <tr>
-                <td class="booking-callsign">{{ booking.callsign }}</td>
-                <td class="booking-time">{{ booking.start|date('M j, Y', 'UTC') }}<br>{{ booking.start|date('H:i', 'UTC') }}z - {{ booking.end|date('H:i', 'UTC') }}z</td>
-                <td class="booking-time">{{ '@hours hrs'|t({'@hours': booking.hours}) }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <div class="empty-state">
-        <h3>{{ 'No Past Bookings'|t }}</h3>
-        <p>{{ "You haven't controlled any sessions yet."|t }}</p>
-      </div>
-    {% endif %}
-  </section>
-
   {% if resources %}
-    <div class="controller-resources">
-      <h2>{{ 'Controller Resources'|t }}</h2>
-      <p class="resources-intro">{{ 'Quick access to essential documents, procedures, and materials for controlling in the @fir FIR.'|t({'@fir': fir_names}) }}</p>
-      <div class="resource-grid">
-        {% for key, resource in resources %}
-          <a href="{{ resource.url }}" class="resource-card {{ key|clean_class }}">
-            <div class="resource-icon" aria-hidden="true">{{ resource.icon }}</div>
-            <div class="resource-content">
-              <h3>{{ resource.title }}</h3>
-              <p>{{ resource.description }}</p>
-            </div>
-          </a>
-        {% endfor %}
+    <section class="fir-panel fir-resources" aria-labelledby="fir-resources-title">
+      <div class="fir-panel__head">
+        <div>
+          <h3 id="fir-resources-title" class="fir-panel__title">{{ 'Controller resources'|t }}</h3>
+          <p class="fir-panel__sub">{{ 'Documents and tools for controlling in the @fir FIR.'|t({'@fir': fir_names}) }}</p>
+        </div>
       </div>
-    </div>
+      <ul class="fir-resources__list">
+        {% for key, resource in resources %}
+          <li>
+            <a href="{{ resource.url }}" class="fir-resources__link {{ key|clean_class }}">
+              <span class="fir-resources__icon" aria-hidden="true">{{ resource.icon }}</span>
+              <span>
+                <span class="fir-resources__title">{{ resource.title }}</span>
+                <span class="fir-resources__desc">{{ resource.description }}</span>
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
   {% endif %}
 </div>

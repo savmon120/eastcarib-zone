@@ -3,36 +3,73 @@
  * @file
  * Public ATC schedule.
  *
+ * Bookings are drawn as strips, like the controller dashboard. Times marked
+ * with data-fir-time follow the clock's Zulu/local switch.
+ *
  * Available variables:
- * - rows: Bookings with controller, callsign, start, end (UTC timestamps), links.
+ * - rows: Bookings with controller (first name), callsign, start, end (UTC
+ *   timestamps), day (Y-m-d in UTC), length, live (TRUE once started) and
+ *   links, sorted by start.
+ * - today, tomorrow: The UTC dates, Y-m-d.
+ * - clock: The live clock.
+ * - fir_names: Names of the configured FIRs.
+ * - can_book: Whether the current user may book stations.
  * - book_url, dashboard_url: Page URLs.
  */
 #}
-<div class="fir-schedule">
-  <div class="atc-slot-cta">
-    <a class="atc-slot-btn" href="{{ book_url }}">{{ 'Book Your ATC Slot'|t }}</a>
-    <a class="atc-slot-btn" href="{{ dashboard_url }}">{{ 'Visit Dashboard'|t }}</a>
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th>{{ 'Controller'|t }}</th>
-        <th>{{ 'Start'|t }}</th>
-        <th>{{ 'End'|t }}</th>
-        <th>{{ 'Actions'|t }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for row in rows %}
-        <tr>
-          <td>{{ row.controller }}<br><strong>{{ row.callsign }}</strong></td>
-          <td><time datetime="{{ row.start|date('Y-m-d\\TH:i:s\\Z', 'UTC') }}" data-fir-time>{{ row.start|date('d-m-Y H:i', 'UTC') }}z</time></td>
-          <td><time datetime="{{ row.end|date('Y-m-d\\TH:i:s\\Z', 'UTC') }}" data-fir-time>{{ row.end|date('d-m-Y H:i', 'UTC') }}z</time></td>
-          <td>{% for link in row.links %}{{ link }} {% endfor %}</td>
-        </tr>
+<div class="fir-desk fir-schedule">
+  <header class="fir-desk__head">
+    <div>
+      <h2 class="fir-desk__title">{{ 'Controller schedule'|t }}</h2>
+      <p class="fir-desk__meta">{{ 'ATC bookings for the @fir FIR.'|t({'@fir': fir_names}) }}</p>
+    </div>
+    {% if can_book %}
+      <div class="fir-desk__actions">
+        <a href="{{ book_url }}" class="btn btn-primary">{{ 'Book a slot'|t }}</a>
+        <a href="{{ dashboard_url }}" class="btn btn-outline-primary">{{ 'My bookings'|t }}</a>
+      </div>
+    {% endif %}
+  </header>
+
+  {{ clock }}
+
+  <section class="fir-panel" aria-labelledby="fir-schedule-title">
+    <div class="fir-panel__head">
+      <h3 id="fir-schedule-title" class="fir-panel__title">{{ 'Upcoming bookings'|t }} <span class="fir-panel__count">{{ rows|length }}</span></h3>
+    </div>
+    <div class="fir-panel__body">
+      {% if rows %}
+        {# One grid for every day, so the columns line up across days. The
+           script regroups the days in the chosen time zone. #}
+        <div class="fir-rows fir-days" data-fir-days>
+          {% for row in rows %}
+            {% if loop.first or row.day != rows[loop.index0 - 1].day %}
+              {% set count = rows|filter(r => r.day == row.day)|length %}
+              <h4 class="fir-day">
+                <span class="fir-day__label">
+                  {%- if row.day == today -%}{{ 'Today'|t }}
+                  {%- elseif row.day == tomorrow -%}{{ 'Tomorrow'|t }}
+                  {%- else -%}{{ row.start|date('l j F', 'UTC') }}{%- endif -%}
+                </span>
+                <span class="fir-day__count">{{ count == 1 ? '1 booking'|t : '@count bookings'|t({'@count': count}) }}</span>
+              </h4>
+            {% endif %}
+            <div class="fir-strip fir-strip--row fir-strip--{{ row.live ? 'live' : 'upcoming' }}" data-fir-start="{{ row.start }}">
+              <span class="fir-strip__callsign">{{ row.callsign }}</span>
+              <span class="fir-strip__cell">{{ row.controller }}</span>
+              <span class="fir-strip__cell fir-strip__time"><time datetime="{{ row.start|date('Y-m-d\\TH:i:s\\Z', 'UTC') }}" data-fir-time="hm">{{ row.start|date('H:i', 'UTC') }}</time>–<time datetime="{{ row.end|date('Y-m-d\\TH:i:s\\Z', 'UTC') }}" data-fir-time="hmz">{{ row.end|date('H:i', 'UTC') }}z</time></span>
+              <span class="fir-strip__cell">{{ row.length }}</span>
+              <span class="fir-strip__actions">
+                {% if row.live %}<span class="fir-strip__live">{{ 'Live'|t }}</span>{% endif %}
+                {% for link in row.links %}{{ link }}{% endfor %}
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+        <button type="button" class="btn btn-outline-primary fir-days__more" data-fir-more hidden></button>
       {% else %}
-        <tr><td colspan="4">{{ 'No upcoming bookings.'|t }}</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+        <p class="fir-panel__empty">{{ 'No positions are booked yet.'|t }}</p>
+      {% endif %}
+    </div>
+  </section>
 </div>

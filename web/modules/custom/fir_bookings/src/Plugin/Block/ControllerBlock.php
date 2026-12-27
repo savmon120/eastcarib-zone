@@ -71,8 +71,9 @@ final class ControllerBlock extends BlockBase implements ContainerFactoryPluginI
       return ['#markup' => $this->t('Unable to determine your CID.'), '#cache' => $cache];
     }
     $now = time();
-    $future = array_filter($this->manager->loadUpcomingByCid($cid), fn(object $booking): bool => $booking->start_time >= $now);
-    $next = reset($future);
+    // The booking in progress, or else the next one.
+    $upcoming = $this->manager->loadUpcomingByCid($cid);
+    $next = reset($upcoming);
     return [
       '#theme' => 'fir_bookings_widget',
       '#next' => $next ? [
@@ -83,9 +84,11 @@ final class ControllerBlock extends BlockBase implements ContainerFactoryPluginI
       '#stats' => $this->compliance->stats($this->compliance->history($cid, 100)),
       '#book_url' => Url::fromRoute('fir_bookings.book'),
       '#dashboard_url' => Url::fromRoute('fir_bookings.my_bookings'),
-      '#attached' => ['library' => ['fir_bookings/styles']],
-      // Expires once the booking shown has started.
-      '#cache' => $cache + ($next ? ['max-age' => max(1, $next->start_time - $now)] : []),
+      // The countdown script from the dashboard.
+      '#attached' => ['library' => ['fir_bookings/dashboard']],
+      // Expires once the booking shown has ended. Changes to bookings clear
+      // it through the fir_bookings cache tag.
+      '#cache' => $cache + ($next ? ['max-age' => max(1, $next->end_time - $now)] : []),
     ];
   }
 

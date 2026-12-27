@@ -138,6 +138,57 @@ body.node-122 {
             }
         }
 
+        // The live Bookings card (fir_bookings) and the Training card are
+        // separate blocks: put them side by side. Only once the Bookings block
+        // is placed, so a lone card block keeps its full width.
+        .layout__region--second:has(> .block-fir-bookings-controller) {
+            > .block:has(.ecz-card-grid) {
+                display: flex;
+                flex-direction: column;
+
+                // Every wrapper down to the card, so both cards are as tall
+                // as the taller one. The Training card sits in a text field.
+                .block__content,
+                .block__content > .field,
+                .ecz-card-grid {
+                    flex: 1 1 auto;
+                    display: flex;
+                    flex-direction: column;
+                }
+
+                .ecz-card {
+                    flex: 1 1 auto;
+                }
+            }
+
+            // Each block holds one card, which takes its whole width.
+            .ecz-card-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            @media (max-width: 1199.98px) {
+                > .block:has(.ecz-card-grid) {
+                    flex: 1 1 0;
+                    min-width: 0;
+                }
+            }
+
+            @media (min-width: 1200px) {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                column-gap: 1.25rem;
+
+                > .block {
+                    grid-column: 1 / -1;
+                    min-width: 0;
+                }
+
+                > .block:has(.ecz-card-grid) {
+                    grid-column: auto;
+                }
+            }
+        }
+
         @media (min-width: 640px) and (max-width: 1199.98px) {
             .layout__region--first {
                 display: grid;
