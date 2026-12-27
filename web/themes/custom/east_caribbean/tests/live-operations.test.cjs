@@ -67,16 +67,32 @@ test('renders public bookings in UTC and escapes user-supplied text', async () =
         json: async () => ({ bookings: [{ callsign: '<TTPP_TWR>', controller: 'Anne & Co', start: 1735725600, end: 1735732800 }] }),
     }));
     assert.ok(requests.includes('/subdirectory/api/fir-bookings/upcoming'));
-    assert.equal(list.children.length, 1);
+    assert.equal(list.children.length, 2);
+    assert.equal(list.children[0].className, 'ops-booking');
     assert.match(list.children[0].innerHTML, /&lt;TTPP_TWR&gt;/);
     assert.match(list.children[0].innerHTML, /Anne &amp; Co/);
-    assert.match(list.children[0].innerHTML, /01 Jan, 10:00.*01 Jan, 12:00 UTC/s);
+    assert.match(list.children[0].innerHTML, /1 Jan 2025/);
+    assert.match(list.children[0].innerHTML, /datetime="2025-01-01T10:00:00.000Z">10:00/);
+    assert.match(list.children[0].innerHTML, /datetime="2025-01-01T12:00:00.000Z">12:00/);
+    assert.match(list.children[0].innerHTML, />UTC</);
+    assert.match(list.children[1].innerHTML, /href="\/subdirectory\/controller-schedule"/);
+});
+
+test('shows both dates for a booking spanning UTC midnight', async () => {
+    const { list } = await renderBookings(() => ({
+        ok: true,
+        json: async () => ({ bookings: [{ callsign: 'TTPP_TWR', controller: 'Anne', start: 1735772400, end: 1735779600 }] }),
+    }));
+    assert.match(list.children[0].innerHTML, /1 Jan 2025 – 2 Jan 2025/);
+    assert.match(list.children[0].innerHTML, />23:00</);
+    assert.match(list.children[0].innerHTML, />01:00</);
 });
 
 test('shows an empty message when there are no bookings', async () => {
     const { list } = await renderBookings(() => ({ ok: true, json: async () => ({ bookings: [] }) }));
-    assert.equal(list.children[0].className, 'ops-empty');
-    assert.equal(list.children[0].textContent, 'No upcoming bookings.');
+    assert.equal(list.children[0].className, 'ops-booking-empty');
+    assert.match(list.children[0].innerHTML, /No upcoming bookings/);
+    assert.equal(list.children[1].className, 'ops-booking-footer');
 });
 
 test('shows an error when bookings cannot be loaded', async () => {
@@ -91,7 +107,7 @@ test('loads bookings independently of live feed errors and refreshes on polling'
         count++;
         return { ok: true, json: async () => ({ bookings: [] }) };
     }, new Error('Live feed unavailable'));
-    assert.equal(list.children[0].className, 'ops-empty');
+    assert.equal(list.children[0].className, 'ops-booking-empty');
     poll();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(count, 2);

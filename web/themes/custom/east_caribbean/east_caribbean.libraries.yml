@@ -10,6 +10,9 @@ style:
     - core/drupal
 
 live_operations:
+  css:
+    component:
+      css/live-operations-bookings.css: {}
   js:
     js/live-operations.js: {}
   dependencies:

@@ -1,0 +1,133 @@
+/* Upcoming bookings inside the existing Live Operations card. */
+.live-operations-card .ops-list li.ops-booking {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    padding: 12px;
+    border: 1px solid #dce7f1;
+    border-radius: 9px;
+    background: #f7faff;
+}
+
+.ops-booking-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 8px;
+}
+
+.ops-booking-station {
+    color: #0548a3;
+    font-size: 0.9rem;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.ops-booking-controller {
+    color: #52657a;
+    font-size: 0.75rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ops-booking-date {
+    margin-top: 2px;
+    color: #66788a;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+}
+
+.ops-booking-time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px;
+    color: #172f49;
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.ops-booking-zone {
+    margin-left: 2px;
+    color: #66788a;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+.live-operations-card .ops-list li.ops-booking-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 12px;
+    border: 1px dashed #d6e1eb;
+    border-radius: 9px;
+    background: #f9fbfd;
+    color: #66788a;
+    font-size: 0.75rem;
+}
+
+.ops-booking-empty-title {
+    color: #344b63;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.live-operations-card .ops-list li.ops-booking-footer {
+    display: block;
+    padding: 3px 1px;
+    border: 0;
+    background: transparent;
+}
+
+.ops-booking-footer a {
+    color: #0548a3;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.ops-booking-footer a:hover {
+    text-decoration: underline;
+}
+
+.ops-booking-footer a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+html[data-theme="dark"] .live-operations-card .ops-list li.ops-booking {
+    border-color: #31465c !important;
+    background: #192b3e !important;
+}
+
+html[data-theme="dark"] .live-operations-card .ops-list li.ops-booking-empty {
+    border-color: #405267 !important;
+    background: #192b3e !important;
+    color: #b6c4d2 !important;
+}
+
+html[data-theme="dark"] .ops-booking-station,
+html[data-theme="dark"] .ops-booking-time,
+html[data-theme="dark"] .ops-booking-empty-title {
+    color: #e2eaf3;
+}
+
+html[data-theme="dark"] .ops-booking-controller,
+html[data-theme="dark"] .ops-booking-date,
+html[data-theme="dark"] .ops-booking-zone {
+    color: #b6c4d2;
+}
+
+html[data-theme="dark"] .live-operations-card .ops-list li.ops-booking-footer {
+    border: 0 !important;
+    background: transparent !important;
+}
+
+html[data-theme="dark"] .ops-booking-footer a {
+    color: #9dcaff;
+}

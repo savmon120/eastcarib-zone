@@ -66,29 +66,49 @@
                     bookingsList.replaceChildren();
                     if (data.bookings.length === 0) {
                         const empty = document.createElement('li');
-                        empty.className = 'ops-empty';
-                        empty.textContent = Drupal.t('No upcoming bookings.');
+                        empty.className = 'ops-booking-empty';
+                        empty.innerHTML = `
+                            <span class="ops-booking-empty-title">${esc(Drupal.t('No upcoming bookings'))}</span>
+                            <span>${esc(Drupal.t('Check back soon for scheduled ATC.'))}</span>
+                        `;
                         bookingsList.appendChild(empty);
-                        return;
                     }
 
+                    const dateFormat = new Intl.DateTimeFormat('en-GB', {
+                        timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric'
+                    });
                     const timeFormat = new Intl.DateTimeFormat('en-GB', {
-                        timeZone: 'UTC', day: '2-digit', month: 'short',
-                        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+                        timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
                     });
                     data.bookings.forEach(booking => {
                         const li = document.createElement('li');
-                        const start = timeFormat.format(new Date(booking.start * 1000));
-                        const end = timeFormat.format(new Date(booking.end * 1000));
+                        const start = new Date(booking.start * 1000);
+                        const end = new Date(booking.end * 1000);
+                        const startDate = dateFormat.format(start);
+                        const endDate = dateFormat.format(end);
+                        const dates = startDate === endDate ? startDate : `${startDate} – ${endDate}`;
+                        li.className = 'ops-booking';
                         li.innerHTML = `
-                            <div class="ops-controller-info">
-                                <span class="ops-station">${esc(booking.callsign)}</span>
-                                <span class="ops-name">${esc(booking.controller)}</span>
+                            <div class="ops-booking-heading">
+                                <span class="ops-booking-station">${esc(booking.callsign)}</span>
+                                <span class="ops-booking-controller">${esc(booking.controller)}</span>
                             </div>
-                            <span class="ops-freq">${esc(start)} – ${esc(end)} UTC</span>
+                            <div class="ops-booking-date">${esc(dates)}</div>
+                            <div class="ops-booking-time">
+                                <time datetime="${esc(start.toISOString())}">${esc(timeFormat.format(start))}</time>
+                                <span aria-hidden="true">–</span>
+                                <span class="visually-hidden">${esc(Drupal.t('to'))}</span>
+                                <time datetime="${esc(end.toISOString())}">${esc(timeFormat.format(end))}</time>
+                                <span class="ops-booking-zone">UTC</span>
+                            </div>
                         `;
                         bookingsList.appendChild(li);
                     });
+
+                    const footer = document.createElement('li');
+                    footer.className = 'ops-booking-footer';
+                    footer.innerHTML = `<a href="${esc(Drupal.url('controller-schedule'))}">${esc(Drupal.t('View full schedule'))} <span aria-hidden="true">→</span></a>`;
+                    bookingsList.appendChild(footer);
                 } catch (error) {
                     const message = document.createElement('li');
                     message.className = 'ops-error';
