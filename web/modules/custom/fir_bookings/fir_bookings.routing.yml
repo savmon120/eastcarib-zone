@@ -9,6 +9,15 @@ fir_bookings.schedule:
   options:
     no_cache: TRUE
 
+fir_bookings.upcoming_data:
+  path: '/api/fir-bookings/upcoming'
+  defaults:
+    _controller: '\Drupal\fir_bookings\Controller\BookingPages::upcomingData'
+  requirements:
+    _permission: 'access content'
+  options:
+    no_cache: TRUE
+
 fir_bookings.book:
   path: '/book-a-slot'
   defaults:

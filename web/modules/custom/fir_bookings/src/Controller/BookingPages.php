@@ -16,6 +16,7 @@ use Drupal\fir_bookings\Service\Compliance;
 use Drupal\fir_bookings\Service\ControllerIdentity;
 use Drupal\fir_bookings\Service\Stations;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 /**
  * The public schedule and the controller's own dashboard.
@@ -60,9 +61,7 @@ final class BookingPages extends ControllerBase {
     $this->manager->sync();
     $rows = [];
     foreach ($this->manager->loadUpcoming() as $booking) {
-      $row = $this->row($booking);
-      // The public only sees first names.
-      $row['controller'] = $booking->controller_name ? strtok($booking->controller_name, ' ') : $this->t('Unknown');
+      $row = $this->publicRow($booking);
       $row['links'] = $this->manager->canManage($booking, $this->currentUser())
         ? $this->links($booking, 'fir_bookings.schedule')
         : [];
@@ -79,6 +78,17 @@ final class BookingPages extends ControllerBase {
       '#attached' => ['library' => ['fir_bookings/clock', 'fir_bookings/booking_form', 'core/drupal.dialog.ajax']],
       '#cache' => ['max-age' => 0],
     ];
+  }
+
+  /**
+   * Provides the public schedule to the homepage live operations card.
+   */
+  public function upcomingData(): JsonResponse {
+    $this->manager->sync();
+    $bookings = array_map($this->publicRow(...), $this->manager->loadUpcoming());
+    $response = new JsonResponse(['bookings' => $bookings]);
+    $response->headers->set('Cache-Control', 'no-store, private');
+    return $response;
   }
 
   /**
@@ -136,6 +146,16 @@ final class BookingPages extends ControllerBase {
       'end' => (int) $booking->end_time,
       'hours' => number_format(($booking->end_time - $booking->start_time) / 3600, 1),
     ];
+  }
+
+  /**
+   * Returns only the information shown on the public schedule.
+   */
+  private function publicRow(object $booking): array {
+    $row = $this->row($booking);
+    // The public only sees first names, never a controller's CID.
+    $row['controller'] = $booking->controller_name ? strtok($booking->controller_name, ' ') : (string) $this->t('Unknown');
+    return $row;
   }
 
   /**

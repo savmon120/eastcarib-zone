@@ -4,6 +4,7 @@
     Drupal.behaviors.eczLiveOperations = {
         attach: function (context, settings) {
             const liveList = context.querySelector('#live-controllers-list');
+            const bookingsList = context.querySelector('#booked-controllers-list');
             const inboundsList = context.querySelector('#live-inbounds-list');
             const outboundsList = context.querySelector('#live-outbounds-list');
 
@@ -50,6 +51,52 @@
 
             // Names, callsigns and flight plans are typed in by VATSIM users.
             const esc = (value) => Drupal.checkPlain(String(value ?? ''));
+
+            async function fetchBookings() {
+                if (!bookingsList) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(Drupal.url('api/fir-bookings/upcoming'), { cache: 'no-store' });
+                    if (!response.ok) throw new Error('Booking response was not ok');
+                    const data = await response.json();
+                    if (!Array.isArray(data.bookings)) throw new Error('Invalid booking response');
+
+                    bookingsList.replaceChildren();
+                    if (data.bookings.length === 0) {
+                        const empty = document.createElement('li');
+                        empty.className = 'ops-empty';
+                        empty.textContent = Drupal.t('No upcoming bookings.');
+                        bookingsList.appendChild(empty);
+                        return;
+                    }
+
+                    const timeFormat = new Intl.DateTimeFormat('en-GB', {
+                        timeZone: 'UTC', day: '2-digit', month: 'short',
+                        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+                    });
+                    data.bookings.forEach(booking => {
+                        const li = document.createElement('li');
+                        const start = timeFormat.format(new Date(booking.start * 1000));
+                        const end = timeFormat.format(new Date(booking.end * 1000));
+                        li.innerHTML = `
+                            <div class="ops-controller-info">
+                                <span class="ops-station">${esc(booking.callsign)}</span>
+                                <span class="ops-name">${esc(booking.controller)}</span>
+                            </div>
+                            <span class="ops-freq">${esc(start)} – ${esc(end)} UTC</span>
+                        `;
+                        bookingsList.appendChild(li);
+                    });
+                } catch (error) {
+                    const message = document.createElement('li');
+                    message.className = 'ops-error';
+                    message.textContent = Drupal.t('Unable to load upcoming bookings.');
+                    bookingsList.replaceChildren(message);
+                    console.error('Error fetching bookings:', error);
+                }
+            }
 
             async function fetchVatsimData() {
                 try {
@@ -130,7 +177,11 @@
                 }
                 if (!intervalId) {
                     fetchVatsimData();
-                    intervalId = setInterval(fetchVatsimData, refreshRate);
+                    fetchBookings();
+                    intervalId = setInterval(() => {
+                        fetchVatsimData();
+                        fetchBookings();
+                    }, refreshRate);
                 }
             }
 
