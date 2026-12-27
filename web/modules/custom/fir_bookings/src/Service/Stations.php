@@ -85,6 +85,13 @@ final class Stations {
   }
 
   /**
+   * Returns the airport or FIR part of a callsign, such as TNCA.
+   */
+  public function airport(string $callsign): string {
+    return strtoupper((string) strtok($callsign, '_'));
+  }
+
+  /**
    * Returns the position suffix, such as TWR.
    */
   public function suffix(string $callsign): string {
