@@ -7,10 +7,12 @@ namespace Drupal\fir_bookings\Controller;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Pager\PagerManagerInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\fir_bookings\BookingLinksTrait;
+use Drupal\fir_bookings\Form\BookingFilterForm;
 use Drupal\fir_bookings\Service\Authorizations;
 use Drupal\fir_bookings\Service\BookingManager;
 use Drupal\fir_bookings\Service\Compliance;
@@ -18,6 +20,7 @@ use Drupal\fir_bookings\Service\ControllerIdentity;
 use Drupal\fir_bookings\Service\Stations;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -27,12 +30,18 @@ final class AdminPages extends ControllerBase {
 
   use BookingLinksTrait;
 
+  /**
+   * Bookings per page of the staff list.
+   */
+  private const PAGE_SIZE = 50;
+
   public function __construct(
     private readonly BookingManager $manager,
     private readonly Stations $stations,
     private readonly ControllerIdentity $identity,
     private readonly Authorizations $authorizations,
     private readonly Compliance $compliance,
+    private readonly PagerManagerInterface $pagerManager,
   ) {}
 
   /**
@@ -45,6 +54,7 @@ final class AdminPages extends ControllerBase {
       $container->get('fir_bookings.identity'),
       $container->get('fir_bookings.authorizations'),
       $container->get('fir_bookings.compliance'),
+      $container->get('pager.manager'),
     );
   }
 
@@ -65,22 +75,36 @@ final class AdminPages extends ControllerBase {
   }
 
   /**
-   * Lists every booking with its login status.
+   * Lists bookings with their login status, optionally filtered.
    */
-  public function bookings(): array {
+  public function bookings(Request $request): array {
     $this->manager->sync();
-    $bookings = $this->manager->loadPage();
-    $statuses = $this->compliance->statuses($bookings);
+    $filters = BookingFilterForm::filters($request);
+    if (isset($filters['status'])) {
+      $bookings = $this->manager->loadFiltered($filters);
+      $statuses = $this->compliance->statuses($bookings);
+      $bookings = array_values(array_filter($bookings, fn(object $booking): bool => $statuses[$booking->id] === $filters['status']));
+      $page = $this->pagerManager->createPager(count($bookings), self::PAGE_SIZE)->getCurrentPage();
+      $bookings = array_slice($bookings, $page * self::PAGE_SIZE, self::PAGE_SIZE);
+    }
+    else {
+      $bookings = $this->manager->loadPage(self::PAGE_SIZE, $filters);
+      $statuses = $this->compliance->statuses($bookings);
+    }
+    // Edit, Cancel and Record status return to this page as it is now.
+    $return_query = array_intersect_key($request->query->all(), array_flip([...BookingFilterForm::FILTERS, 'page']));
     $now = time();
     $rows = [];
     foreach ($bookings as $booking) {
-      $links = $this->bookingLinks($booking, 'fir_bookings.admin');
+      $links = $this->bookingLinks($booking, 'fir_bookings.admin', $return_query);
       $cid = $this->manager->ownerCid($booking);
       if ($cid !== '') {
         if ($booking->end_time >= $now && $this->currentUser()->hasPermission('administer atc bookings')) {
           $links['record'] = [
             'title' => $this->t('Record status'),
-            'url' => Url::fromRoute('fir_bookings.record_status', ['booking_id' => $booking->id]),
+            'url' => Url::fromRoute('fir_bookings.record_status', ['booking_id' => $booking->id], [
+              'query' => ['destination' => Url::fromRoute('fir_bookings.admin', [], ['query' => $return_query])->toString()],
+            ]),
           ];
         }
         $links['compliance'] = $this->dialogLink($this->t('View compliance'), 'fir_bookings.compliance', ['cid' => $cid]);
@@ -98,11 +122,12 @@ final class AdminPages extends ControllerBase {
       ];
     }
     return [
+      'filters' => $this->formBuilder()->getForm(BookingFilterForm::class),
       'table' => [
         '#type' => 'table',
         '#header' => [$this->t('Callsign'), $this->t('Controller'), $this->t('Start'), $this->t('End'), $this->t('Status'), $this->t('Actions')],
         '#rows' => $rows,
-        '#empty' => $this->t('No bookings found.'),
+        '#empty' => $filters ? $this->t('No bookings match these filters.') : $this->t('No bookings found.'),
       ],
       'pager' => ['#type' => 'pager'],
       '#attached' => ['library' => ['fir_bookings/styles', 'fir_bookings/booking_form', 'core/drupal.dialog.ajax']],

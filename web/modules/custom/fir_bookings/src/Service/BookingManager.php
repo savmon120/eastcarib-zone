@@ -9,6 +9,7 @@ use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Query\PagerSelectExtender;
+use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\State\StateInterface;
@@ -107,17 +108,64 @@ final class BookingManager {
   }
 
   /**
-   * Loads one page of all bookings, latest first.
+   * Loads one page of bookings, latest first.
+   *
+   * @param int $limit
+   * @param array $filters
    */
-  public function loadPage(int $limit = 50): array {
-    return $this->database->select('fir_bookings_booking', 'b')
+  public function loadPage(int $limit = 50, array $filters = []): array {
+    return $this->filteredQuery($filters)
       ->extend(PagerSelectExtender::class)
       ->limit($limit)
-      ->fields('b')
-      ->orderBy('start_time', 'DESC')
-      ->orderBy('id', 'DESC')
       ->execute()
       ->fetchAll();
+  }
+
+  /**
+   * Loads every booking that matches the filters, latest first.
+   */
+  public function loadFiltered(array $filters): array {
+    return $this->filteredQuery($filters)->execute()->fetchAll();
+  }
+
+  /**
+   * Returns every callsign that has been booked.
+   */
+  public function bookedCallsigns(): array {
+    return $this->database->select('fir_bookings_booking', 'b')
+      ->fields('b', ['callsign'])
+      ->distinct()
+      ->execute()
+      ->fetchCol();
+  }
+
+  /**
+   * Builds a query for bookings, latest first.
+   *
+   * @param array $filters
+   */
+  private function filteredQuery(array $filters): SelectInterface {
+    $query = $this->database->select('fir_bookings_booking', 'b')
+      ->fields('b')
+      ->orderBy('b.start_time', 'DESC')
+      ->orderBy('b.id', 'DESC');
+    if (($filters['airport'] ?? '') !== '') {
+      $query->condition('b.callsign', $this->database->escapeLike($filters['airport'] . '_') . '%', 'LIKE');
+    }
+    if (($filters['callsign'] ?? '') !== '') {
+      $query->condition('b.callsign', $filters['callsign']);
+    }
+    if (($controller = $filters['controller'] ?? '') !== '') {
+      $match = $query->orConditionGroup()
+        ->condition('b.controller_name', '%' . $this->database->escapeLike($controller) . '%', 'LIKE');
+      if (ctype_digit($controller)) {
+        // The same rule as ownerCid().
+        $match->condition('b.cid', $controller)
+          ->condition($query->andConditionGroup()->condition('b.cid', '')->condition('b.api_cid', $controller));
+      }
+      $query->condition($match);
+    }
+    return $query;
   }
 
   /**
